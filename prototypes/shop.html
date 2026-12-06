@@ -18,7 +18,8 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-b);font-size:15px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-b);font-size:15px;-webkit-font-smoothing:antialiased;overflow-x:clip}
+html{scroll-padding-top:116px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 .app{max-width:520px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
@@ -40,6 +41,15 @@ button{cursor:pointer}
 .mark span{background:var(--holo);-webkit-background-clip:text;background-clip:text;color:transparent}
 .where{display:none;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--good);background:rgba(91,201,140,.1);padding:4px 8px;border-radius:99px;margin-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .where.on{display:inline-flex}
+/* search: the header turns into a search field */
+.sbox{display:none;flex:1;min-width:0;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line2);border-radius:13px;padding:0 6px 0 12px;height:40px}
+.sbox input::-webkit-search-cancel-button{display:none}
+.sbox input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px;height:100%}
+.sbox button{border:0;background:none;color:var(--ink3);font-size:13px;font-weight:700;padding:6px}
+.top.searching .sbox{display:flex}
+.top.searching .mark,.top.searching .where,.top.searching .ib.first{display:none}
+.nomatch{grid-column:1/-1;text-align:center;padding:30px 10px;color:var(--ink3)}
+.nomatch button{margin-top:12px}
 .ib{width:40px;height:40px;border-radius:13px;border:1px solid var(--line2);background:var(--card);display:grid;place-items:center;position:relative;flex:none}
 .ib.first{margin-left:auto}
 .ib svg,.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -48,8 +58,9 @@ button{cursor:pointer}
 @keyframes bump{40%{transform:scale(1.25) rotate(-8deg)}}
 
 /* social proof pill */
-.proof{position:fixed;top:calc(80px + env(safe-area-inset-top,0px));left:50%;z-index:19;transform:translate(-50%,-14px);opacity:0;transition:.35s cubic-bezier(.2,.8,.2,1);pointer-events:none;display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);background:rgba(27,27,34,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:99px;padding:7px 14px 7px 8px;font-size:12.5px;white-space:nowrap}
+.proof{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;z-index:19;transform:translate(-50%,14px);opacity:0;transition:.35s cubic-bezier(.2,.8,.2,1);pointer-events:none;display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);background:rgba(27,27,34,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:99px;padding:7px 14px 7px 8px;font-size:12.5px;white-space:nowrap}
 .proof.on{opacity:1;transform:translate(-50%,0)}
+.bagbar.on ~ .proof{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .proof i{width:24px;height:24px;border-radius:50%;background:var(--a);flex:none}
 .proof b{font-weight:700}
 
@@ -64,7 +75,7 @@ button{cursor:pointer}
 .live{display:inline-flex;align-items:center;gap:7px}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px rgba(91,201,140,.2);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(91,201,140,0)}}
-.hero h1{font-size:clamp(64px,21vw,112px);margin:10px 0 0;position:relative}
+.hero h1{font-size:clamp(50px,15.5vw,92px);margin:10px 0 0;position:relative}
 .stage{position:relative;height:330px;margin:6px -16px 0;perspective:900px;touch-action:pan-y}
 .fan{position:absolute;left:50%;top:14px;width:190px;height:250px;margin-left:-95px;transform-style:preserve-3d}
 .fcard{position:absolute;inset:0;border-radius:20px;transition:transform .7s cubic-bezier(.2,.8,.2,1),filter .7s,opacity .7s;cursor:pointer;will-change:transform}
@@ -115,7 +126,7 @@ button{cursor:pointer}
 .pcrow{display:flex;gap:8px;margin-top:12px}
 .pcres{margin-top:12px;font-size:14px;line-height:1.5;display:flex;gap:10px;align-items:flex-start}
 .pcres .ok{color:var(--good)} .pcres .no{color:var(--bad)}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 16px 2px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 16px;position:sticky;top:60px;z-index:15;background:rgba(11,11,15,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line2);background:var(--card);border-radius:99px;padding:8px 13px;font-size:13px;font-weight:700;color:var(--ink2)}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -126,11 +137,12 @@ button{cursor:pointer}
 .pcard .art:active{transform:scale(.97)}
 .badge{position:absolute;top:10px;left:10px;z-index:2;font-family:var(--f-m);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:99px;background:rgba(11,11,15,.82);color:var(--ink)}
 .badge.low{color:var(--warn)}
-.heart{position:absolute;top:10px;right:10px;z-index:2;font-size:11px;font-weight:800;padding:4px 8px;border-radius:99px;background:rgba(255,255,255,.78);color:#121216}
+.heart{display:none;position:absolute;top:10px;right:10px;z-index:2;font-size:11px;font-weight:800;padding:4px 8px;border-radius:99px;background:rgba(255,255,255,.78);color:#121216}
 .pcard .n{font-weight:700;font-size:14px;margin:10px 2px 2px}
 .pcard .meta{font-size:11.5px;margin:0 2px 6px}
 .pcard .meta .warn{color:var(--warn);font-weight:700}
-.mini-track{height:3px;border-radius:2px;background:var(--card2);margin:0 2px 8px;overflow:hidden}
+.stk{display:inline-flex;align-items:center;gap:6px}.stk::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--good)}.stk.low::before{background:var(--warn)}.stk.out::before{background:var(--ink3)}
+.mini-track{display:none;height:3px;border-radius:2px;background:var(--card2);margin:0 2px 8px;overflow:hidden}
 .mini-track i{display:block;height:100%;background:var(--holo)}
 .pcard .p{display:flex;align-items:center;justify-content:space-between;margin:0 2px}
 .pcard .p b{font-size:15px}
@@ -328,7 +340,8 @@ label.f{display:block;font-size:12px;color:var(--ink3);margin-bottom:5px}
   <header class="top">
     <button class="mark" onclick="go('home')">DROP/<span>01</span></button>
     <span class="where" id="where"></span>
-    <button class="ib first" aria-label="Search" onclick="toast('Search')"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
+    <label class="sbox" for="q"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="Search products" autocomplete="off" enterkeyhint="search" aria-label="Search products"><button type="button" id="qx">Cancel</button></label>
+    <button class="ib first" aria-label="Search" onclick="openSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
     <button class="ib" id="bagBtn" aria-label="Bag" onclick="openCart()"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0"/></svg><b id="cartN">0</b></button>
   </header>
 
@@ -381,9 +394,6 @@ label.f{display:block;font-size:12px;color:var(--ink3);margin-bottom:5px}
     <details class="faq"><summary>Can I return something?</summary><p>Yes — 14 days, no questions asked. Message us and we pick it up on our next route, for free.</p></details>
     <details class="faq"><summary>Will a sold-out item come back?</summary><p>Often, yes. Tap <b>Notify</b> on a sold-out product and we tell you the moment it’s back.</p></details>
 
-    <div class="card wl"><span class="mono">Deals by email</span><h3>Get our offers first.</h3><p class="sub" style="margin:0 0 12px">New arrivals and subscriber-only discounts. No spam, unsubscribe any time.</p>
-      <div class="pcrow" style="margin:0"><input class="field" type="email" placeholder="you@example.com"><button class="btn" onclick="toast('You’re subscribed ✦')">Subscribe</button></div></div>
-
     <footer>
       <div class="display holo-t">DROP/01</div>
       <div class="paylogos"><span>iDEAL</span><span>Apple Pay</span><span>VISA</span><span>Mastercard</span><span>Tikkie</span></div>
@@ -435,7 +445,7 @@ const firstSize = p => p.sizes.find(s => !p.out.includes(s));
 
 /* ---------- views ---------- */
 let view = "home";
-function go(v, keep){ view = v; document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v)); if (!keep) scrollTo(0, 0); updBag(); }
+function go(v, keep){ view = v; $("proof").classList.remove("on"); document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v)); if (!keep) scrollTo(0, 0); updBag(); }
 
 /* ---------- delivery promise (cut-off 16:00) ---------- */
 let myZone = null;
@@ -472,20 +482,30 @@ function setFan(i){
   st.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) setFan(fanI + (dx < 0 ? 1 : -1)); x0 = null; }); })();
 
 /* ---------- home ---------- */
-let cat = "all";
+let cat = "all", Q = "";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/* search: filters the products as you type and keeps them in view */
+function openSearch(){ document.querySelector(".top").classList.add("searching"); $("q").focus(); }
+function clearSearch(){ Q = ""; $("q").value = ""; cat = "all"; renderGrid(); }
+$("q").addEventListener("input", () => { Q = $("q").value; if (view !== "home") go("home", 1); cat = "all"; renderGrid();
+  const y = $("shop").getBoundingClientRect().top + scrollY - 64; if (Math.abs(scrollY - y) > 40) scrollTo(0, y); });
+$("q").addEventListener("keydown", e => { if (e.key === "Enter") $("q").blur(); if (e.key === "Escape") $("qx").click(); });
+$("qx").onclick = () => { document.querySelector(".top").classList.remove("searching"); if (Q) clearSearch(); };
 function renderGrid(){
   const cats = [["all", "All"], ["new", "New"], ["best", "Bestsellers"], ["gift", "Gifts"]];
   $("cats").innerHTML = cats.map(([k, l]) => `<button class="chip" aria-pressed="${k === cat}" data-c="${k}">${l}</button>`).join("");
   $("cats").querySelectorAll(".chip").forEach(b => b.onclick = () => { cat = b.dataset.c; renderGrid(); });
-  const list = P.filter(p => cat === "all" || p.cat === cat);
-  $("countLbl").textContent = list.length + " pieces";
+  const qq = Q.trim().toLowerCase();
+  const list = P.filter(p => (cat === "all" || p.cat === cat) && (!qq || p.name.toLowerCase().includes(qq) || p.cat.includes(qq)));
+  $("countLbl").textContent = list.length === 1 ? "1 product" : list.length + " products";
+  if (!list.length) { $("grid").innerHTML = `<div class="nomatch">${qq ? `Nothing matches “${esc(Q)}”.` : "Nothing here yet."}<br><button class="btn ghost" onclick="clearSearch()">Show all products</button></div>`; return; }
   $("grid").innerHTML = list.map(p => { const cl = Math.round((p.run - p.stock) / p.run * 100);
     return `<div class="pcard" data-id="${p.id}">${art(p)}${stockBadge(p)}<span class="heart">♥ ${p.likes}</span>
     <div class="n">${p.name}</div>
-    <div class="meta sub">${p.stock ? (p.stock <= 10 ? `<span class="warn">${cl}% claimed</span>` : `${cl}% claimed`) : "Gone — notify me when it’s back"}</div>
+    <div class="meta sub">${p.stock ? (p.stock <= 10 ? `<span class="stk low warn">Only ${p.stock} left</span>` : `<span class="stk">In stock</span>`) : `<span class="stk out">Sold out · we’ll tell you when it’s back</span>`}</div>
     <div class="mini-track"><i style="width:${cl}%"></i></div>
     <div class="p"><b class="num">${eur(p.price)}</b>${p.stock ? `<button class="add" data-add="${p.id}" aria-label="Add ${p.name}">+ Add</button>` : `<button class="add notify" data-notify="${p.id}">Notify</button>`}</div></div>`; }).join("");
-  $("grid").querySelectorAll(".pcard .art").forEach(c => c.onclick = () => openProduct(+c.closest(".pcard").dataset.id));
+  $("grid").querySelectorAll(".pcard .art, .pcard .n").forEach(c => c.onclick = () => openProduct(+c.closest(".pcard").dataset.id));
   $("grid").querySelectorAll("[data-add]").forEach(b => b.onclick = () => { const p = P[b.dataset.add - 1]; addToCart(p, firstSize(p), p.colors[0], 1, b.closest(".pcard").querySelector(".art"));
     b.classList.add("done"); b.textContent = "✓ Added"; setTimeout(() => { b.classList.remove("done"); b.textContent = "+ Add"; }, 1400); });
   $("grid").querySelectorAll("[data-notify]").forEach(b => b.onclick = () => { b.textContent = "✓ We’ll tell you"; toast("We’ll WhatsApp you when it’s back"); });
@@ -520,7 +540,7 @@ function openProduct(id){
     <div class="thumbs">${[0, 1, 2, 3].map(i => `<i class="${i ? "" : "on"}" style="--a:${ARTS[(id - 1 + i) % 6]}"></i>`).join("")}</div>
     <h1 class="display">${p.name}</h1>
     <div class="price"><b class="num">${eur(p.price)}</b><span class="sub">incl. BTW · free delivery from €35</span></div>
-    <div class="stockbar"><div class="row"><span>${p.stock ? `${p.stock <= 10 ? "⚡ " : ""}<b style="color:var(--ink)">${p.stock}</b> of ${p.run} left` : "Sold out"}</span><span>${Math.round(sold / p.run * 100)}% claimed</span></div><div class="track"><i style="width:0" data-w="${sold / p.run * 100}"></i></div></div>
+    <div class="stockbar"><div class="row"><span>${p.stock ? (p.stock <= 10 ? `<span class="stk low">Only <b style="color:var(--ink)">${p.stock}</b> left</span>` : `<span class="stk">In stock · ready to deliver</span>`) : `<span class="stk out">Sold out</span>`}</span></div></div>
     ${p.sizes.length > 1 || p.sizes[0] !== "One size" ? `<div class="opt"><div class="l"><span>Size</span><span class="sub" style="font-weight:500">Fits true to size</span></div><div class="sizes" id="sizes">${p.sizes.map(s => `<button ${p.out.includes(s) ? "disabled" : ""} aria-pressed="${s === size}">${s}</button>`).join("")}</div></div>` : ""}
     <div class="opt"><div class="l"><span>Colour</span></div><div class="swatches" id="sw">${p.colors.map((c, i) => `<button style="--c:${c}" aria-pressed="${!i}" aria-label="Colour ${i + 1}"></button>`).join("")}</div></div>
     <div class="card eta"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg><div id="eta">${promiseText()}</div></div>
@@ -534,7 +554,6 @@ function openProduct(id){
     <div class="buybar"><div class="qty"><button id="qm" aria-label="Less">−</button><span id="qv">1</span><button id="qp" aria-label="More">+</button></div>
       <button class="cta" id="buy" ${p.stock ? "" : "disabled"}>${p.stock ? "Add to bag · " + eur(p.price) : "Sold out"}</button></div>`;
   go("product");
-  requestAnimationFrame(() => requestAnimationFrame(() => { const t = document.querySelector("#v-product .stockbar .track i"); t.style.width = t.dataset.w + "%"; }));
   const upd = () => { $("qv").textContent = qty; if (p.stock) $("buy").textContent = "Add to bag · " + eur(p.price * qty); };
   $("qm").onclick = () => { qty = Math.max(1, qty - 1); upd(); }; $("qp").onclick = () => { qty = Math.min(p.stock || 1, qty + 1); upd(); };
   document.querySelectorAll("#sizes button").forEach(b => b.onclick = () => { size = b.textContent; document.querySelectorAll("#sizes button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
