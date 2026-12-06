@@ -242,6 +242,24 @@ footer .display{font-size:22vw;line-height:.8;margin:6px 0 18px}
 /* cart drawer */
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
+/* sort & filter */
+.chip.fbtn{display:inline-flex;align-items:center;gap:6px;color:var(--ink);border-color:var(--ink2)}
+.chip.fbtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.chip.fbtn i{font-style:normal;min-width:18px;height:18px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:11px;display:inline-grid;place-items:center;padding:0 5px}
+.chips .vsep{flex:none;width:1px;background:var(--line2);margin:4px 2px}
+#countLbl .clr{background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;padding:0 0 0 6px;cursor:pointer}
+.fs .grp{padding:14px 0;border-bottom:1px solid var(--line)}
+.fs .grp:last-child{border-bottom:0}
+.fs .gl{font-family:var(--f-m);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3,var(--ink2));margin-bottom:10px}
+.fs .opts{display:flex;flex-wrap:wrap;gap:8px}
+.fs .opts .chip[aria-pressed="true"],.chips .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fs .tog{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:none;border:0;color:var(--ink);font-size:15px;font-weight:700;padding:0;text-align:left}
+.fs .tog span.sw{flex:none;width:46px;height:28px;border-radius:14px;background:var(--line2);position:relative;transition:background .2s}
+.fs .tog span.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.fs .tog[aria-pressed="true"] span.sw{background:var(--good)}
+.fs .tog[aria-pressed="true"] span.sw::after{transform:translateX(18px)}
+.fs .ft{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.fs .ft .cta{padding:15px}
 .drawer{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:520px;margin:0 auto;max-height:92vh;display:flex;flex-direction:column;background:var(--card);border-radius:24px 24px 0 0;border-top:1px solid var(--line2);transform:translateY(100%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
 .drawer.on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .drawer .hd{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px}
@@ -418,6 +436,12 @@ label.f{display:block;font-size:12px;color:var(--ink3);margin-bottom:5px}
 <div class="bagbar" id="bagbar"><div class="in"><div class="row"><div class="t" id="bbText"></div><button class="btn" onclick="openCart()">View bag →</button></div><div class="track" id="bbTrack"><i></i></div></div></div>
 <div class="proof" id="proof"></div>
 <div class="scrim" id="scrim" onclick="closeCart()"></div>
+<div class="scrim" id="fScrim" onclick="closeFilters()"></div>
+<aside class="drawer fs" id="fSheet" aria-label="Sort and filter">
+  <div class="hd"><h3>Sort &amp; filter</h3><button class="ib" onclick="closeFilters()" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="bd" id="fBody"></div>
+  <div class="ft"><button class="btn ghost" id="fClear">Clear all</button><button class="cta" id="fGo"></button></div>
+</aside>
 <aside class="drawer" id="drawer" aria-label="Bag">
   <div class="hd"><h3>Your bag</h3><button class="ib" onclick="closeCart()" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="bd" id="cartBody"></div>
@@ -517,14 +541,54 @@ $("q").addEventListener("input", () => { Q = $("q").value; if (view !== "home") 
   const y = $("shop").getBoundingClientRect().top + scrollY - 64; if (Math.abs(scrollY - y) > 40) scrollTo(0, y); });
 $("q").addEventListener("keydown", e => { if (e.key === "Enter") $("q").blur(); if (e.key === "Escape") $("qx").click(); });
 $("qx").onclick = () => { document.querySelector(".top").classList.remove("searching"); if (Q) clearSearch(); };
-function renderGrid(){
-  const cats = [["all", "All"], ["new", "New"], ["best", "Bestsellers"], ["gift", "Gifts"]];
-  $("cats").innerHTML = cats.map(([k, l]) => `<button class="chip" aria-pressed="${k === cat}" data-c="${k}">${l}</button>`).join("");
-  $("cats").querySelectorAll(".chip").forEach(b => b.onclick = () => { cat = b.dataset.c; renderGrid(); });
+/* ---------- sort & filter: one button opens a sheet; the grid and the count follow every tap ---------- */
+const SORTS = [["pop", "Most popular"], ["low", "Price: low to high"], ["high", "Price: high to low"], ["new", "Newest first"], ["az", "Name A–Z"]];
+const PRICES = [["any", "Any price"], ["u15", "Under €15"], ["15-30", "€15 – €30"], ["o30", "Over €30"]];
+const F = { sort: "pop", price: "any", sizes: [], inStock: false };
+const fCount = () => (F.sort !== "pop") + (F.price !== "any") + F.sizes.length + F.inStock;
+const priceOk = p => F.price === "any" || (F.price === "u15" ? p.price < 15 : F.price === "o30" ? p.price > 30 : p.price >= 15 && p.price <= 30);
+const sizeOk = p => !F.sizes.length || p.sizes.some(sz => F.sizes.includes(sz) && !p.out.includes(sz));
+function listFor(c){
   const qq = Q.trim().toLowerCase();
-  const list = SHOWN().filter(p => (cat === "all" || p.cat === cat) && (!qq || p.name.toLowerCase().includes(qq) || p.cat.includes(qq)));
-  $("countLbl").textContent = list.length === 1 ? "1 product" : list.length + " products";
-  if (!list.length) { $("grid").innerHTML = `<div class="nomatch">${qq ? `Nothing matches “${esc(Q)}”.` : "Nothing here yet."}<br><button class="btn ghost" onclick="clearSearch()">Show all products</button></div>`; return; }
+  const list = SHOWN().filter(p => (c === "all" || p.cat === c) && (!qq || p.name.toLowerCase().includes(qq) || p.cat.includes(qq)) && priceOk(p) && sizeOk(p) && (!F.inStock || p.stock > 0));
+  const sold = p => p.run - p.stock;
+  const by = { pop: (a, b) => sold(b) - sold(a) || b.likes - a.likes, low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price,
+    new: (a, b) => (b.cat === "new") - (a.cat === "new") || b.id - a.id, az: (a, b) => a.name.localeCompare(b.name) }[F.sort];
+  // sold-out items go last unless the shopper sorts by price or name
+  return list.sort((a, b) => (F.sort === "pop" || F.sort === "new" ? (!a.stock) - (!b.stock) : 0) || by(a, b));
+}
+function openFilters(){ drawFilters(); $("fScrim").classList.add("on"); $("fSheet").classList.add("on"); }
+function closeFilters(){ $("fScrim").classList.remove("on"); $("fSheet").classList.remove("on"); }
+function clearFilters(){ Object.assign(F, { sort: "pop", price: "any", sizes: [], inStock: false }); }
+function drawFilters(){
+  const all = SHOWN(), sizes = [...new Set(all.flatMap(p => p.sizes))].filter(sz => sz !== "One size");
+  const opt = (g, k, l, on) => `<button class="chip" data-g="${g}" data-k="${esc(k)}" aria-pressed="${on}">${esc(l)}</button>`;
+  $("fBody").innerHTML = `<div class="grp"><div class="gl">Sort by</div><div class="opts">${SORTS.map(([k, l]) => opt("sort", k, l, F.sort === k)).join("")}</div></div>
+    <div class="grp"><div class="gl">Price</div><div class="opts">${PRICES.map(([k, l]) => opt("price", k, l, F.price === k)).join("")}</div></div>
+    ${sizes.length > 1 ? `<div class="grp"><div class="gl">Size / option</div><div class="opts">${sizes.map(sz => opt("size", sz, sz, F.sizes.includes(sz))).join("")}</div></div>` : ""}
+    <div class="grp"><button class="tog" data-g="stock" aria-pressed="${F.inStock}">Only show what’s in stock<span class="sw"></span></button></div>`;
+  $("fBody").querySelectorAll("[data-g]").forEach(b => b.onclick = () => { const g = b.dataset.g, k = b.dataset.k;
+    if (g === "sort") F.sort = k; else if (g === "price") F.price = k; else if (g === "stock") F.inStock = !F.inStock;
+    else F.sizes = F.sizes.includes(k) ? F.sizes.filter(x => x !== k) : [...F.sizes, k];
+    drawFilters(); renderGrid(); vib(6); });
+  const n = listFor(cat).length;
+  $("fGo").textContent = n ? `Show ${n} product${n === 1 ? "" : "s"}` : "No products match"; $("fGo").disabled = !n;
+  $("fClear").disabled = !fCount();
+}
+$("fGo").onclick = () => { closeFilters(); const y = $("shop").getBoundingClientRect().top + scrollY - 64; scrollTo({ top: y, behavior: "smooth" }); };
+$("fClear").onclick = () => { clearFilters(); drawFilters(); renderGrid(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("fSheet").classList.contains("on")) closeFilters(); });
+function renderGrid(){
+  const cats = [["all", "All"], ["new", "New"], ["best", "Bestsellers"], ["gift", "Gifts"]], fc = fCount();
+  $("cats").innerHTML = `<button class="chip fbtn" id="fBtn" aria-label="Sort and filter"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${fc ? (F.sort !== "pop" ? { low: "Price ↑", high: "Price ↓", new: "Newest", az: "A–Z" }[F.sort] : "Filter") + ` <i>${fc}</i>` : "Sort & filter"}</button><span class="vsep"></span>`
+    + cats.map(([k, l]) => `<button class="chip" aria-pressed="${k === cat}" data-c="${k}">${l}</button>`).join("");
+  $("fBtn").onclick = openFilters;
+  $("cats").querySelectorAll("[data-c]").forEach(b => b.onclick = () => { cat = b.dataset.c; renderGrid(); });
+  const qq = Q.trim().toLowerCase(), list = listFor(cat), total = SHOWN().length;
+  $("countLbl").innerHTML = (list.length === total ? (list.length === 1 ? "1 product" : list.length + " products") : `${list.length} of ${total}`)
+    + (fc ? `<button class="clr" id="fClr">Clear filters</button>` : "");
+  if (fc) $("fClr").onclick = () => { clearFilters(); renderGrid(); };
+  if (!list.length) { $("grid").innerHTML = `<div class="nomatch">${qq ? `Nothing matches “${esc(Q)}”.` : fc ? "Nothing matches these filters." : "Nothing here yet."}<br><button class="btn ghost" onclick="clearSearch(); clearFilters(); renderGrid()">Show all products</button></div>`; return; }
   $("grid").innerHTML = list.map(p => { const cl = Math.round((p.run - p.stock) / p.run * 100);
     return `<div class="pcard" data-id="${p.id}">${art(p)}${stockBadge(p)}<span class="heart">♥ ${p.likes}</span>
     <div class="n">${p.name}</div>
