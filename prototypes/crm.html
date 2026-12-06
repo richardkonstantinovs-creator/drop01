@@ -143,6 +143,11 @@ section{margin-top:14px}
 .vrow .in{padding:10px}
 .vrow .x{width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);background:none;color:var(--ink3);font-size:18px}
 .vrow .x:disabled{opacity:.3}
+.imp-list{margin-top:12px;border-top:1px solid var(--line)}
+.imp-r{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.imp-r .sub{font-size:12px;margin-top:2px;overflow-wrap:anywhere}
+.imp-e{color:var(--bad);font-size:12px;margin-top:4px}
+.imp-tag{font-family:var(--f-m);font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border-radius:6px;background:rgba(255,231,163,.1);color:#FFE7A3;margin-left:6px;vertical-align:2px}
 .prod .n{font-weight:700;font-size:14px}
 .prod .m{font-size:12px;color:var(--ink3);margin-top:2px}
 .qty{text-align:right}
@@ -320,7 +325,7 @@ html.locked,html.locked body{overflow:hidden}
       <div class="card kpi"><div class="mono">Stock value</div><div class="v num">€6,480</div><span class="sub">at purchase price</span></div>
       <div class="card kpi"><div class="mono">Running low</div><div class="v num" style="color:var(--warn)">3</div><span class="sub">1 sold out</span></div>
     </section>
-    <div class="search"><input id="pq" type="search" placeholder="Search products"><button class="btn" onclick="editProduct()">+ Add</button></div>
+    <div class="search"><input id="pq" type="search" placeholder="Search products"><button class="btn ghost" onclick="importSheet()">Import</button><button class="btn" onclick="editProduct()">+ Add</button></div>
     <section class="card"><div class="list" id="prods"></div></section>
     <section class="card">
       <div class="head"><h2>Incoming from suppliers</h2></div>
@@ -808,6 +813,118 @@ function editProduct(i){
     if (p) Object.assign(p, data); else PRODUCTS.push({ id: "P" + (PRODUCTS.length + 1), low: 5, sold: 0, ...data });
     if (!saveCatalog()) { if (p) Object.assign(p, before); else PRODUCTS.pop(); return; }
     refresh(); closeSheet(); toast(p ? "Saved ✓ · the shop shows it now" : n + " added ✓ · the shop shows it now");
+  };
+}
+
+/* ---------- import from Excel (.xlsx read in the browser: a zip of XML files) or CSV ---------- */
+async function unzip(buf){
+  const d = new DataView(buf), u8 = new Uint8Array(buf), files = {};
+  let e = buf.byteLength - 22; while (e >= 0 && d.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("This file could not be opened. Save it as Excel (.xlsx) or CSV.");
+  let p = d.getUint32(e + 16, true); const n = d.getUint16(e + 10, true);
+  for (let i = 0; i < n; i++) {
+    const method = d.getUint16(p + 10, true), size = d.getUint32(p + 20, true), nl = d.getUint16(p + 28, true), xl = d.getUint16(p + 30, true), cl = d.getUint16(p + 32, true), off = d.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+    const start = off + 30 + d.getUint16(off + 26, true) + d.getUint16(off + 28, true), raw = u8.subarray(start, start + size);
+    files[name] = async () => method === 0 ? new TextDecoder().decode(raw) : await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    p += 46 + nl + xl + cl;
+  }
+  return files;
+}
+async function readSheet(file){
+  const buf = await file.arrayBuffer(), head = new Uint8Array(buf, 0, 2);
+  if (head[0] === 0x50 && head[1] === 0x4b) {
+    const z = await unzip(buf), X = s => new DOMParser().parseFromString(s, "application/xml");
+    const strings = z["xl/sharedStrings.xml"] ? [...X(await z["xl/sharedStrings.xml"]()).getElementsByTagName("si")].map(si => [...si.getElementsByTagName("t")].map(t => t.textContent).join("")) : [];
+    let path = "xl/worksheets/sheet1.xml";
+    try { const wb = X(await z["xl/workbook.xml"]()), rid = wb.getElementsByTagName("sheet")[0].getAttribute("r:id"), rels = X(await z["xl/_rels/workbook.xml.rels"]());
+      const t = [...rels.getElementsByTagName("Relationship")].find(r => r.getAttribute("Id") === rid).getAttribute("Target").replace(/^\//, ""); path = t.startsWith("xl/") ? t : "xl/" + t; } catch {}
+    if (!z[path]) throw new Error("The first sheet of this file could not be read.");
+    const doc = X(await z[path]()), col = r => [...r.replace(/\d/g, "")].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+    return [...doc.getElementsByTagName("row")].map(row => { const out = [];
+      [...row.getElementsByTagName("c")].forEach(c => { const t = c.getAttribute("t"), v = c.getElementsByTagName("v")[0];
+        out[col(c.getAttribute("r"))] = t === "s" ? strings[+v.textContent] || "" : t === "inlineStr" ? [...c.getElementsByTagName("t")].map(x => x.textContent).join("")
+          : v ? (t ? v.textContent : String(Math.round(parseFloat(v.textContent) * 1e6) / 1e6)) : ""; });
+      return Array.from(out, x => x || ""); });
+  }
+  let txt = new TextDecoder().decode(buf).replace(/^﻿/, ""); const first = txt.split("\n")[0];
+  const sep = [";", ",", "\t"].sort((a, b) => first.split(b).length - first.split(a).length)[0], rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < txt.length; i++) { const ch = txt[i];
+    if (q) { if (ch === '"' && txt[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+    else if (ch === '"') q = true; else if (ch === sep) { row.push(cell); cell = ""; } else if (ch === "\n" || ch === "\r") { if (ch === "\r" && txt[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; } else cell += ch; }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+const IMP_COLS = { name: ["name", "product", "productname", "title", "название", "товар", "naam"], variant: ["variant", "size", "option", "вариант", "размер", "maat"],
+  stock: ["stock", "qty", "quantity", "остаток", "количество", "voorraad"], price: ["price", "priceinclbtw", "цена", "prijs"], cost: ["cost", "yourcost", "purchaseprice", "себестоимость", "закупка", "inkoop"],
+  section: ["section", "category", "раздел", "категория"], vat: ["btw", "vat", "ндс"], description: ["description", "описание"], photos: ["photos", "photo", "photolinks", "images", "image", "фото", "foto"] };
+const money = v => { let x = String(v).replace(/[\s€]/g, ""); if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(x)) x = x.replace(/\./g, ""); x = x.replace(",", "."); return /^-?\d+(\.\d+)?$/.test(x) ? +(+x).toFixed(2) : null; };
+const photoUrl = u => { const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]{10,})/); if (m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000`;
+  return /^https:\/\/(www\.)?dropbox\.com\//.test(u) ? u.replace(/([?&])dl=0/, "$1raw=1") + (/[?&](dl|raw)=/.test(u) ? "" : (u.includes("?") ? "&" : "?") + "raw=1") : u; };
+function importPlan(rows){
+  const norm = h => String(h).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  let map = null, start = 0;
+  for (let i = 0; i < Math.min(rows.length, 10); i++) { const m = {}; (rows[i] || []).forEach((h, k) => { const n = norm(h); if (!n) return;
+      for (const [f, w] of Object.entries(IMP_COLS)) if (!(f in m) && (w.includes(n) || (f === "vat" && /^(btw|vat|ндс)/.test(n)) || (f === "price" && /^(price|цена|prijs)/.test(n)))) { m[f] = k; break; } });
+    if ("name" in m) { map = m; start = i + 1; break; } }
+  if (!map) throw new Error("No “Name” column found. The first row must hold the column names: Name, Variant, Stock, Price… (download the template).");
+  const groups = new Map(), errors = [];
+  rows.slice(start).forEach((r, k) => { const line = start + k + 1, get = f => f in map ? String(r[map[f]] ?? "").trim() : "";
+    if (!Object.keys(map).some(f => get(f))) return;
+    const name = get("name").replace(/\s+/g, " "); if (!name) return errors.push(`Row ${line}: no name in this row.`);
+    const key = name.toLowerCase(); if (!groups.has(key)) groups.set(key, { name, variants: [], price: null, cost: null, section: "", photos: [], errors: [], row: line });
+    const g = groups.get(key);
+    for (const f of ["price", "cost"]) { const v = get(f); if (!v) continue; const m = money(v); if (m === null || m < 0) g.errors.push(`Row ${line}: “${v}” is not a ${f} (example: 34,95).`); else if (g[f] === null) g[f] = m; }
+    const vat = get("vat"); if (vat && !/^\s*(21|9|0)\s*%?\s*$/.test(vat)) g.errors.push(`Row ${line}: BTW must be 21 or 9, not “${vat}”.`);
+    if (!g.section && get("section")) g.section = get("section");
+    get("photos").split(/[\s,;]+/).filter(Boolean).forEach(u => /^https?:\/\//i.test(u) ? (g.photos.includes(u) || g.photos.push(u)) : g.errors.push(`Row ${line}: “${u.slice(0, 60)}” is not a link (it must start with https://).`));
+    const label = get("variant"), sv = get("stock"); let stock = null;
+    if (sv) { if (!/^\d+([.,]0+)?$/.test(sv)) g.errors.push(`Row ${line}: stock must be a whole number, not “${sv}”.`); else stock = parseInt(sv, 10); }
+    if (g.variants.some(v => v.n.toLowerCase() === label.toLowerCase())) return g.errors.push(`Row ${line}: “${label || "no variant"}” appears twice for ${name}.`);
+    g.variants.push({ n: label, s: stock }); });
+  const list = [...groups.values()].map(g => { const old = PRODUCTS.find(p => p.name.toLowerCase() === g.name.toLowerCase());
+    if (!old && g.price === null) g.errors.push(`Row ${g.row}: ${g.name} is new and needs a price.`);
+    if (g.variants.length > 1 && g.variants.some(v => !v.n)) g.errors.push(`Row ${g.row}: ${g.name} has several rows, so every row needs a Variant (S, M, L…).`);
+    return { ...g, old, ok: !g.errors.length }; });
+  return { list, errors };
+}
+function importSheet(){
+  sheet(`<h2 style="margin:0 0 2px;font-size:22px">Import from Excel</h2>
+    <div class="sub">One row per size or option. Rows with the same name become one product. A product whose name is already in the shop gets the new price and stock; new products go straight into the shop.</div>
+    <a class="btn ghost" style="display:block;text-align:center;text-decoration:none;margin-top:14px;padding:13px" href="products-template.xlsx" download>Download the template</a>
+    <label class="btn go" style="display:block;text-align:center;margin-top:10px;cursor:pointer">Choose Excel or CSV file<input type="file" id="impFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
+    <p class="sub" style="margin:12px 0 0">Columns: <b>Name</b>, Variant, Stock, <b>Price</b>, Cost, Section, BTW %, Description, Photo links. Only Name and Price are needed. Photos: links to pictures (Google Drive, Dropbox or any web link), separated by a space.</p>`);
+  $("impFile").onchange = async () => { const file = $("impFile").files[0]; if (!file) return;
+    let plan; try { plan = importPlan(await readSheet(file)); } catch (e) { return toast(e.message || "This file could not be read"); }
+    importPreview(file, plan); };
+}
+function importPreview(file, plan){
+  const good = plan.list.filter(p => p.ok), bad = plan.list.filter(p => !p.ok), nNew = good.filter(p => !p.old).length, nUpd = good.length - nNew;
+  const photos = good.reduce((t, p) => t + (p.old && p.old.imgs.length ? 0 : p.photos.length), 0);
+  const row = p => `<div class="imp-r"><b style="${p.ok ? "" : "color:var(--ink3)"}">${esc(p.name)}</b><span class="imp-tag">${p.ok ? (p.old ? "Update" : "New") : "Skipped"}</span>
+    <div class="sub">${p.price != null ? eur(p.price) + " · " : p.old ? eur(p.old.price) + " · " : ""}${esc(p.variants.map(v => (v.n || "One size") + (v.s == null ? "" : " · " + v.s)).join(", "))}${p.photos.length && !(p.old && p.old.imgs.length) ? ` · ${p.photos.length} photo${p.photos.length > 1 ? "s" : ""}` : ""}</div>
+    ${p.errors.map(e => `<div class="imp-e">${esc(e)}</div>`).join("")}</div>`;
+  sheet(`<h2 style="margin:0 0 2px;font-size:22px">${esc(file.name)}</h2>
+    <div class="grid2" style="margin-top:10px"><div class="card kpi"><div class="mono">New</div><div class="v num">${nNew}</div></div><div class="card kpi"><div class="mono">Updated</div><div class="v num">${nUpd}</div></div></div>
+    ${bad.length || plan.errors.length ? `<p class="imp-e" style="margin-top:12px">${bad.length ? `${bad.length} product${bad.length > 1 ? "s are" : " is"} skipped because of the problems below. Fix the sheet and import it again, or import the rest now.` : ""} ${plan.errors.map(esc).join(" ")}</p>` : ""}
+    <div class="imp-list">${[...bad, ...good].map(row).join("")}</div>
+    ${good.length ? `<button class="btn go" id="impGo" style="margin-top:14px">Put ${good.length} product${good.length > 1 ? "s" : ""} in the shop${photos ? ` · ${photos} photo${photos > 1 ? "s" : ""}` : ""}</button>` : ""}
+    <button class="btn ghost" style="width:100%;margin-top:8px;padding:13px" id="impBack">Choose another file</button>`);
+  $("impBack").onclick = importSheet;
+  if (good.length) $("impGo").onclick = () => {
+    const cats = { new: "new", bestseller: "best", bestsellers: "best", best: "best", gift: "gift", gifts: "gift" };
+    good.forEach(g => { const cat = cats[g.section.toLowerCase()] || null;
+      if (g.old) { const p = g.old;
+        if (p.vars.length === 1 && g.variants[0].n && /^(one size|default)$/i.test(p.vars[0].n)) p.vars[0].n = g.variants[0].n;
+        g.variants.forEach(v => { const n = v.n || p.vars[0].n, hit = p.vars.find(x => x.n.toLowerCase() === n.toLowerCase()) || (!v.n && p.vars.length === 1 ? p.vars[0] : null);
+          if (hit) { if (v.s != null) hit.s = v.s; } else p.vars.push({ n: v.n, s: v.s || 0 }); });
+        if (g.price != null) p.price = g.price; if (g.cost != null) p.cost = g.cost; if (cat) p.cat = cat;
+        if (!p.imgs.length) p.imgs = g.photos.map(photoUrl);
+        p.stock = p.vars.reduce((t, v) => t + v.s, 0); }
+      else { const vars = g.variants.map(v => ({ n: v.n || "One size", s: v.s || 0 }));
+        PRODUCTS.push({ id: "P" + (PRODUCTS.length + 1), name: g.name, cat: cat || "new", price: g.price, cost: g.cost || 0, low: 5, sold: 0, vars, imgs: g.photos.map(photoUrl), stock: vars.reduce((t, v) => t + v.s, 0) }); } });
+    if (!saveCatalog()) return;
+    refresh(); closeSheet(); toast(`${nNew ? nNew + " added" : ""}${nNew && nUpd ? " · " : ""}${nUpd ? nUpd + " updated" : ""} ✓ · in the shop now`);
   };
 }
 
