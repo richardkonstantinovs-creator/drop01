@@ -149,7 +149,40 @@ section{margin-top:14px}
 .sheet{visibility:hidden;position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;margin:0 auto;max-height:88vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;border-top:1px solid var(--line2);padding:10px 18px calc(22px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
 .sheet.on{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .sheet.on{transform:none;visibility:visible}
-.grab{width:40px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 14px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto}
+/* sheet header: drag handle + a big close button; drag down anywhere at the top to close */
+.sheet{padding-top:0!important;overscroll-behavior:contain}
+.sh-top{position:sticky;top:0;z-index:3;margin:0 -18px 8px;padding:10px 14px 8px;background:var(--card);display:grid;grid-template-columns:40px 1fr 40px;align-items:center;touch-action:none;cursor:grab;border-radius:22px 22px 0 0}
+.sh-top .grab{grid-column:2}
+.sh-top h3{grid-column:1/4;grid-row:2;margin:8px 4px 0;font-size:18px}
+.sh-x{grid-column:3;grid-row:1;justify-self:end;width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);background:var(--card2);color:var(--ink);display:grid;place-items:center;padding:0}
+.sh-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.sh-x:active{transform:scale(.92)}
+.sheet.drag{transition:none!important}
+html.locked,html.locked body{overflow:hidden}
+/* forms in sheets */
+.fl{display:grid;gap:6px;margin:12px 0 0}
+.fl > span{font-size:12px;font-weight:700;color:var(--ink2)}
+.in{width:100%;min-width:0;background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:12px;outline:none;font-size:16px}
+.in:focus{border-color:var(--blue)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips.in-sheet{margin:6px 0 0;padding:0;flex-wrap:wrap}
+.pick{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);background:var(--card2);border-radius:12px;margin-top:6px}
+.pick .av{width:34px;height:34px;font-size:12px}
+.pick small{display:block;color:var(--ink3);font-size:12px}
+.line{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.line small{display:block;color:var(--ink3);font-size:12px}
+.step{display:flex;align-items:center;gap:2px;background:var(--card2);border:1px solid var(--line2);border-radius:12px}
+.step button{width:38px;height:38px;border:0;background:none;font-size:18px;font-weight:700}
+.step button:disabled{opacity:.3}
+.step b{min-width:22px;text-align:center}
+.sumbox{margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--card2)}
+.sumbox .row{justify-content:space-between;font-size:14px;padding:3px 0}
+.go{width:100%;margin-top:14px;padding:15px;font-size:15px;background:var(--holo);color:#121216}
+.go:disabled{opacity:.35}
+.link{background:none;border:0;color:var(--ink3);font-size:13px;font-weight:600;padding:12px 0 0;text-decoration:underline;width:100%}
+.danger{color:var(--bad)}
+.prod{cursor:pointer}
 .steps{display:flex;gap:4px;margin:14px 0 6px}
 .steps i{flex:1;height:4px;border-radius:2px;background:var(--card2)}
 .steps i.on{background:var(--blue)}
@@ -238,7 +271,7 @@ section{margin-top:14px}
       <div class="head"><h2>Route 18:00–21:00</h2><span class="sub num" id="routeProg"></span></div>
       <div class="track" style="margin-bottom:12px"><i id="routeBar"></i></div>
       <div class="route-map"><svg id="map" viewBox="0 0 340 150" preserveAspectRatio="xMidYMid meet"></svg></div>
-      <div class="row" style="justify-content:space-between;margin-top:10px"><span class="sub">≈ 23 km · 1 h 40 min · 1 courier</span><button class="btn sm ghost" onclick="toast('Route opened in Google Maps')">Open in Maps</button></div>
+      <div class="row" style="justify-content:space-between;margin-top:10px"><span class="sub">≈ 23 km · 1 h 40 min · 1 courier</span><button class="btn sm ghost" onclick="openRouteMaps()">Open in Maps</button></div>
     </section>
     <section class="card">
       <div class="head"><h2>Stops</h2><span class="sub">in driving order</span></div>
@@ -257,7 +290,7 @@ section{margin-top:14px}
       <div class="card kpi"><div class="mono">Stock value</div><div class="v num">€6,480</div><span class="sub">at purchase price</span></div>
       <div class="card kpi"><div class="mono">Running low</div><div class="v num" style="color:var(--warn)">3</div><span class="sub">1 sold out</span></div>
     </section>
-    <div class="search"><input id="pq" type="search" placeholder="Search products"><button class="btn" onclick="toast('New product form')">+ Add</button></div>
+    <div class="search"><input id="pq" type="search" placeholder="Search products"><button class="btn" onclick="editProduct()">+ Add</button></div>
     <section class="card"><div class="list" id="prods"></div></section>
     <section class="card">
       <div class="head"><h2>Incoming from suppliers</h2></div>
@@ -275,7 +308,7 @@ section{margin-top:14px}
   <p class="foot mono">Demo data · Groningen</p>
 </div>
 
-<button class="fab" id="fab" hidden onclick="toast('New order: pick customer → products → delivery window')">+ New order</button>
+<button class="fab" id="fab" onclick="newOrder()">+ New order</button>
 
 <nav class="nav"><div>
   <button data-s="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Today</button>
@@ -286,7 +319,7 @@ section{margin-top:14px}
 </div></nav>
 
 <div class="scrim" id="scrim"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sh-top" id="shTop"><div class="grab"></div><button class="sh-x" id="shX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="sheetBody"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -322,7 +355,7 @@ const CUSTOMERS = [
   ["Thijs Jansen", "Wigboldstraat 12", "9741 GT", "Beijum", 5, 201.4, "3 weeks", "inactive"],
   ["Fleur Peters", "Damsport 7", "9728 PR", "Corpus den Hoorn", 7, 318.0, "yesterday", "regular"],
 ];
-const STATUS = { new: "New", paid: "Paid", packing: "Packing", out: "Out for delivery", done: "Delivered", fail: "Not home" };
+const STATUS = { new: "New", paid: "Paid", packing: "Packing", out: "Out for delivery", done: "Delivered", fail: "Not home", cancelled: "Cancelled" };
 const FLOW = ["new", "paid", "packing", "out", "done"];
 const pickItems = (i) => [[PRODUCTS[i % 6], 1 + (i % 3 === 0)], ...(i % 2 ? [[PRODUCTS[(i + 2) % 6], 1]] : [])];
 const ORDERS = [
@@ -340,13 +373,36 @@ const TITLES = { home: "Today", orders: "Orders", delivery: "Delivery", stock: "
 function go(s){
   document.querySelectorAll(".screen").forEach(x => x.classList.toggle("on", x.id === "s-" + s));
   document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("on", b.dataset.s === s));
-  $("scrTitle").textContent = TITLES[s]; $("fab").hidden = s !== "orders"; scrollTo(0, 0);
+  $("scrTitle").textContent = TITLES[s]; $("fab").hidden = !["home", "orders", "customers"].includes(s); scrollTo(0, 0);
 }
 document.querySelectorAll(".nav button").forEach(b => b.onclick = () => go(b.dataset.s));
 function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1800); }
-function sheet(html){ $("sheetBody").innerHTML = html; $("scrim").classList.add("on"); $("sheet").classList.add("on"); }
-function closeSheet(){ $("scrim").classList.remove("on"); $("sheet").classList.remove("on"); }
-$("scrim").onclick = closeSheet;
+/* ---------- bottom sheets: close with ✕, a tap outside, a drag down, Esc, or the phone's back button ---------- */
+let sheetOpen = false;
+function sheet(html){
+  $("sheetBody").innerHTML = html; $("sheet").scrollTop = 0; $("sheet").style.transform = "";
+  if (!sheetOpen) { sheetOpen = true; try { history.pushState({ sheet: 1 }, ""); } catch {} }
+  $("scrim").classList.add("on"); $("sheet").classList.add("on"); document.documentElement.classList.add("locked");
+}
+function hideSheet(){ sheetOpen = false; $("scrim").classList.remove("on"); $("sheet").classList.remove("on"); $("sheet").style.transform = ""; document.documentElement.classList.remove("locked"); }
+function closeSheet(){ if (!sheetOpen) return; if (history.state && history.state.sheet) history.back(); else hideSheet(); }
+addEventListener("popstate", () => { if (sheetOpen) hideSheet(); });
+$("scrim").onclick = closeSheet; $("shX").onclick = closeSheet;
+addEventListener("keydown", e => { if (e.key === "Escape" && sheetOpen) closeSheet(); });
+(() => {
+  const sh = $("sheet"); let y0 = null, dy = 0, t0 = 0, fromTop = false;
+  const start = (y, onTop) => { if (!onTop && sh.scrollTop > 0) return; y0 = y; dy = 0; t0 = Date.now(); fromTop = onTop; };
+  const move = (y, e) => { if (y0 === null) return; dy = y - y0; if (dy <= 0 && !fromTop) { y0 = null; return; }
+    dy = Math.max(0, dy); sh.classList.add("drag"); sh.style.transform = `translateY(${dy}px)`; $("scrim").style.opacity = String(1 - Math.min(1, dy / 400)); if (e.cancelable) e.preventDefault(); };
+  const end = () => { if (y0 === null) return; y0 = null; sh.classList.remove("drag"); $("scrim").style.opacity = "";
+    const fast = dy > 40 && dy / (Date.now() - t0) > .5; if (dy > 110 || fast) closeSheet(); else sh.style.transform = ""; };
+  sh.addEventListener("touchstart", e => start(e.touches[0].clientY, !!e.target.closest("#shTop")), { passive: true });
+  sh.addEventListener("touchmove", e => move(e.touches[0].clientY, e), { passive: false });
+  sh.addEventListener("touchend", end); sh.addEventListener("touchcancel", end);
+  $("shTop").addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.target.closest(".sh-x")) return; start(e.clientY, true);
+    const mv = ev => move(ev.clientY, ev), up = () => { end(); removeEventListener("pointermove", mv); removeEventListener("pointerup", up); };
+    addEventListener("pointermove", mv); addEventListener("pointerup", up); });
+})();
 
 /* ---------- home ---------- */
 $("dateLine").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
@@ -384,7 +440,7 @@ function renderOrders(){
 $("oq").oninput = renderOrders;
 function openOrder(id){
   const o = ORDERS.find(x => x.id === id), step = o.st === "fail" ? 3 : FLOW.indexOf(o.st);
-  const next = { new: o.paid ? "Mark as packing" : "Resend payment link", paid: "Start packing", packing: "Hand to courier", out: "Mark delivered", done: "Send invoice again", fail: "Reschedule delivery" }[o.st];
+  const next = { new: o.paid ? "Start packing" : "Mark as paid", cancelled: "Restore order", paid: "Start packing", packing: "Hand to courier", out: "Mark delivered", done: "Send invoice again", fail: "Reschedule delivery" }[o.st];
   sheet(`<div class="row" style="justify-content:space-between"><span class="mono">Order #${o.id} · today ${o.at}</span><span class="st ${o.st}">${STATUS[o.st]}</span></div>
     <div class="steps">${FLOW.map((_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>
     <div class="steps-l"><span>New</span><span>Paid</span><span>Packed</span><span>Out</span><span>Delivered</span></div>
@@ -397,8 +453,9 @@ function openOrder(id){
     <div class="msg"><b>WhatsApp</b> · Order received, thanks ${o.c[0].split(" ")[0]}! ✓✓</div>
     ${o.paid ? `<div class="msg"><b>Email</b> · Payment confirmed + invoice PDF</div>` : `<div class="msg"><b>WhatsApp</b> · Tikkie payment link</div>`}
     ${step >= 3 ? `<div class="msg"><b>WhatsApp</b> · Courier is on the way, arriving ~19:10</div>` : ""}
-    <div class="acts2"><button class="btn wide" onclick="toast('${next} ✓');closeSheet()">${next}</button>
-      <button class="btn ghost" onclick="toast('Opening WhatsApp…')">WhatsApp</button><button class="btn ghost" onclick="toast('Calling ${o.c[0].split(" ")[0]}…')">Call</button></div>`);
+    <div class="acts2"><button class="btn wide" onclick="orderNext(${o.id})">${next}</button>
+      <a class="btn ghost" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${waLink(o.c, `Hi ${o.c[0].split(" ")[0]}, about your order #${o.id}: `)}">WhatsApp</a><a class="btn ghost" style="text-align:center;text-decoration:none" href="tel:${phoneOf(o.c).replace(/\s/g, "")}">Call</a></div>
+    ${o.st !== "done" && o.st !== "cancelled" ? `<button class="link danger" onclick="cancelOrder(${o.id})">Cancel this order</button>` : ""}`);
 }
 
 /* ---------- delivery ---------- */
@@ -416,8 +473,9 @@ function renderRoute(){
   $("stops").innerHTML = STOPS.map(([id, eta, d], i) => { const o = ORDERS.find(x => x.id === id);
     return `<div class="stop ${d ? "done" : ""}"><div class="n">${d ? "✓" : i + 1}</div><div><div class="addr">${o.c[1]}</div>
       <div class="meta">${o.c[0]} · ${o.c[3]} · ${d ? "delivered " + eta : "ETA " + eta}${o.paid ? "" : " · <span style='color:var(--warn)'>collect payment</span>"}</div>
-      ${d ? "" : `<div class="acts"><button class="btn sm" data-done="${i}">Delivered</button><button class="btn sm ghost" onclick="toast('Navigating to ${o.c[1]}')">Navigate</button><button class="btn sm ghost" onclick="toast('Calling…')">Call</button><button class="btn sm ghost" onclick="toast('Marked: nobody home')">Not home</button></div>`}</div></div>`; }).join("");
-  $("stops").querySelectorAll("[data-done]").forEach(b => b.onclick = () => { STOPS[b.dataset.done][2] = true; toast("Delivered · customer notified"); renderRoute(); });
+      ${d ? "" : `<div class="acts"><button class="btn sm" data-done="${i}">Delivered</button><a class="btn sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="${mapsLink(o.c)}">Navigate</a><a class="btn sm ghost" style="text-decoration:none" href="tel:${phoneOf(o.c).replace(/\s/g, "")}">Call</a><button class="btn sm ghost" data-fail="${i}">Not home</button></div>`}</div></div>`; }).join("");
+  $("stops").querySelectorAll("[data-done]").forEach(b => b.onclick = () => { const st = STOPS[b.dataset.done]; st[2] = true; const o = ORDERS.find(x => x.id === st[0]); o.st = "done"; o.paid = true; toast("Delivered · customer notified"); renderRoute(); renderOrders(); });
+  $("stops").querySelectorAll("[data-fail]").forEach(b => b.onclick = () => { const o = ORDERS.find(x => x.id === STOPS[b.dataset.fail][0]); o.st = "fail"; toast("Marked: nobody home · customer gets a reschedule link"); renderOrders(); openOrder(o.id); });
 }
 $("zones").innerHTML = [["Centrum", 14], ["Helpman", 9], ["Paddepoel", 8], ["De Hoogte", 6], ["Oosterpoort", 5], ["Selwerd", 5], ["Vinkhuizen", 4], ["Corpus den Hoorn", 4], ["Beijum", 3], ["Haren", 3]]
   .map(([z, n]) => `<span class="zone">${z}<b class="num">${n}</b></span>`).join("");
@@ -425,9 +483,10 @@ $("zones").innerHTML = [["Centrum", 14], ["Helpman", 9], ["Paddepoel", 8], ["De 
 /* ---------- stock ---------- */
 function renderStock(){
   const q = $("pq").value.toLowerCase();
-  $("prods").innerHTML = PRODUCTS.filter(p => !q || p.name.toLowerCase().includes(q)).map(p => { const m = Math.round((p.price - p.cost) / p.price * 100);
-    return `<div class="prod"><div class="thumb">${p.id.slice(1).padStart(2, "0")}</div><div><div class="n">${p.name}</div><div class="m">${p.v} · ${eur(p.price)} · ${m}% margin</div></div>
+  $("prods").innerHTML = PRODUCTS.map((p, i) => [p, i]).filter(([p]) => !q || p.name.toLowerCase().includes(q)).map(([p, i]) => { const m = Math.round((p.price - p.cost) / p.price * 100);
+    return `<div class="prod" data-i="${i}" role="button"><div class="thumb">${p.id.slice(1).padStart(2, "0")}</div><div><div class="n">${p.name}</div><div class="m">${p.v} · ${eur(p.price)} · ${m}% margin</div></div>
       <div class="qty"><b class="num">${p.stock}</b>${p.stock === 0 ? `<span class="out0">✕ Sold out</span>` : p.stock <= p.low ? `<span class="low">▲ Low</span>` : `<span class="sub">in stock</span>`}</div></div>`; }).join("");
+  $("prods").querySelectorAll(".prod").forEach(r => r.onclick = () => editProduct(+r.dataset.i));
 }
 $("pq").oninput = renderStock;
 $("pos").innerHTML = [["Item 04 × 40", "Supplier A · Rotterdam", "arrives Tue 13 Oct", "€356"], ["Item 02 × 60", "Supplier B · Antwerp", "ordered · awaiting date", "€672"]]
@@ -452,15 +511,152 @@ function openCustomer(i){
   const c = CUSTOMERS[i], mine = ORDERS.filter(o => o.c === c);
   sheet(`<div class="row"><div class="av" style="width:52px;height:52px;font-size:18px">${c[0].split(" ").map(w => w[0].toUpperCase()).filter((_, k, a) => k === 0 || k === a.length - 1).join("")}</div><div><h2 style="margin:0;font-size:20px">${c[0]}</h2><div class="sub">${c[1]}, ${c[2]} · ${c[3]}</div></div></div>
     <div class="grid2" style="margin-top:16px"><div class="card kpi"><div class="mono">Spent</div><div class="v num">${eur(c[5])}</div></div><div class="card kpi"><div class="mono">Orders</div><div class="v num">${c[4]}</div><span class="sub">avg ${eur(c[5] / c[4])}</span></div></div>
-    <dl class="kv"><dt>Phone</dt><dd>+31 6 ${String(12345678 + i * 1111).replace(/(\d{2})(\d{3})(\d{3})/, "$1 $2 $3")}</dd><dt>Email</dt><dd>${c[0].split(" ")[0].toLowerCase()}@gmail.com</dd>
+    <dl class="kv"><dt>Phone</dt><dd>${phoneOf(c)}</dd><dt>Email</dt><dd>${c[0].split(" ")[0].toLowerCase()}@gmail.com</dd>
       <dt>Came from</dt><dd>${["Instagram", "Waitlist", "TikTok", "Friend referral"][i % 4]}</dd><dt>Marketing consent</dt><dd>${i % 3 ? "✓ Yes · 2 Oct 2026" : "✕ No"}</dd></dl>
     <div class="mono" style="margin:6px 0 8px">Recent orders</div>
     ${mine.length ? mine.map(o => `<div class="row" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:13px"><span>#${o.id} · today</span><span class="st ${o.st}">${STATUS[o.st]}</span><span class="num">${eur(o.total)}</span></div>`).join("") : `<p class="sub">Older orders are in the full history.</p>`}
-    <div class="acts2"><button class="btn wide" onclick="toast('New order for ${c[0].split(" ")[0]}');closeSheet()">+ New order</button>
-      <button class="btn ghost" onclick="toast('Opening WhatsApp…')">WhatsApp</button><button class="btn ghost" onclick="toast('Discount code sent')">Send discount</button></div>`);
+    <div class="acts2"><button class="btn wide" onclick="newOrder(${i})">+ New order for ${c[0].split(" ")[0]}</button>
+      <a class="btn ghost" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${waLink(c, `Hi ${c[0].split(" ")[0]}! `)}">WhatsApp</a><button class="btn ghost" onclick="sendDiscount(${i})">Send discount</button></div>`);
 }
 
-renderOrders(); renderRoute(); renderStock(); renderCustomers();
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const initials = n => n.split(" ").filter(Boolean).map(w => w[0].toUpperCase()).filter((_, k, a) => k === 0 || k === a.length - 1).join("").slice(0, 2);
+function phoneOf(c){ if (c.phone) return c.phone; const i = Math.max(0, CUSTOMERS.indexOf(c)); return "+31 6 " + String(12345678 + i * 1111).replace(/(\d{2})(\d{3})(\d{3})/, "$1 $2 $3"); }
+const waLink = (c, text) => "https://wa.me/" + phoneOf(c).replace(/\D/g, "") + "?text=" + encodeURIComponent(text);
+const mapsLink = c => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${c[1]}, ${c[2]} Groningen`);
+function openRouteMaps(){
+  const left = STOPS.filter(s => !s[2]).map(s => ORDERS.find(o => o.id === s[0]).c);
+  if (!left.length) return toast("All stops are delivered");
+  const a = c => encodeURIComponent(`${c[1]}, ${c[2]} Groningen`);
+  window.open(`https://www.google.com/maps/dir/?api=1&destination=${a(left[left.length - 1])}&waypoints=${left.slice(0, -1).slice(0, 9).map(a).join("|")}&travelmode=driving`, "_blank", "noopener");
+}
+const ZONE_OF = { "9711": "Centrum", "9712": "Centrum", "9724": "Oosterpoort", "9726": "Helpman", "9742": "Paddepoel", "9741": "Selwerd", "9715": "De Hoogte", "9743": "Vinkhuizen", "9737": "Beijum", "9728": "Corpus den Hoorn", "9751": "Haren", "9752": "Haren" };
+const zoneOf = pc => ZONE_OF[pc.replace(/\s/g, "").slice(0, 4)] || "Groningen";
+const feeFor = (sub, zone) => sub >= 35 ? 0 : zone === "Haren" ? 5.95 : 3.95;
+function refresh(){ renderOrders(); renderStock(); renderCustomers(); renderRoute(); }
+
+/* ---------- order: move it along ---------- */
+function orderNext(id){
+  const o = ORDERS.find(x => x.id === id);
+  if (o.st === "new" && !o.paid) { o.paid = true; o.st = "paid"; toast("Marked as paid ✓"); }
+  else if (o.st === "new" || o.st === "paid") { o.st = "packing"; toast("Packing started ✓"); }
+  else if (o.st === "packing") { o.st = "out"; toast("Out for delivery · customer gets a WhatsApp ✓"); }
+  else if (o.st === "out") { o.st = "done"; o.paid = true; const st = STOPS.find(s => s[0] === id); if (st) st[2] = true; toast("Delivered ✓"); }
+  else if (o.st === "fail") return reschedule(id);
+  else if (o.st === "cancelled") { o.st = o.paid ? "paid" : "new"; toast("Order restored"); }
+  else { toast("Invoice sent again ✓"); return; }
+  refresh(); openOrder(id);
+}
+function reschedule(id){
+  const o = ORDERS.find(x => x.id === id);
+  sheet(`<h2 style="margin:0 0 4px;font-size:20px">New delivery time</h2><div class="sub">Order #${id} · ${esc(o.c[0])}</div>
+    <div class="chips in-sheet" id="rsW">${WINDOWS.map((w, k) => `<button class="chip" data-w="${k}" aria-pressed="${!k}">${w}</button>`).join("")}</div>
+    <button class="btn go" id="rsGo">Save new time</button><button class="link" onclick="openOrder(${id})">Back to the order</button>`);
+  let w = 0; $("rsW").querySelectorAll(".chip").forEach(b => b.onclick = () => { w = +b.dataset.w; $("rsW").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  $("rsGo").onclick = () => { o.win = WINDOWS[w]; o.st = "paid"; toast("Rescheduled to " + WINDOWS[w] + " ✓"); refresh(); openOrder(id); };
+}
+function cancelOrder(id){
+  const o = ORDERS.find(x => x.id === id);
+  sheet(`<h2 style="margin:0 0 6px;font-size:20px">Cancel order #${id}?</h2><p class="sub" style="margin:0">${esc(o.c[0])} · ${eur(o.total)}. The items go back to stock${o.paid ? " and you refund the money yourself (Tikkie or bank)" : ""}.</p>
+    <div class="acts2"><button class="btn ghost" onclick="openOrder(${id})">Keep it</button><button class="btn" style="background:var(--bad);color:#fff" id="cxGo">Cancel order</button></div>`);
+  $("cxGo").onclick = () => { o.items.forEach(([p, q]) => p.stock += q); o.st = "cancelled"; refresh(); closeSheet(); toast(`Order #${id} cancelled`); };
+}
+
+/* ---------- new order (WhatsApp, Instagram, phone, in person) ---------- */
+const WINDOWS = ["Today 18:00–21:00", "Tomorrow 12:00–15:00", "Tomorrow 15:00–18:00", "Tomorrow 18:00–21:00"];
+function newOrder(ci){
+  const N = { ch: "WhatsApp", cust: ci == null ? null : CUSTOMERS[ci], fresh: false, qty: {}, win: 0, pay: "Tikkie" };
+  const draw = () => {
+    const lines = PRODUCTS.filter(p => N.qty[p.id]), sub = lines.reduce((s, p) => s + p.price * N.qty[p.id], 0);
+    const zone = N.cust ? N.cust[3] : N.fresh ? zoneOf($("ncPc") ? $("ncPc").value : "") : "", fee = N.cust || N.fresh ? feeFor(sub, zone) : 0;
+    const keep = N.fresh && $("ncName") ? { n: $("ncName").value, ph: $("ncPh").value, st: $("ncSt").value, pc: $("ncPc").value } : null;
+    sheet(`<h2 style="margin:0 0 2px;font-size:22px">New order</h2><div class="sub">For orders that come in by message or phone.</div>
+      <div class="fl"><span>Where did it come from?</span><div class="chips in-sheet" id="noCh">${["WhatsApp", "Instagram", "Phone", "In person"].map(c => `<button class="chip" aria-pressed="${c === N.ch}">${c}</button>`).join("")}</div></div>
+      <div class="fl"><span>Customer</span>${N.cust ? `<div class="pick"><div class="av">${initials(N.cust[0])}</div><div style="flex:1">${esc(N.cust[0])}<small>${esc(N.cust[1])} · ${esc(N.cust[3])}</small></div><button class="btn sm ghost" id="noChg">Change</button></div>`
+        : N.fresh ? `<div class="two"><input class="in" id="ncName" placeholder="Name" autocomplete="off"><input class="in" id="ncPh" placeholder="06 1234 5678" inputmode="tel"></div>
+            <div class="two"><input class="in" id="ncSt" placeholder="Street and number"><input class="in" id="ncPc" placeholder="Postcode" maxlength="7"></div><button class="link" id="noOld" style="text-align:left;padding-top:4px">Pick an existing customer instead</button>`
+        : `<input class="in" id="noQ" type="search" placeholder="Search name, phone or street" autocomplete="off"><div id="noRes"></div><button class="btn ghost" style="margin-top:8px" id="noNew">+ New customer</button>`}</div>
+      <div class="fl"><span>Products</span><div>${PRODUCTS.map(p => `<div class="line"><div>${p.name} · <b class="num">${eur(p.price)}</b><small>${p.stock ? p.stock + " in stock" : "Sold out"}</small></div>
+        <div class="step"><button data-m="${p.id}" ${N.qty[p.id] ? "" : "disabled"} aria-label="Less">−</button><b class="num">${N.qty[p.id] || 0}</b><button data-p="${p.id}" ${(N.qty[p.id] || 0) < p.stock ? "" : "disabled"} aria-label="More">+</button></div></div>`).join("")}</div></div>
+      <div class="fl"><span>Delivery</span><div class="chips in-sheet" id="noW">${WINDOWS.map((w, k) => `<button class="chip" data-w="${k}" aria-pressed="${k === N.win}">${w}</button>`).join("")}</div></div>
+      <div class="fl"><span>Payment</span><div class="chips in-sheet" id="noPay">${[["Tikkie", "Send Tikkie link"], ["Cash", "Cash on delivery"], ["Paid", "Already paid"]].map(([k, l]) => `<button class="chip" data-k="${k}" aria-pressed="${k === N.pay}">${l}</button>`).join("")}</div></div>
+      <div class="sumbox" id="noSum"><div class="row"><span>${lines.reduce((s, p) => s + N.qty[p.id], 0)} items</span><span class="num">${eur(sub)}</span></div>
+        <div class="row"><span>Delivery${zone ? " · " + esc(zone) : ""}</span><span class="num">${!(N.cust || N.fresh) ? "—" : fee ? eur(fee) : "Free"}</span></div>
+        <div class="row" style="font-weight:800;font-size:16px"><span>Total</span><span class="num">${eur(sub + fee)}</span></div></div>
+      <button class="btn go" id="noGo">${!lines.length ? "Add at least one product" : !(N.cust || N.fresh) ? "Pick a customer" : "Create order · " + eur(sub + fee)}</button>`);
+    if (keep) { $("ncName").value = keep.n; $("ncPh").value = keep.ph; $("ncSt").value = keep.st; $("ncPc").value = keep.pc; }
+    const sel = (id, fn) => $(id).querySelectorAll(".chip").forEach(b => b.onclick = () => { fn(b); $(id).querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+    sel("noCh", b => N.ch = b.textContent); sel("noW", b => N.win = +b.dataset.w); sel("noPay", b => N.pay = b.dataset.k);
+    const y = $("sheet").scrollTop, redraw = () => { draw(); $("sheet").scrollTop = y; };
+    $("sheetBody").querySelectorAll("[data-p]").forEach(b => b.onclick = () => { N.qty[b.dataset.p] = (N.qty[b.dataset.p] || 0) + 1; redraw(); });
+    $("sheetBody").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { N.qty[b.dataset.m]--; redraw(); });
+    if ($("noChg")) $("noChg").onclick = () => { N.cust = null; redraw(); };
+    if ($("noNew")) $("noNew").onclick = () => { N.fresh = true; redraw(); $("ncName").focus(); };
+    if ($("noOld")) $("noOld").onclick = () => { N.fresh = false; redraw(); };
+    if ($("ncPc")) $("ncPc").oninput = () => { const z = zoneOf($("ncPc").value), f = feeFor(sub, z);
+      $("noSum").children[1].innerHTML = `<span>Delivery · ${esc(z)}</span><span class="num">${f ? eur(f) : "Free"}</span>`;
+      $("noSum").children[2].lastElementChild.textContent = eur(sub + f); if (lines.length) $("noGo").textContent = "Create order · " + eur(sub + f); };
+    if ($("noQ")) { const find = () => { const q = $("noQ").value.toLowerCase().trim();
+        const hits = CUSTOMERS.map((c, i) => [c, i]).filter(([c]) => !q || (c[0] + c[1] + c[3] + phoneOf(c)).toLowerCase().includes(q)).slice(0, q ? 6 : 4);
+        $("noRes").innerHTML = hits.map(([c, i]) => `<button class="pick" data-c="${i}"><div class="av">${initials(c[0])}</div><div>${esc(c[0])}<small>${esc(c[1])} · ${esc(c[3])}</small></div></button>`).join("") || `<p class="sub" style="margin:8px 2px 0">No match. Add them as a new customer.</p>`;
+        $("noRes").querySelectorAll("[data-c]").forEach(b => b.onclick = () => { N.cust = CUSTOMERS[+b.dataset.c]; redraw(); }); };
+      $("noQ").oninput = find; find(); }
+    $("noGo").disabled = !lines.length || !(N.cust || N.fresh);
+    $("noGo").onclick = () => {
+      let c = N.cust;
+      if (!c) { const n = $("ncName").value.trim(), ph = $("ncPh").value.trim(), st = $("ncSt").value.trim(), pc = $("ncPc").value.trim().toUpperCase();
+        if (!n || !ph || !st || !/^\d{4}\s?[A-Z]{2}$/.test(pc)) { toast(!n ? "Type the customer’s name" : !ph ? "Type a phone number" : !st ? "Type the street and number" : "Postcode looks like 9711 LD"); return; }
+        c = [n, st, pc.replace(/^(\d{4})\s?/, "$1 "), zoneOf(pc), 0, 0, "today", "new"]; c.phone = ph; CUSTOMERS.push(c); }
+      const fee = feeFor(sub, c[3]); const items = lines.map(p => [p, N.qty[p.id]]); items.forEach(([p, q]) => { p.stock -= q; p.sold += q; });
+      const id = Math.max(...ORDERS.map(o => o.id)) + 1, paid = N.pay === "Paid", now = new Date();
+      ORDERS.unshift({ id, c, st: paid ? "paid" : "new", paid, method: N.pay === "Paid" ? "Bank transfer" : N.pay, win: WINDOWS[N.win], items, sub, del: fee, total: sub + fee, at: now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0") });
+      c[4]++; c[5] += sub + fee; c[6] = "today";
+      ofilter = "all"; refresh(); go("orders");
+      toast(`Order #${id} created` + (N.pay === "Tikkie" ? " · send the Tikkie link" : "")); openOrder(id);
+    };
+  };
+  draw();
+}
+
+/* ---------- products ---------- */
+function editProduct(i){
+  const p = i == null ? null : PRODUCTS[i];
+  sheet(`<h2 style="margin:0 0 2px;font-size:22px">${p ? esc(p.name) : "New product"}</h2><div class="sub">${p ? "Change the price or count the stock." : "It shows in the shop as soon as you save."}</div>
+    <label class="fl"><span>Name</span><input class="in" id="epN" value="${p ? esc(p.name) : ""}" placeholder="e.g. Item 07"></label>
+    <label class="fl"><span>Variant</span><input class="in" id="epV" value="${p ? esc(p.v) : ""}" placeholder="e.g. Black · M"></label>
+    <div class="two"><label class="fl"><span>Price (incl. BTW)</span><input class="in" id="epP" inputmode="decimal" value="${p ? p.price.toFixed(2).replace(".", ",") : ""}" placeholder="29,95"></label>
+      <label class="fl"><span>Your cost</span><input class="in" id="epC" inputmode="decimal" value="${p ? p.cost.toFixed(2).replace(".", ",") : ""}" placeholder="12,00"></label></div>
+    <div class="fl"><span>In stock</span><div class="line" style="border:0;padding:0"><div class="sub" id="epM"></div><div class="step"><button id="epMinus" aria-label="Less">−</button><b class="num" id="epS">${p ? p.stock : 0}</b><button id="epPlus" aria-label="More">+</button></div></div></div>
+    <button class="btn go" id="epGo">${p ? "Save" : "Add product"}</button>`);
+  let stock = p ? p.stock : 0;
+  const num = id => parseFloat($(id).value.replace(",", ".")) || 0;
+  const upd = () => { $("epS").textContent = stock; $("epMinus").disabled = !stock; const pr = num("epP"), co = num("epC");
+    $("epM").textContent = pr ? `Margin ${Math.round((pr - co) / pr * 100)}% · €${(pr / 1.21 - co).toFixed(2).replace(".", ",")} per sale excl. BTW` : "Type a price to see your margin"; };
+  $("epMinus").onclick = () => { stock = Math.max(0, stock - 1); upd(); }; $("epPlus").onclick = () => { stock++; upd(); };
+  $("epP").oninput = upd; $("epC").oninput = upd; upd();
+  $("epGo").onclick = () => {
+    const n = $("epN").value.trim(), pr = num("epP");
+    if (!n) return toast("Give the product a name"); if (!pr) return toast("Type a price");
+    if (p) Object.assign(p, { name: n, v: $("epV").value.trim() || "One size", price: pr, cost: num("epC"), stock });
+    else PRODUCTS.push({ id: "P" + (PRODUCTS.length + 1), name: n, v: $("epV").value.trim() || "One size", price: pr, cost: num("epC"), stock, low: 5, sold: 0 });
+    refresh(); closeSheet(); toast(p ? "Saved ✓" : n + " added ✓");
+  };
+}
+
+/* ---------- discount for one customer ---------- */
+function sendDiscount(i){
+  const c = CUSTOMERS[i], code = c[0].split(" ")[0].toUpperCase().replace(/[^A-Z]/g, "") + "-" + (10 + (i * 7) % 15);
+  let pct = 10;
+  const draw = () => sheet(`<h2 style="margin:0 0 2px;font-size:22px">Discount for ${esc(c[0].split(" ")[0])}</h2><div class="sub">A one-time code for their next order.</div>
+    <div class="fl"><span>How much?</span><div class="chips in-sheet" id="dcP">${[5, 10, 15, 20].map(v => `<button class="chip" data-v="${v}" aria-pressed="${v === pct}">${v}% off</button>`).join("")}</div></div>
+    <div class="sumbox" style="text-align:center"><div class="mono">Code</div><div style="font-family:var(--f-m);font-size:26px;font-weight:600;margin-top:4px">${code}</div></div>
+    <a class="btn go" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" id="dcGo" href="${waLink(c, `Hi ${c[0].split(" ")[0]}! Here’s ${pct}% off your next order: ${code} 🎁`)}">Send by WhatsApp</a>`);
+  const wire = () => { $("dcP").querySelectorAll(".chip").forEach(b => b.onclick = () => { pct = +b.dataset.v; draw(); wire(); }); $("dcGo").onclick = () => setTimeout(() => { closeSheet(); toast("Code " + code + " ready"); }, 300); };
+  draw(); wire();
+}
+
+renderOrders(); renderRoute(); renderStock(); renderCustomers(); go("home");
 </script>
 </body>
 </html>
