@@ -320,10 +320,11 @@ label.f{display:block;font-size:12px;color:var(--ink3);margin-bottom:5px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .flyer{position:fixed;z-index:65;border-radius:16px;pointer-events:none;background:var(--a);box-shadow:0 12px 30px rgba(0,0,0,.5)}
 </style>
+<link rel="stylesheet" href="../src/assets/intro/intro.css">
 </head>
 <body>
 <div class="app">
-  <div class="ann"><div><span>Free delivery in Groningen from €35</span><span>✦ Order before 16:00 → at your door tonight</span><span>✦ Pay with iDEAL</span><span>✦ 14-day free returns</span><span>Free delivery in Groningen from €35</span><span>✦ Order before 16:00 → at your door tonight</span><span>✦ Pay with iDEAL</span><span>✦ 14-day free returns</span></div></div>
+  <div class="ann"><div><span>Free delivery in Groningen from €35</span><span>✦ Order before 16:00 → at your door tonight</span><span>✦ Bundle &amp; save 15%</span><span>✦ Pay with iDEAL or Tikkie</span><span>✦ 14-day free returns</span><span>Free delivery in Groningen from €35</span><span>✦ Order before 16:00 → at your door tonight</span><span>✦ Bundle &amp; save 15%</span><span>✦ Pay with iDEAL or Tikkie</span><span>✦ 14-day free returns</span></div></div>
   <header class="top">
     <button class="mark" onclick="go('home')">DROP/<span>01</span></button>
     <span class="where" id="where"></span>
@@ -334,13 +335,12 @@ label.f{display:block;font-size:12px;color:var(--ink3);margin-bottom:5px}
   <!-- ================= HOME ================= -->
   <main class="view on" id="v-home">
     <div class="hero">
-      <span class="mono live"><i></i>Drop 01 is live · <span id="leftAll"></span> pieces left</span>
-      <h1 class="display">Drop 01<br><span class="holo-t">is here.</span></h1>
+      <span class="mono live"><i></i>Open now · <span id="leftAll"></span> pieces in stock</span>
+      <h1 class="display">Order now.<br><span class="holo-t">Have it tonight.</span></h1>
       <div class="stage" id="stage"><div class="fan" id="fan"></div><div class="dots" id="dots"></div></div>
       <div class="promise"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>
         <div id="promise"></div></div>
-      <button class="cta" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop the drop ↓</button>
-      <div class="timer" id="timer"></div>
+      <button class="cta" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop now ↓</button>
       <div class="trust">
         <div><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>Same-evening delivery</div>
         <div><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>14-day free returns</div>
@@ -355,17 +355,17 @@ label.f{display:block;font-size:12px;color:var(--ink3);margin-bottom:5px}
       <div class="pcres" id="pcRes" hidden></div>
     </div>
 
-    <div class="sec" id="shop"><h2>The drop</h2><span class="sub" id="countLbl"></span></div>
+    <div class="sec" id="shop"><h2>Shop</h2><span class="sub" id="countLbl"></span></div>
     <div class="chips" id="cats"></div>
     <div class="grid" id="grid"></div>
 
     <div class="bundle" id="bundle">
       <span class="mono">Best value</span>
-      <h3>The full drop</h3>
+      <h3>The bundle</h3>
       <div class="arts" id="bArts"></div>
       <div class="pr"><b class="num" id="bPrice"></b><s class="num" id="bWas"></s><span class="save">Save 15%</span></div>
-      <p class="sub" style="margin:0 0 14px">Item 01 + Item 03 + Item 06 · free delivery · free mystery gift</p>
-      <button class="cta" id="bAdd">Get the full drop</button>
+      <p class="sub" style="margin:0 0 14px">Item 01 + Item 03 + Item 06 · free delivery</p>
+      <button class="cta" id="bAdd">Add the bundle</button>
     </div>
 
     <div class="sec"><h2>How it works</h2></div>
@@ -379,10 +379,10 @@ label.f{display:block;font-size:12px;color:var(--ink3);margin-bottom:5px}
     <details class="faq"><summary>How fast is delivery?</summary><p>Order before 16:00 and pick tonight’s 18:00–21:00 window. Otherwise choose any window in the next 3 days.</p></details>
     <details class="faq"><summary>How much is delivery?</summary><p>Free from €35 inside the city. €3.95 below that. Haren and nearby villages: €5.95.</p></details>
     <details class="faq"><summary>Can I return something?</summary><p>Yes — 14 days, no questions asked. Message us and we pick it up on our next route, for free.</p></details>
-    <details class="faq"><summary>Will there be a restock?</summary><p>No. Drop 01 is a limited run. Join the list for Drop 02 and you’ll hear first.</p></details>
+    <details class="faq"><summary>Will a sold-out item come back?</summary><p>Often, yes. Tap <b>Notify</b> on a sold-out product and we tell you the moment it’s back.</p></details>
 
-    <div class="card wl"><span class="mono">Missed something?</span><h3>Get Drop 02 first.</h3><p class="sub" style="margin:0 0 12px">Early access + a free gift for list members.</p>
-      <div class="pcrow" style="margin:0"><input class="field" type="email" placeholder="you@example.com"><button class="btn" onclick="toast('You’re on the list ✦')">Join</button></div></div>
+    <div class="card wl"><span class="mono">Deals by email</span><h3>Get our offers first.</h3><p class="sub" style="margin:0 0 12px">New arrivals and subscriber-only discounts. No spam, unsubscribe any time.</p>
+      <div class="pcrow" style="margin:0"><input class="field" type="email" placeholder="you@example.com"><button class="btn" onclick="toast('You’re subscribed ✦')">Subscribe</button></div></div>
 
     <footer>
       <div class="display holo-t">DROP/01</div>
@@ -408,6 +408,7 @@ label.f{display:block;font-size:12px;color:var(--ink3);margin-bottom:5px}
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 
+<script src="../src/assets/intro/intro.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const eur = n => "€" + n.toFixed(2).replace(".", ",");
@@ -481,7 +482,7 @@ function renderGrid(){
   $("grid").innerHTML = list.map(p => { const cl = Math.round((p.run - p.stock) / p.run * 100);
     return `<div class="pcard" data-id="${p.id}">${art(p)}${stockBadge(p)}<span class="heart">♥ ${p.likes}</span>
     <div class="n">${p.name}</div>
-    <div class="meta sub">${p.stock ? (p.stock <= 10 ? `<span class="warn">${cl}% claimed</span>` : `${cl}% claimed`) : "Gone — notify me for Drop 02"}</div>
+    <div class="meta sub">${p.stock ? (p.stock <= 10 ? `<span class="warn">${cl}% claimed</span>` : `${cl}% claimed`) : "Gone — notify me when it’s back"}</div>
     <div class="mini-track"><i style="width:${cl}%"></i></div>
     <div class="p"><b class="num">${eur(p.price)}</b>${p.stock ? `<button class="add" data-add="${p.id}" aria-label="Add ${p.name}">+ Add</button>` : `<button class="add notify" data-notify="${p.id}">Notify</button>`}</div></div>`; }).join("");
   $("grid").querySelectorAll(".pcard .art").forEach(c => c.onclick = () => openProduct(+c.closest(".pcard").dataset.id));
@@ -495,12 +496,8 @@ function renderBundle(){
   const ps = BUNDLE.ids.map(id => P[id - 1]), was = ps.reduce((s, p) => s + p.price, 0);
   $("bArts").innerHTML = ps.map((p, i) => art(p, true).replace('class="art"', `class="art" style="--r:${(i - 1) * 7}deg;--a:${ARTS[p.id - 1]}"`)).join("");
   $("bPrice").textContent = eur(was * (1 - BUNDLE.off)); $("bWas").textContent = eur(was);
-  $("bAdd").onclick = () => { ps.forEach((p, i) => setTimeout(() => addToCart(p, firstSize(p), p.colors[0], 1, $("bArts").children[i], true), i * 160)); setTimeout(() => { toast("Full drop added · 15% off"); openCart(); }, 900); };
+  $("bAdd").onclick = () => { ps.forEach((p, i) => setTimeout(() => addToCart(p, firstSize(p), p.colors[0], 1, $("bArts").children[i], true), i * 160)); setTimeout(() => { toast("Bundle added · 15% off"); openCart(); }, 900); };
 }
-const DROP_END = Date.now() + (2 * 86400 + 14 * 3600 + 22 * 60) * 1000;
-function tick(){ let s = Math.max(0, (DROP_END - Date.now()) / 1000) | 0;
-  const v = [[s / 86400 | 0, "days"], [s % 86400 / 3600 | 0, "hrs"], [s % 3600 / 60 | 0, "min"], [s % 60, "sec"]];
-  $("timer").innerHTML = v.map(([n, l]) => `<div><b class="num">${String(n).padStart(2, "0")}</b><span>${l}${l === "days" ? " left" : ""}</span></div>`).join(""); }
 const ZONES = { "9711": "Centrum", "9712": "Centrum", "9724": "Oosterpoort", "9726": "Helpman", "9742": "Paddepoel", "9741": "Selwerd", "9715": "De Hoogte", "9743": "Vinkhuizen", "9737": "Beijum", "9728": "Corpus den Hoorn", "9751": "Haren", "9752": "Haren" };
 function zoneFor(pc){ const d = pc.replace(/\s/g, "").slice(0, 4); if (!/^\d{4}$/.test(d)) return null;
   if (ZONES[d]) return { name: ZONES[d], fee: ZONES[d] === "Haren" ? 5.95 : 3.95 }; if (+d >= 9700 && +d <= 9759) return { name: "Groningen", fee: 3.95 }; return false; }
@@ -518,7 +515,7 @@ function openProduct(id){
   const p = P[id - 1]; let size = firstSize(p) || null, color = p.colors[0], qty = 1;
   const sold = p.run - p.stock;
   const pairs = P.filter(x => x.id !== id && x.stock).sort((a, b) => a.price - b.price).slice(0, 4);
-  $("v-product").innerHTML = `<button class="back" onclick="go('home',1)"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Back to the drop</button>
+  $("v-product").innerHTML = `<button class="back" onclick="go('home',1)"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Back to shop</button>
     <div class="hero-art" id="tilt">${art(p, true)}${stockBadge(p)}<span class="heart">♥ ${p.likes} want this</span></div>
     <div class="thumbs">${[0, 1, 2, 3].map(i => `<i class="${i ? "" : "on"}" style="--a:${ARTS[(id - 1 + i) % 6]}"></i>`).join("")}</div>
     <h1 class="display">${p.name}</h1>
@@ -594,16 +591,15 @@ function renderCart(){
   $("cartBody").innerHTML = cart.length ? `<div class="free">${left ? `Add <b>${eur(left)}</b> more for <b>free delivery</b> 🛵` : `🎉 <b>Free delivery unlocked</b>`}<div class="track"><i style="width:${Math.min(100, total / FREE * 100)}%"></i></div></div>` +
     cart.map((l, i) => `<div class="ci ${i ? "" : "first"}">${art(l.p, true)}<div><div class="n">${l.p.name}</div><div class="sub">${l.size || ""} · <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${l.color};vertical-align:-1px;border:1px solid var(--line2)"></span>${l.p.stock <= 10 ? ` · <span style="color:var(--warn)">only ${l.p.stock} left</span>` : ""}</div>
       <div class="qty"><button data-m="${i}" aria-label="Less">−</button><span>${l.qty}</span><button data-p="${i}" aria-label="More">+</button></div></div><b class="num">${eur(l.p.price * l.qty)}</b></div>`).join("") +
-    `<div class="ci gift"><div class="art"><span style="font-size:26px">🎁</span></div><div><div class="n">Mystery gift</div><div class="sub">Waitlist perk · auto-added</div></div><span class="free-t">Free</span></div>` +
     (ups.length ? `<div class="upsell"><div class="mono">${left ? "Complete your order" : "Often added"}</div><div class="ups">${ups.map(x => `<div class="up">${art(x, true)}<div>${x.name}<br><b class="num">${eur(x.price)}</b>${left && x.price >= left ? `<br><span class="hint">Unlocks free delivery</span>` : ""}</div><button class="add" data-up="${x.id}">+</button></div>`).join("")}</div></div>` : "")
-    : `<div class="empty"><div class="display" style="font-size:46px;color:var(--ink)">Empty bag.</div><p>The drop won’t wait long.</p></div>`;
+    : `<div class="empty"><div class="display" style="font-size:46px;color:var(--ink)">Empty bag.</div><p>Popular pieces sell out fast.</p></div>`;
   $("cartFoot").innerHTML = cart.length ? `<div class="tot"><span>Subtotal</span><span class="num">${eur(sub)}</span></div>
-    ${disc ? `<div class="tot" style="color:var(--good)"><span>Full drop bundle −15%</span><span class="num">−${eur(disc)}</span></div>` : ""}
+    ${disc ? `<div class="tot" style="color:var(--good)"><span>Bundle −15%</span><span class="num">−${eur(disc)}</span></div>` : ""}
     <div class="tot"><span>Delivery</span><span>${left ? "from €3,95" : "Free"}</span></div>
     <div class="tot big"><span>Total</span><span class="num">${eur(total)}</span></div>
     <button class="cta" onclick="closeCart();openCheckout()">Checkout →</button>
     <div class="express"><button class="apple" onclick="closeCart();openCheckout(1)">Apple Pay</button><button class="ideal" onclick="closeCart();openCheckout(1)">iDEAL</button></div>`
-    : `<button class="cta dark" onclick="closeCart();go('home')">Shop the drop</button>`;
+    : `<button class="cta dark" onclick="closeCart();go('home')">Shop now</button>`;
   $("cartBody").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const l = cart[b.dataset.m]; l.qty--; if (!l.qty) cart.splice(b.dataset.m, 1); updBag(); renderCart(); });
   $("cartBody").querySelectorAll("[data-p]").forEach(b => b.onclick = () => { const l = cart[b.dataset.p]; if (l.qty >= l.p.stock) return toast(`Only ${l.p.stock} left`); l.qty++; updBag(); renderCart(); });
   $("cartBody").querySelectorAll("[data-up]").forEach(b => b.onclick = () => { const x = P[b.dataset.up - 1]; addToCart(x, firstSize(x), x.colors[0], 1, null, true); toast(`Added ${x.name}`); });
@@ -620,7 +616,7 @@ function openCheckout(){
   const savedPc = (() => { try { return localStorage.getItem("d01-pc"); } catch { return null; } })() || "9742 BD";
   $("v-checkout").innerHTML = `<button class="back" onclick="go('home')"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Keep shopping</button>
   <div class="co"><div class="mono">🔒 Secure checkout · ~40 seconds</div><h1 class="display">Almost yours.</h1>
-    <button class="sumtoggle" id="sumT"><span>Show order · ${cart.reduce((s, l) => s + l.qty, 0)} items + gift</span><span class="num" id="sumTop"></span></button>
+    <button class="sumtoggle" id="sumT"><span>Show order · ${cart.reduce((s, l) => s + l.qty, 0)} items</span><span class="num" id="sumTop"></span></button>
     <div class="card summary" id="sum" hidden style="margin-top:8px"></div>
     <div class="exp-h">Express checkout</div>
     <div class="express" style="margin-top:0"><button class="apple" onclick="paid()">Apple Pay</button><button class="ideal" onclick="paid()">iDEAL</button></div>
@@ -637,7 +633,7 @@ function openCheckout(){
         .map(([k, n, lg, s]) => `<button class="pay" data-k="${k}" aria-pressed="${k === co.pay}"><span class="lg">${lg}</span><span><b style="display:block;font-size:14px">${n}</b><span class="sub" style="font-size:12px">${s}</span></span><span class="rd"></span></button>`).join("")}</div></div>
     <button class="cta" style="margin-top:16px" id="payBtn"></button>
     <div class="secure"><span>🔒 SSL secured</span><span>↩︎ 14-day returns</span><span>🛵 Local delivery</span></div>
-    <label class="legal" style="display:flex;gap:8px;align-items:center"><input type="checkbox"> Tell me about Drop 02 first (optional)</label>
+    <label class="legal" style="display:flex;gap:8px;align-items:center"><input type="checkbox"> Email me offers and new arrivals (optional)</label>
     <p class="legal">By paying you agree to the terms. 14-day right of withdrawal. We only use your phone for this delivery.</p>
   </div>`;
   go("checkout");
@@ -657,7 +653,6 @@ function openCheckout(){
   $("pays").querySelectorAll(".pay").forEach(b => b.onclick = () => { co.pay = b.dataset.k; $("pays").querySelectorAll(".pay").forEach(x => x.setAttribute("aria-pressed", x === b)); renderSum(); });
   const renderSum = () => { const { sub, disc, total } = totals(), fee = !co.zone || total >= FREE ? 0 : co.zone.fee, tot = total + fee;
     $("sum").innerHTML = `${cart.map(l => `<div class="row"><span>${l.qty}× ${l.p.name}${l.size && l.size !== "One size" ? " · " + l.size : ""}</span><span class="num">${eur(l.p.price * l.qty)}</span></div>`).join("")}
-      <div class="row"><span>🎁 Mystery gift</span><span style="color:var(--good)">Free</span></div>
       ${disc ? `<div class="row" style="color:var(--good)"><span>Bundle −15%</span><span class="num">−${eur(disc)}</span></div>` : ""}
       <div class="row"><span>Delivery · ${DAYS[SLOTS[co.slot][0]]} ${SLOTS[co.slot][1]}</span><span>${fee ? eur(fee) : "Free"}</span></div>
       <div class="row t"><span>Total <span class="sub" style="font-weight:500">incl. ${eur(tot - tot / 1.21)} BTW</span></span><span class="num">${eur(tot)}</span></div>`;
@@ -726,8 +721,13 @@ addEventListener("scroll", () => { if (sxPending) return; sxPending = true; requ
 /* ---------- boot ---------- */
 $("leftAll").textContent = P.reduce((s, p) => s + p.stock, 0);
 try { const pc = localStorage.getItem("d01-pc"); if (pc) { $("pcIn").value = pc; checkPc(); $("pcRes").hidden = true; } } catch {}
-renderFan(); renderGrid(); renderBundle(); tick(); tickPromise(); updBag();
-setInterval(tick, 1000); setInterval(tickPromise, 30000);
+renderFan(); renderGrid(); renderBundle(); tickPromise(); updBag();
+/* the opening intro (from the waitlist): plays on every load in this prototype; the real shop plays it once per visit */
+const INTRO_T = { "shop.intro.kicker": "Sealed · Edition 01", "shop.intro.gift": "Delivered tonight", "shop.intro.no": "Groningen · Nº 001", "shop.intro.tear": "✂ Tear here",
+  "shop.intro.sub": "Something is dropping", "shop.intro.swipe": "Swipe to open", "shop.intro.skip": "Swipe to open · sound on", "shop.intro.unsealing": "Opening Drop 01",
+  "shop.intro.w1": "Something", "shop.intro.w2": "is", "shop.intro.w3": "dropping." };
+if (window.DropIntro) DropIntro.play({ store: "Drop 01", logo: "DROP/01", th: k => INTRO_T[k] || "" });
+setInterval(tickPromise, 30000);
 </script>
 </body>
 </html>
