@@ -357,6 +357,8 @@ label.f{display:block;font-size:12px;color:var(--ink3);margin-bottom:5px}
 .toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:60;background:var(--ink);color:var(--bg);font-weight:800;font-size:13px;padding:11px 16px;border-radius:13px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .flyer{position:fixed;z-index:65;border-radius:16px;pointer-events:none;background:var(--a);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+#pausedBar{margin:8px 16px 0;padding:12px 14px;border-radius:14px;background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.35);font-size:14px;line-height:1.4}
+#pausedBar b{display:block;color:#FF8A8A;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
 </style>
 <link rel="stylesheet" href="../src/assets/intro/intro.css">
 </head>
@@ -495,11 +497,13 @@ function go(v, keep){ view = v; $("proof").classList.remove("on"); document.quer
 
 /* ---------- delivery promise (cut-off 16:00) ---------- */
 let myZone = null;
-function promiseText(){
-  const now = new Date(), cut = new Date(now); cut.setHours(16, 0, 0, 0);
-  const s = (cut - now) / 1000, where = myZone ? ` in <b>${myZone.name}</b>` : " in Groningen";
-  return s > 0 ? `Order within <b class="num">${s / 3600 | 0}h ${String(s % 3600 / 60 | 0).padStart(2, "0")}m</b> → at your door <b>tonight 18–21</b>${where}`
-               : `Order now → delivered <b>tomorrow 12–15</b>${where}`;
+function promiseText(){   // the next open window from the Quick settings
+  const where = myZone ? ` in <b>${myZone.name}</b>` : " in Groningen", first = SLOTS.find(x => x[2] > 0);
+  if (QS.paused) return `Closed for orders right now`;
+  if (!first) return `No delivery windows open right now`;
+  const hrs = first[1].replace(/:00/g, ""), day = DAYS[first[0]], s = (first[3] - Date.now()) / 1000;
+  return day === "Today" ? `Order within <b class="num">${s / 3600 | 0}h ${String(s % 3600 / 60 | 0).padStart(2, "0")}m</b> → at your door <b>today ${hrs}</b>${where}`
+                         : `Order now → delivered <b>${day === "Tomorrow" ? "tomorrow" : day} ${hrs}</b>${where}`;
 }
 function tickPromise(){ $("promise").innerHTML = promiseText(); const e = $("eta"); if (e) e.innerHTML = promiseText(); }
 
@@ -610,7 +614,7 @@ function checkPc(){
   const z = zoneFor($("pcIn").value), r = $("pcRes"); r.hidden = false;
   if (z) { myZone = z; try { localStorage.setItem("d01-pc", $("pcIn").value); } catch {} $("where").innerHTML = `✓ ${z.name}`; $("where").classList.add("on"); tickPromise(); vib(10); }
   r.innerHTML = z === null ? `<span class="no">✕</span><span>That doesn’t look like a Dutch postcode.</span>`
-    : z ? `<span class="ok">✓</span><span><b>Yes! We deliver to ${z.name}.</b> ${promiseText()}. Delivery ${eur(z.fee)} — free from €35.</span>`
+    : z ? `<span class="ok">✓</span><span><b>Yes! We deliver to ${z.name}.</b> ${promiseText()}. Delivery ${eur(z.fee)} — free from €${FREE}.</span>`
     : `<span class="no">✕</span><span>Not in our area yet. <a href="#" style="color:var(--ink)" onclick="toast('You’ll hear when we expand');return false">Tell me when you do</a></span>`;
 }
 $("pcIn").addEventListener("keydown", e => { if (e.key === "Enter") checkPc(); });
@@ -625,7 +629,7 @@ function openProduct(id){
     ${p.imgs && p.imgs.length ? (p.imgs.length > 1 ? `<div class="thumbs" id="phs">${p.imgs.map((src, i) => `<button class="${i ? "" : "on"}" aria-label="Photo ${i + 1}"><img src="${src}" alt=""></button>`).join("")}</div>` : "")
       : `<div class="thumbs">${[0, 1, 2, 3].map(i => `<i class="${i ? "" : "on"}" style="--a:${ARTS[(id - 1 + i) % 6]}"></i>`).join("")}</div>`}
     <h1 class="display">${esc(p.name)}</h1>
-    <div class="price"><b class="num">${eur(p.price)}</b><span class="sub">incl. BTW · free delivery from €35</span></div>
+    <div class="price"><b class="num">${eur(p.price)}</b><span class="sub">incl. BTW · free delivery from €${FREE}</span></div>
     <div class="stockbar"><div class="row"><span>${p.stock ? (p.stock <= 10 ? `<span class="stk low">Only <b style="color:var(--ink)">${p.stock}</b> left</span>` : `<span class="stk">In stock · ready to deliver</span>`) : `<span class="stk out">Sold out</span>`}</span></div></div>
     ${p.sizes.length > 1 || p.sizes[0] !== "One size" ? `<div class="opt"><div class="l">${p.sizes.every(s => s.length <= 4) ? `<span>Size</span><span class="sub" style="font-weight:500">Fits true to size</span>` : `<span>Choose</span>`}</div><div class="sizes" id="sizes">${p.sizes.map(s => `<button ${p.out.includes(s) ? "disabled" : ""} aria-pressed="${s === size}">${esc(s)}</button>`).join("")}</div></div>` : ""}
     ${p.colors[0] === null ? "" : `<div class="opt"><div class="l"><span>Colour</span></div><div class="swatches" id="sw">${p.colors.map((c, i) => `<button style="--c:${c}" aria-pressed="${!i}" aria-label="Colour ${i + 1}"></button>`).join("")}</div></div>`}
@@ -657,7 +661,10 @@ function openProduct(id){
 
 /* ---------- bag ---------- */
 let cart = [];
-const FREE = 35;
+/* Quick settings from the dashboard preview (same site, this browser): paused shop, windows, days, cut-off, free delivery */
+const QS = (() => { const d = { paused: false, note: "", windows: [{ start: "12:00", end: "15:00", cap: 10 }, { start: "15:00", end: "18:00", cap: 10 }, { start: "18:00", end: "21:00", cap: 12 }], days: [1, 2, 3, 4, 5, 6, 7], cutoff: 120, free: 35, closed: {}, off: [] };
+  try { return Object.assign(d, JSON.parse(localStorage.getItem("d01.settings")) || {}); } catch { return d; } })();
+const FREE = QS.free;
 const lineKey = (p, size, color) => p.id + "|" + size + "|" + color;
 function bundleActive(){ return BUNDLE.ids.every(id => cart.some(l => l.p.id === id)); }
 function totals(){
@@ -714,11 +721,19 @@ function openCart(){ renderCart(); $("scrim").classList.add("on"); $("drawer").c
 function closeCart(){ $("scrim").classList.remove("on"); $("drawer").classList.remove("on"); }
 
 /* ---------- checkout ---------- */
-const DAYS = ["Today", "Tomorrow", "Sun 11 Oct"];
-const SLOTS = [[0, "18:00–21:00", 2], [1, "12:00–15:00", 6], [1, "15:00–18:00", 0], [1, "18:00–21:00", 3], [2, "12:00–15:00", 8], [2, "18:00–21:00", 9]];
-let co = { slot: 0, pay: "ideal", zone: null };
+const isoDay = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const demoBooked = (date, w) => { let h = 0; for (const c of date + w.start) h = (h * 31 + c.charCodeAt(0)) % 997; return Math.min(w.cap, h % (w.cap + 1) >> (date === isoDay(new Date()) ? 0 : 1)); };
+const DAYS = [], SLOTS = [];   // [day index, "12:00–15:00", places left], from the Quick settings
+[0, 1, 2].forEach(i => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); const date = isoDay(d), wd = (d.getDay() + 6) % 7 + 1;
+  if (!QS.days.includes(wd) || QS.off.includes(date)) return;
+  const ws = QS.windows.filter(w => !QS.closed[date + "|" + w.start] && Date.now() < new Date(date + "T" + w.start) - QS.cutoff * 6e4);
+  if (!ws.length) return;
+  DAYS.push(i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }));
+  ws.forEach(w => SLOTS.push([DAYS.length - 1, w.start + "–" + w.end, w.cap - demoBooked(date, w), new Date(date + "T" + w.start) - QS.cutoff * 6e4])); });
+let co = { slot: Math.max(0, SLOTS.findIndex(s => s[2] > 0)), pay: "ideal", zone: null };
 function openCheckout(){
   if (!cart.length) return;
+  if (QS.paused) { closeCart(); go("home"); scrollTo(0, 0); return toast(QS.note || "We’re not taking orders right now. Back soon!"); }
   const savedPc = (() => { try { return localStorage.getItem("d01-pc"); } catch { return null; } })() || "9742 BD";
   $("v-checkout").innerHTML = `<button class="back" onclick="go('home')"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Keep shopping</button>
   <div class="co"><div class="mono">🔒 Secure checkout · ~40 seconds</div><h1 class="display">Almost yours.</h1>
@@ -775,18 +790,19 @@ function openCheckout(){
     if (!missing) { $("coStreet").focus(); $("coFixOk").onclick = () => { sync(); if (a.street.length > 1) showAddr(); else $("coStreet").focus(); }; } };
   ["em", "ph"].forEach(id => $(id).oninput = validate);
   $("coPc").oninput = $("coNo").oninput = addr;
-  const renderSlots = () => { $("slots").innerHTML = DAYS.map((d, di) => `<div class="mono" style="margin:${di ? 14 : 0}px 0 8px">${d}</div><div class="slots">${SLOTS.map((s, i) => [s, i]).filter(([s]) => s[0] === di).map(([s, i]) =>
+  const renderSlots = () => { if (!SLOTS.some(s => s[2] > 0)) { $("slots").innerHTML = `<p class="sub" style="margin:0">No delivery windows open right now. Please try again later.</p>`; return; }
+    $("slots").innerHTML = DAYS.map((d, di) => `<div class="mono" style="margin:${di ? 14 : 0}px 0 8px">${d}</div><div class="slots">${SLOTS.map((s, i) => [s, i]).filter(([s]) => s[0] === di).map(([s, i]) =>
       `<button class="slot" data-i="${i}" ${s[2] ? "" : "disabled"} aria-pressed="${i === co.slot}"><b>${s[1]}</b><span class="${s[2] && s[2] <= 2 ? "left" : ""}">${s[2] ? (s[2] <= 2 ? `⚡ Only ${s[2]} spots left` : `${s[2]} spots`) : "Full"}</span></button>`).join("")}</div>`).join("");
     $("slots").querySelectorAll(".slot").forEach(b => b.onclick = () => { co.slot = +b.dataset.i; renderSlots(); renderSum(); }); };
   $("pays").querySelectorAll(".pay").forEach(b => b.onclick = () => { co.pay = b.dataset.k; $("pays").querySelectorAll(".pay").forEach(x => x.setAttribute("aria-pressed", x === b)); renderSum(); });
   const renderSum = () => { const { sub, disc, total } = totals(), fee = !co.zone || total >= FREE ? 0 : co.zone.fee, tot = total + fee;
     $("sum").innerHTML = `${cart.map(l => `<div class="row"><span>${l.qty}× ${l.p.name}${l.size && l.size !== "One size" ? " · " + l.size : ""}</span><span class="num">${eur(l.p.price * l.qty)}</span></div>`).join("")}
       ${disc ? `<div class="row" style="color:var(--good)"><span>Bundle −15%</span><span class="num">−${eur(disc)}</span></div>` : ""}
-      <div class="row"><span>Delivery · ${DAYS[SLOTS[co.slot][0]]} ${SLOTS[co.slot][1]}</span><span>${fee ? eur(fee) : "Free"}</span></div>
+      <div class="row"><span>Delivery${SLOTS[co.slot] ? ` · ${DAYS[SLOTS[co.slot][0]]} ${SLOTS[co.slot][1]}` : ""}</span><span>${fee ? eur(fee) : "Free"}</span></div>
       <div class="row t"><span>Total <span class="sub" style="font-weight:500">incl. ${eur(tot - tot / 1.21)} BTW</span></span><span class="num">${eur(tot)}</span></div>`;
     $("sumTop").textContent = eur(tot);
     $("payBtn").textContent = (co.pay === "tikkie" ? "Send me a Tikkie · " : co.pay === "card" ? "Pay securely · " : "Pay with iDEAL · ") + eur(tot);
-    $("payBtn").disabled = !co.zone; };
+    $("payBtn").disabled = !co.zone || !SLOTS[co.slot] || !(SLOTS[co.slot][2] > 0); };
   renderSlots(); addr();
   $("payBtn").onclick = () => {
     if (!$("b1").classList.contains("valid") || !$("b2").classList.contains("valid")) {
@@ -847,6 +863,9 @@ let sxPending = false;
 addEventListener("scroll", () => { if (sxPending) return; sxPending = true; requestAnimationFrame(() => { document.documentElement.style.setProperty("--sx", (50 + Math.sin(scrollY / 260) * 45).toFixed(1)); sxPending = false; }); }, { passive: true });
 
 /* ---------- boot ---------- */
+if (QS.paused) { document.querySelector(".hero .live").hidden = true;
+  document.querySelector("header.top").insertAdjacentHTML("afterend", `<div id="pausedBar" role="status"><b>Closed for orders</b><span>${esc(QS.note || "We’re not taking orders right now. Back soon!")}</span></div>`); }
+if (FREE !== 35) document.querySelectorAll(".ann span, details.faq p").forEach(el => { el.textContent = el.textContent.replace(/€35/g, "€" + String(FREE).replace(".", ",")); });
 $("leftAll").textContent = SHOWN().reduce((s, p) => s + p.stock, 0);
 try { const pc = localStorage.getItem("d01-pc"); if (pc) { $("pcIn").value = pc; checkPc(); $("pcRes").hidden = true; } } catch {}
 renderFan(); renderGrid(); renderBundle(); tickPromise(); updBag();

@@ -240,6 +240,42 @@ html.locked,html.locked body{overflow:hidden}
 .pin.next b{background:#F3F1EC;border-color:#F3F1EC;color:#121216;transform:scale(1.15)}
 .pin.fail b{background:#E5606A;border-color:#E5606A;color:#fff}
 .pin.depot b{background:#FFE7A3;border-color:#FFE7A3;color:#121216}
+/* quick settings */
+.icon-btn + .icon-btn{margin-left:0}
+.qk-strip{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:12px 14px;border-radius:16px;border:1px solid rgba(91,201,140,.3);background:rgba(91,201,140,.07);color:var(--ink);text-align:left;font:inherit}
+.qk-strip > i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px rgba(91,201,140,.18)}
+.qk-strip.off{border-color:rgba(229,96,106,.35);background:rgba(229,96,106,.08)}
+.qk-strip.off > i{background:var(--bad);box-shadow:0 0 0 4px rgba(229,96,106,.18)}
+.qk-strip > span{flex:1;min-width:0}
+.qk-strip b{display:block;font-size:14px}
+.qk-strip small{display:block;font-size:12px;color:var(--ink3);margin-top:2px}
+.qk-strip em{font-style:normal;font-size:12px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.qk .sec-h{font-family:var(--f-m);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:20px 0 8px}
+.qk .hint{font-size:12px;color:var(--ink3);margin:-2px 0 8px}
+.qk-shop{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line2);border-radius:14px;padding:12px 14px;background:var(--card);cursor:pointer}
+.qk-shop b{display:block;font-size:15px}
+.qk-shop small{display:block;color:var(--ink3);font-size:12px;margin-top:2px}
+.qk-shop input{position:absolute;opacity:0;pointer-events:none}
+.qk-shop i{flex:none;width:46px;height:28px;border-radius:99px;background:var(--card2);border:1px solid var(--line2);position:relative;transition:background .2s}
+.qk-shop i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink3);transition:transform .2s,background .2s}
+.qk-shop input:checked + i{background:var(--good);border-color:var(--good)}
+.qk-shop input:checked + i::after{transform:translateX(18px);background:#fff}
+.qk-note{display:block;margin-top:8px}
+.qk-note span{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+.qk-day{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:var(--card)}
+.qk-dh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+.qk-wins{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px}
+.qk-win{border:1px solid var(--line2);background:var(--card2);border-radius:12px;padding:9px 10px;text-align:left;color:var(--ink);font:inherit}
+.qk-win b{display:block;font-size:14px}
+.qk-win small{display:block;font-size:11px;color:var(--ink3);margin-top:2px}
+.qk-win[aria-pressed="true"]{border-color:rgba(91,201,140,.5);background:rgba(91,201,140,.1)}
+.qk-win[aria-pressed="false"] b{text-decoration:line-through;color:var(--ink3)}
+.qk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.qk-wh,.qk-wr{display:grid;grid-template-columns:1fr 1fr 64px 36px;gap:8px;align-items:center}
+.qk-wh{font-size:11px;color:var(--ink3);margin-bottom:6px}
+.qk-wr{margin-bottom:8px}
+.qk-wr button{height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);color:var(--ink2);font-size:18px}
+.qk-save{display:block;width:100%;margin-top:18px;padding:14px;font-size:15px;border-radius:14px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -248,12 +284,14 @@ html.locked,html.locked body{overflow:hidden}
 <div class="app">
   <header class="top"><div class="bar">
     <div class="mark">DROP/<span>01</span></div><span class="title" id="scrTitle">Today</span>
+    <button class="icon-btn" aria-label="Quick settings" title="Quick settings" onclick="openQuick()"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
     <button class="icon-btn" aria-label="Notifications" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg><b>4</b></button>
   </div></header>
 
   <!-- ============ HOME ============ -->
   <div class="screen on" id="s-home">
     <div class="hello"><div class="mono" id="dateLine"></div><h1>Good morning,<br>here’s your day.</h1></div>
+    <div id="qkStrip"></div>
     <section class="grid2">
       <div class="card kpi"><div class="mono">Sales today</div><div class="v num">€486</div><span class="delta up">▲ 18%</span> <span class="sub">vs. last Fri</span></div>
       <div class="card kpi"><div class="mono">Orders today</div><div class="v num">14</div><span class="delta up">▲ 3</span> <span class="sub">vs. last Fri</span></div>
@@ -461,6 +499,67 @@ addEventListener("keydown", e => { if (e.key === "Escape" && sheetOpen) closeShe
     const mv = ev => move(ev.clientY, ev), up = () => { end(); removeEventListener("pointermove", mv); removeEventListener("pointerup", up); };
     addEventListener("pointermove", mv); addEventListener("pointerup", up); });
 })();
+
+
+/* ---------- quick settings: shop open/paused, windows per day, usual windows, days, cut-off, free delivery.
+   Saved in this browser (d01.settings); the shop preview on the same site reads it. ---------- */
+const SET_KEY = "d01.settings";
+const SET_DEF = { paused: false, note: "", windows: [{ start: "12:00", end: "15:00", cap: 10 }, { start: "15:00", end: "18:00", cap: 10 }, { start: "18:00", end: "21:00", cap: 12 }], days: [1, 2, 3, 4, 5, 6, 7], cutoff: 120, free: 35, closed: {}, off: [] };
+const getSet = () => { try { return Object.assign({}, SET_DEF, JSON.parse(localStorage.getItem(SET_KEY)) || {}); } catch { return { ...SET_DEF }; } };
+const putSet = s => { try { localStorage.setItem(SET_KEY, JSON.stringify(s)); } catch {} };
+const isoDay = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const demoBooked = (date, w) => { let h = 0; for (const c of date + w.start) h = (h * 31 + c.charCodeAt(0)) % 997; return Math.min(w.cap, h % (w.cap + 1) >> (date === isoDay(new Date()) ? 0 : 1)); };
+const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], CUTS = [30, 60, 120, 180, 240];
+const cutLabel = m => m < 60 ? m + " min" : m % 60 ? (m / 60).toFixed(1).replace(".", ",") + " h" : m / 60 + " h";
+function nextDays(st){
+  return [0, 1, 2].map(i => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); const date = isoDay(d), wd = (d.getDay() + 6) % 7 + 1;
+    const off = !st.days.includes(wd) ? "day" : st.off.includes(date) ? "off" : "";
+    const label = i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    return { date, label, wd, off, slots: off ? [] : st.windows.map(w => { const booked = demoBooked(date, w), start = new Date(date + "T" + w.start);
+      return { key: date + "|" + w.start, start: w.start, end: w.end, cap: w.cap, booked, closed: !!st.closed[date + "|" + w.start], late: Date.now() > start - st.cutoff * 6e4 }; }) }; });
+}
+function drawStrip(){ const st = getSet(), t = nextDays(st)[0], open = t.slots.filter(s => !s.closed && !s.late).length;
+  $("qkStrip").innerHTML = `<button class="qk-strip ${st.paused ? "off" : ""}" onclick="openQuick()"><i></i><span><b>${st.paused ? "Shop paused · no orders" : "Taking orders"}</b><small>${t.off ? "No deliveries today" : `${open} of ${t.slots.length} delivery windows still open today`}</small></span><em>Quick settings ›</em></button>`; }
+function openQuick(){
+  const st = getSet(), days = nextDays(st), cuts = CUTS.includes(st.cutoff) ? CUTS : [...CUTS, st.cutoff].sort((a, b) => a - b);
+  const wr = w => `<div class="qk-wr"><input class="in" type="time" value="${w.start}" aria-label="Start"><input class="in" type="time" value="${w.end}" aria-label="End"><input class="in" inputmode="numeric" value="${w.cap}" aria-label="Orders per window"><button type="button" data-rm aria-label="Remove window">×</button></div>`;
+  sheet(`<h2 class="t">Quick settings</h2><div class="qk">
+    <label class="qk-shop"><span><b>Taking orders</b><small>${st.paused ? "Paused: customers can look around but can’t order." : "Customers can order and pay."}</small></span><input type="checkbox" id="qkOpen" ${st.paused ? "" : "checked"}><i></i></label>
+    ${st.paused ? `<label class="qk-note"><span>Message on the shop (optional)</span><input class="in" id="qkNote" maxlength="120" value="${esc(st.note)}" placeholder="We’re not taking orders right now. Back soon!"></label>` : ""}
+    <div class="sec-h">Deliveries</div><p class="hint">Tap a window to close or open it for new orders. Orders already in it stay.</p>
+    ${days.map(d => `<div class="qk-day" data-date="${d.date}"><div class="qk-dh"><b>${d.label}</b>${d.off === "day" ? `<span class="sub">not a delivery day</span>` : `<button type="button" class="btn sm ghost" data-qday="${d.off ? 0 : 1}">${d.off ? "Deliver this day" : "Day off"}</button>`}</div>
+      ${d.off ? `<p class="sub" style="margin:4px 0 0">${d.off === "day" ? "Turn " + WEEK[d.wd - 1] + " on under Delivery days below." : "No deliveries this day."}</p>`
+        : `<div class="qk-wins">${d.slots.map(s => `<button type="button" class="qk-win" data-key="${s.key}" aria-pressed="${!s.closed}"><b>${s.start}–${s.end}</b><small>${s.closed ? "closed" : s.late ? "ordering closed" : s.cap - s.booked ? (s.cap - s.booked) + " of " + s.cap + " free" : "full"}${s.booked ? " · " + s.booked + " booked" : ""}</small></button>`).join("")}</div>`}</div>`).join("")}
+    <div class="sec-h">Usual windows</div><div class="qk-wh"><span>Start</span><span>End</span><span>Orders</span><span></span></div>
+    <div id="qkWins">${st.windows.map(wr).join("")}</div><button type="button" class="btn sm ghost" id="qkAdd">+ Add window</button>
+    <div class="sec-h">Delivery days</div><div class="qk-chips" id="qkDays">${WEEK.map((n, i) => `<button type="button" class="chip" data-wd="${i + 1}" aria-pressed="${st.days.includes(i + 1)}">${n}</button>`).join("")}</div>
+    <div class="sec-h">Ordering closes before a window</div><div class="qk-chips" id="qkCut">${cuts.map(m => `<button type="button" class="chip" data-cut="${m}" aria-pressed="${m === st.cutoff}">${cutLabel(m)}</button>`).join("")}</div>
+    <div class="sec-h">Free delivery from (€)</div><input class="in" id="qkFree" inputmode="decimal" style="max-width:140px" value="${String(st.free).replace(".", ",")}">
+    <button class="btn qk-save" id="qkSave">Save usual settings</button></div>`);
+  const save = (fn, msg) => { const s = getSet(); fn(s); putSet(s); drawStrip(); openQuick(); toast(msg); };
+  $("qkOpen").onchange = e => { const on = e.target.checked;
+    if (!on && !window.confirm("Pause the shop?\nCustomers can still look around, but checkout is off until you turn it back on.")) { e.target.checked = true; return; }
+    save(s => { s.paused = !on; }, on ? "Shop open · taking orders" : "Shop paused · no new orders"); };
+  if ($("qkNote")) $("qkNote").onchange = e => { const s = getSet(); s.note = e.target.value.trim(); putSet(s); toast("Message saved"); };
+  $("sheetBody").querySelectorAll("[data-key]").forEach(b => b.onclick = () => { const k = b.dataset.key, close = b.getAttribute("aria-pressed") === "true";
+    save(s => { if (close) s.closed[k] = 1; else delete s.closed[k]; }, close ? "Window closed for new orders" : "Window open again"); });
+  $("sheetBody").querySelectorAll("[data-qday]").forEach(b => b.onclick = () => { const date = b.closest("[data-date]").dataset.date, off = b.dataset.qday === "1";
+    save(s => { s.off = s.off.filter(x => x !== date && x >= isoDay(new Date())); if (off) s.off.push(date); }, off ? "Day off · no deliveries" : "Deliveries back on"); });
+  $("qkAdd").onclick = () => { const rows = $("qkWins").children, end = rows.length ? rows[rows.length - 1].querySelectorAll("input")[1].value : "12:00";
+    $("qkWins").insertAdjacentHTML("beforeend", wr({ start: end, end: String(Math.min(23, +end.slice(0, 2) + 3)).padStart(2, "0") + ":00", cap: 10 })); };
+  $("qkWins").onclick = e => { if (e.target.closest("[data-rm]")) e.target.closest(".qk-wr").remove(); };
+  $("qkDays").onclick = e => { const c = e.target.closest("[data-wd]"); if (c) c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") !== "true"); };
+  $("qkCut").onclick = e => { const c = e.target.closest("[data-cut]"); if (c) $("qkCut").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c)); };
+  $("qkSave").onclick = () => {
+    const wins = [...$("qkWins").children].map(r => { const i = r.querySelectorAll("input"); return { start: i[0].value, end: i[1].value, cap: Math.max(0, parseInt(i[2].value, 10) || 0) }; });
+    if (!wins.length) return toast("Keep at least one window");
+    if (wins.some(w => !w.start || !w.end || w.end <= w.start)) return toast("Each window needs a start before its end");
+    const days = [...$("qkDays").querySelectorAll("[aria-pressed=true]")].map(c => +c.dataset.wd);
+    if (!days.length) return toast("Keep at least one delivery day");
+    const free = parseFloat($("qkFree").value.replace(",", "."));
+    save(s => { s.windows = wins.sort((a, b) => a.start.localeCompare(b.start)); s.days = days; s.cutoff = +$("qkCut").querySelector("[aria-pressed=true]").dataset.cut; if (free >= 0) s.free = free; }, "Saved · the shop uses it now"); };
+}
+drawStrip();
 
 /* ---------- home ---------- */
 $("dateLine").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
