@@ -289,10 +289,10 @@ html.locked,html.locked body{overflow:hidden}
       <div class="head"><h2>Route 18:00–21:00</h2><span class="sub num" id="routeProg"></span></div>
       <div class="track" style="margin-bottom:12px"><i id="routeBar"></i></div>
       <div class="lmap" id="lmap"></div>
-      <div class="row" style="justify-content:space-between;margin-top:10px"><span class="sub">≈ 23 km · 1 h 40 min · 1 courier</span><button class="btn sm ghost" onclick="openRouteMaps()">Open in Maps</button></div>
+      <div class="row" style="justify-content:space-between;margin-top:10px"><span class="sub" id="routeStats">Working out the bike route…</span><button class="btn sm ghost" onclick="openRouteMaps()">Open in Maps</button></div>
     </section>
     <section class="card">
-      <div class="head"><h2>Stops</h2><span class="sub">in driving order</span></div>
+      <div class="head"><h2>Stops</h2><span class="sub">in riding order</span></div>
       <div class="list" id="stops"></div>
     </section>
     <section class="card">
@@ -508,6 +508,45 @@ $("zones").innerHTML = [["Centrum", 14], ["Helpman", 9], ["Paddepoel", 8], ["De 
     while (left.length) { left.sort((x, y) => d2(at, geo(x)) - d2(at, geo(y))); const n = left.shift(); out.push(n); at = geo(n); } });
   out.forEach((st, i) => st[1] = etas[i]); STOPS.splice(0, STOPS.length, ...out); })();
 let LMAP = null, LLAYER = null;
+/* ---------- real bike routes (OpenStreetMap bike router): stop order, ETAs, km and the line along real bike paths ---------- */
+const OSRM = "https://routing.openstreetmap.de/routed-bike", STOP_MIN = 4;
+let BIKE = null;
+const ll = p => p[1].toFixed(5) + "," + p[0].toFixed(5);
+const stopGeo = st => GEO[ORDERS.find(o => o.id === st[0]).c[0]];
+async function bikeRoute(){
+  const done = STOPS.filter(st => st[2]), todo = STOPS.filter(st => !st[2]);
+  const from = done.length ? stopGeo(done[done.length - 1]) : DEPOT, pts = [from, ...todo.map(stopGeo)];
+  try {
+    const tb = await (await fetch(`${OSRM}/table/v1/driving/${pts.map(ll).join(";")}?annotations=duration,distance`)).json();
+    if (tb.code !== "Ok") throw new Error(tb.code);
+    const D = tb.durations, n = todo.length, len = o => { let s = 0, p = 0; for (const i of o) { s += D[p][i]; p = i; } return s; };
+    // nearest neighbour on real riding times, then 2-opt (the times can be one-way, so whole paths are compared)
+    let left = todo.map((_, i) => i + 1), order = [], cur = 0;
+    while (left.length) { left.sort((a, b) => D[cur][a] - D[cur][b]); order.push(cur = left.shift()); }
+    let best = len(order), better = true;
+    for (let pass = 0; better && pass < 50; pass++) { better = false;
+      for (let i = 0; i < n - 1; i++) for (let k = i + 1; k < n; k++) { const t = [...order.slice(0, i), ...order.slice(i, k + 1).reverse(), ...order.slice(k + 1)], l = len(t); if (l < best - 1e-6) { order = t; best = l; better = true; } } }
+    // ETAs from the window start: each real leg + 4 minutes at every door
+    let t = 18 * 3600, p = 0, m = 0, sec = 0;
+    const etas = order.map(i => { t += D[p][i]; sec += D[p][i]; m += tb.distances[p][i]; p = i; const e = t; t += STOP_MIN * 60; return e; });
+    const fmt = x => String(Math.floor(x / 3600)).padStart(2, "0") + ":" + String(Math.round(x / 60) % 60).padStart(2, "0");
+    const ordered = order.map((i, k) => { const st = todo[i - 1]; st[1] = fmt(etas[k]); return st; });
+    STOPS.splice(0, STOPS.length, ...done, ...ordered);
+    // the line along the bike paths: depot → delivered stops → the rest
+    const all = [DEPOT, ...STOPS.map(stopGeo)];
+    const rt = await (await fetch(`${OSRM}/route/v1/driving/${all.map(ll).join(";")}?overview=full&geometries=geojson`)).json();
+    const line = rt.code === "Ok" ? rt.routes[0].geometry.coordinates.map(([x, y]) => [y, x]) : null;
+    // where the delivered part ends on the line: the point closest to the last delivered stop
+    let cut = 0; if (line && done.length) { const g = stopGeo(done[done.length - 1]); let bd = Infinity; line.forEach((q, i) => { const d = (q[0] - g[0]) ** 2 + (q[1] - g[1]) ** 2; if (d < bd) { bd = d; cut = i; } }); }
+    const total = Math.round(sec / 60 + n * STOP_MIN);
+    BIKE = { line, cut, km: m / 1000, min: total, back: fmt(t) };
+    $("routeStats").innerHTML = `🚲 ${(m / 1000).toFixed(1).replace(".", ",")} km to go · ${Math.floor(total / 60) ? Math.floor(total / 60) + " h " : ""}${total % 60} min · done by ~${fmt(t)}`;
+  } catch (e) {
+    BIKE = null; $("routeStats").textContent = "Bike routes unavailable right now · straight lines shown";
+  }
+  if (LMAP) LMAP._fitted = false;
+  renderRoute();
+}
 function drawMap(done){
   if (!window.L) { $("lmap").innerHTML = '<p class="sub" style="padding:16px">The map could not load. Check your connection.</p>'; return; }
   if (!LMAP) {
@@ -529,8 +568,12 @@ function drawMap(done){
       .bindPopup(`<b>#${o.id} · ${esc(o.c[0])}</b><br>${esc(o.c[1])}, ${esc(o.c[2])}<br><span class="sub">stop ${i + 1} · ${d ? "delivered " + eta : st === "fail" ? "nobody home" : "ETA " + eta}</span>
         <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-mapord="${o.id}">Open order</button><a class="btn sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="${mapsLink(o.c)}">Navigate</a></div>`).addTo(LLAYER);
   });
-  L.polyline(pts, { color: "#4A93F0", weight: 3, opacity: .75 }).addTo(LLAYER);
-  if (!LMAP._fitted) { LMAP.fitBounds(pts, { padding: [24, 24] }); LMAP._fitted = true; }
+  if (BIKE && BIKE.line) {
+    const cut = BIKE.cut;   // the part already ridden in green, the rest in blue
+    L.polyline(BIKE.line.slice(0, cut + 1), { color: "#5BC98C", weight: 4, opacity: .7 }).addTo(LLAYER);
+    L.polyline(BIKE.line.slice(cut), { color: "#4A93F0", weight: 4, opacity: .9 }).addTo(LLAYER);
+  } else L.polyline(pts, { color: "#4A93F0", weight: 3, opacity: .75, dashArray: "6 6" }).addTo(LLAYER);
+  if (!LMAP._fitted) { LMAP.fitBounds(BIKE && BIKE.line ? BIKE.line : pts, { padding: [24, 24] }); LMAP._fitted = true; }
 }
 
 /* ---------- stock ---------- */
@@ -577,12 +620,12 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const initials = n => n.split(" ").filter(Boolean).map(w => w[0].toUpperCase()).filter((_, k, a) => k === 0 || k === a.length - 1).join("").slice(0, 2);
 function phoneOf(c){ if (c.phone) return c.phone; const i = Math.max(0, CUSTOMERS.indexOf(c)); return "+31 6 " + String(12345678 + i * 1111).replace(/(\d{2})(\d{3})(\d{3})/, "$1 $2 $3"); }
 const waLink = (c, text) => "https://wa.me/" + phoneOf(c).replace(/\D/g, "") + "?text=" + encodeURIComponent(text);
-const mapsLink = c => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${c[1]}, ${c[2]} Groningen`);
+const mapsLink = c => "https://www.google.com/maps/dir/?api=1&travelmode=bicycling&destination=" + encodeURIComponent(`${c[1]}, ${c[2]} Groningen`);
 function openRouteMaps(){
   const left = STOPS.filter(s => !s[2]).map(s => ORDERS.find(o => o.id === s[0]).c);
   if (!left.length) return toast("All stops are delivered");
   const a = c => encodeURIComponent(`${c[1]}, ${c[2]} Groningen`);
-  window.open(`https://www.google.com/maps/dir/?api=1&destination=${a(left[left.length - 1])}&waypoints=${left.slice(0, -1).slice(0, 9).map(a).join("|")}&travelmode=driving`, "_blank", "noopener");
+  window.open(`https://www.google.com/maps/dir/?api=1&destination=${a(left[left.length - 1])}&waypoints=${left.slice(0, -1).slice(0, 9).map(a).join("|")}&travelmode=bicycling`, "_blank", "noopener");
 }
 const ZONE_OF = { "9711": "Centrum", "9712": "Centrum", "9724": "Oosterpoort", "9726": "Helpman", "9742": "Paddepoel", "9741": "Selwerd", "9715": "De Hoogte", "9743": "Vinkhuizen", "9737": "Beijum", "9728": "Corpus den Hoorn", "9751": "Haren", "9752": "Haren" };
 const zoneOf = pc => ZONE_OF[pc.replace(/\s/g, "").slice(0, 4)] || "Groningen";
@@ -709,7 +752,7 @@ function sendDiscount(i){
   draw(); wire();
 }
 
-renderOrders(); renderRoute(); renderStock(); renderCustomers(); go("home");
+renderOrders(); renderRoute(); renderStock(); renderCustomers(); go("home"); bikeRoute();
 </script>
 </body>
 </html>
