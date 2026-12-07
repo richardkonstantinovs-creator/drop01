@@ -1,5 +1,5 @@
 /* The opening intro (taken from the waitlist): the pack, the dive, the big bang. Used by the shop through intro.js. */
-#intro,.sh-ring,.sh-cv{
+#intro,.sh-ring,.sh-cv,#prize{
   --bg:#09090B;
   --holo-lin:linear-gradient(115deg,#FFB3D9 0%,#FFE7A3 22%,#B8FFD9 44%,#A8DCFF 66%,#D4B8FF 88%);
   --f-display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;
@@ -97,4 +97,69 @@
 .intro-skip{position:absolute;top:calc(18px + env(safe-area-inset-top,0px));right:18px;font-family:var(--f-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,241,236,.45)}
 #intro.clear .intro-meta,#intro.clear .intro-skip{opacity:0}
 html.booting{overflow:hidden}
-@media (prefers-reduced-motion:reduce){#intro,.sh-ring,.sh-cv{display:none!important}}
+@media (prefers-reduced-motion:reduce){#intro,.sh-ring,.sh-cv,#prize{display:none!important}}
+
+/* ================= the welcome gift: a case-opening reel that lands on the prize ================= */
+#prize{position:fixed;inset:0;z-index:59;display:grid;place-items:center;overflow:hidden;font-family:Manrope,system-ui,sans-serif;color:#F3F1EC;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#prize .pz-veil{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 42%,rgba(16,13,26,.88),rgba(4,4,7,.97));-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);opacity:0}
+#prize .pz-rays{position:absolute;left:50%;top:44%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;border-radius:50%;opacity:0;pointer-events:none;mix-blend-mode:screen;
+  background:conic-gradient(from 0deg,transparent 0 4%,rgba(255,179,217,.16) 6%,transparent 9% 17%,rgba(255,231,163,.18) 19%,transparent 22% 30%,rgba(184,255,217,.15) 32%,transparent 35% 43%,rgba(168,220,255,.17) 45%,transparent 48% 56%,rgba(212,184,255,.16) 58%,transparent 61% 69%,rgba(255,179,217,.14) 71%,transparent 74% 82%,rgba(255,231,163,.16) 84%,transparent 87% 100%);
+  -webkit-mask:radial-gradient(closest-side,#000 8%,transparent 70%);mask:radial-gradient(closest-side,#000 8%,transparent 70%);animation:pz-spin 26s linear infinite}
+#prize.won .pz-rays{opacity:1!important;transition:opacity .6s}
+@keyframes pz-spin{to{transform:rotate(360deg)}}
+#prize .pz-stage{position:relative;width:min(94vw,440px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+#prize .pz-kick{display:inline-flex;align-items:center;gap:9px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:rgba(243,241,236,.8);opacity:0}
+#prize .pz-kick i{width:7px;height:7px;border-radius:50%;background:#FFE7A3;box-shadow:0 0 10px 2px rgba(255,231,163,.8);animation:pz-blink 1s ease-in-out infinite}
+#prize.won .pz-kick i{animation:none;background:#5BC98C;box-shadow:0 0 12px 3px rgba(91,201,140,.8)}
+@keyframes pz-blink{50%{opacity:.25}}
+/* the machine: a glass window in a slowly turning holographic frame */
+#prize .pz-machine{position:relative;width:100%;padding:3px;border-radius:30px;isolation:isolate;opacity:0;transform-style:preserve-3d}
+#prize .pz-frame{position:absolute;inset:0;border-radius:inherit;z-index:-1;overflow:hidden}
+#prize .pz-frame::before{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,#FFB3D9,#FFE7A3,#B8FFD9,#A8DCFF,#D4B8FF,#FFB3D9);animation:pz-spin 3.2s linear infinite}
+#prize .pz-machine::after{content:"";position:absolute;inset:-18px;border-radius:44px;z-index:-2;background:conic-gradient(from 90deg,#FFB3D9,#FFE7A3,#B8FFD9,#A8DCFF,#D4B8FF,#FFB3D9);filter:blur(26px);opacity:.38;animation:pz-glow 2.4s ease-in-out infinite}
+@keyframes pz-glow{50%{opacity:.6}}
+#prize .pz-win{position:relative;height:var(--th,150px);border-radius:27px;overflow:hidden;background:linear-gradient(180deg,#121218,#0B0B10 60%,#121218);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -20px 40px rgba(0,0,0,.5)}
+#prize .pz-win::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.1),transparent 30%,transparent 72%,rgba(255,255,255,.04));z-index:3}
+#prize .pz-fade{position:absolute;top:0;bottom:0;width:26%;z-index:2;pointer-events:none}
+#prize .pz-fade.l{left:0;background:linear-gradient(90deg,#0B0B10,rgba(11,11,16,0))}
+#prize .pz-fade.r{right:0;background:linear-gradient(270deg,#0B0B10,rgba(11,11,16,0))}
+#prize .pz-reel{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;gap:var(--gap,10px);padding:0 var(--gap,10px);will-change:transform,filter}
+/* tiles */
+#prize .pz-tile{position:relative;flex:none;width:var(--tw,104px);height:calc(var(--th,150px) - 26px);border-radius:18px;overflow:hidden;display:grid;place-items:center;background:var(--a);color:#16161C;transition:opacity .5s,filter .5s,transform .5s cubic-bezier(.2,1.6,.4,1)}
+#prize .pz-tile::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 2px,transparent 2px 9px);mix-blend-mode:overlay}
+#prize .pz-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.55),transparent 38%,transparent 70%,rgba(0,0,0,.12))}
+#prize .pz-tile svg{position:relative;z-index:1;width:42%;height:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 0 rgba(255,255,255,.5))}
+#prize .pz-tile small{position:absolute;left:9px;top:8px;z-index:1;font:700 9px "JetBrains Mono",monospace;letter-spacing:.12em;opacity:.55}
+#prize .pz-tile.prize{background:radial-gradient(120% 90% at 50% 0%,#2A2433,#121218 70%);color:#FFF6DE;box-shadow:inset 0 0 0 2px rgba(255,231,163,.85),0 0 22px rgba(255,231,163,.35)}
+#prize .pz-tile.prize::before{background:conic-gradient(from var(--pa,0deg),transparent,rgba(255,231,163,.35),transparent 30%,rgba(168,220,255,.3),transparent 60%,rgba(255,179,217,.3),transparent);mix-blend-mode:screen;animation:pz-spin 4s linear infinite}
+#prize .pz-tile.prize::after{background:linear-gradient(160deg,rgba(255,255,255,.18),transparent 40%)}
+#prize .pz-tile.prize span{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:"Bricolage Grotesque","Arial Narrow",sans-serif;font-variation-settings:"wdth" 78;font-weight:800;font-size:15px;line-height:.92;letter-spacing:-.01em;text-transform:uppercase}
+#prize .pz-tile.prize svg{width:48%;stroke:#FFE7A3;filter:drop-shadow(0 0 8px rgba(255,231,163,.8))}
+#prize .pz-reel.done .pz-tile:not(.win){opacity:.18;filter:grayscale(1) blur(1px)}
+#prize .pz-tile.win{transform:scale(1.1);box-shadow:inset 0 0 0 2px #FFE7A3,0 0 40px 6px rgba(255,231,163,.55),0 0 90px 20px rgba(212,184,255,.3)}
+/* the needle */
+#prize .pz-needle{position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;margin-left:-1px;z-index:4;pointer-events:none;background:linear-gradient(180deg,#fff,rgba(255,231,163,.9) 20%,rgba(255,231,163,.15) 50%,rgba(255,231,163,.9) 80%,#fff);box-shadow:0 0 12px 2px rgba(255,231,163,.75);transform-origin:50% 0}
+#prize .pz-needle::before,#prize .pz-needle::after{content:"";position:absolute;left:50%;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;margin-left:-9px;filter:drop-shadow(0 0 6px rgba(255,231,163,.9))}
+#prize .pz-needle::before{top:0;border-top:13px solid #FFF6DE}
+#prize .pz-needle::after{bottom:0;border-bottom:13px solid #FFF6DE}
+/* the result */
+#prize .pz-res{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:190px}
+#prize .pz-k,#prize .pz-s,#prize .pz-cta{opacity:0}
+#prize .pz-k{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#B8FFD9}
+#prize .pz-t{margin:0;font-family:"Bricolage Grotesque","Arial Narrow",sans-serif;font-variation-settings:"wdth" 78,"opsz" 96;font-weight:800;font-size:min(17vw,76px);line-height:.86;letter-spacing:-.035em;text-transform:none;white-space:nowrap;perspective:600px}
+#prize .pz-t .ch{display:inline-block;opacity:0;background:linear-gradient(100deg,#FFB3D9,#FFE7A3 25%,#fff 40%,#B8FFD9 55%,#A8DCFF 75%,#D4B8FF);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pz-foil 3s linear infinite}
+#prize .pz-t .sp{display:inline-block;width:.24em}
+@keyframes pz-foil{to{background-position:-300% 0}}
+#prize .pz-s{margin:0;font-size:15px;line-height:1.45;color:rgba(243,241,236,.78);max-width:30ch}
+#prize .pz-s b{color:#F3F1EC}
+#prize .pz-cta{position:relative;overflow:hidden;margin-top:8px;border:0;border-radius:18px;padding:18px 26px;min-width:min(86vw,340px);font:800 16px Manrope,system-ui,sans-serif;color:#121216;cursor:pointer;
+  background:linear-gradient(100deg,#FFB3D9,#FFE7A3 30%,#B8FFD9 55%,#A8DCFF 78%,#D4B8FF);background-size:200% 100%;animation:pz-cta 3s ease-in-out infinite;box-shadow:0 14px 44px rgba(255,231,163,.28),0 0 0 1px rgba(255,255,255,.25) inset}
+#prize .pz-cta::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg);animation:pz-shine 2.4s ease-in-out 1s infinite}
+#prize .pz-cta:active{transform:scale(.97)}
+#prize .pz-cta:focus{outline:none}#prize .pz-cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@keyframes pz-cta{50%{background-position:100% 0}}
+@keyframes pz-shine{0%{left:-40%}55%,100%{left:130%}}
+#prize .pz-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#prize .pz-wave{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;pointer-events:none;z-index:4;border:2px solid rgba(255,246,222,.95);box-shadow:0 0 30px 8px rgba(255,231,163,.5),inset 0 0 30px 8px rgba(168,220,255,.35)}
+#prize .pz-flash{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(circle at var(--fx,50%) var(--fy,45%),#fff,rgba(255,246,222,.85) 10%,rgba(255,231,163,.35) 28%,transparent 60%)}
+#prize .pz-fly{position:fixed;z-index:70;pointer-events:none;border-radius:18px}

@@ -357,6 +357,11 @@ label.f{display:block;font-size:12px;color:var(--ink3);margin-bottom:5px}
 .toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:60;background:var(--ink);color:var(--bg);font-weight:800;font-size:13px;padding:11px 16px;border-radius:13px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .flyer{position:fixed;z-index:65;border-radius:16px;pointer-events:none;background:var(--a);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+#giftBar{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:8px 16px 0;padding:10px 12px;border-radius:14px;border:1px solid transparent;text-align:left;color:var(--ink);font:500 13px/1.35 var(--f-b);cursor:pointer;
+  background:linear-gradient(var(--card),var(--card)) padding-box,var(--holo) border-box;animation:gift-in .6s cubic-bezier(.2,.9,.2,1) backwards}
+#giftBar i{font-style:normal;font-size:18px}#giftBar span{flex:1}#giftBar em{font-style:normal;color:var(--good);font-weight:800}
+@keyframes gift-in{from{opacity:0;transform:translateY(-8px)}}
+.free.gift-on{background:linear-gradient(var(--card2),var(--card2)) padding-box,var(--holo) border-box;border:1px solid transparent}
 #pausedBar{margin:8px 16px 0;padding:12px 14px;border-radius:14px;background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.35);font-size:14px;line-height:1.4}
 #pausedBar b{display:block;color:#FF8A8A;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
 </style>
@@ -665,6 +670,15 @@ let cart = [];
 const QS = (() => { const d = { paused: false, note: "", windows: [{ start: "12:00", end: "15:00", cap: 10 }, { start: "15:00", end: "18:00", cap: 10 }, { start: "18:00", end: "21:00", cap: 12 }], days: [1, 2, 3, 4, 5, 6, 7], cutoff: 120, free: 35, closed: {}, off: [] };
   try { return Object.assign(d, JSON.parse(localStorage.getItem("d01.settings")) || {}); } catch { return d; } })();
 const FREE = QS.free;
+/* the welcome gift from the intro: free delivery on the first order ("won" until an order is placed, then "used") */
+let WELCOME = (() => { try { return JSON.parse(localStorage.getItem("d01.welcome")) || null; } catch { return null; } })();
+const welcome = () => !!WELCOME && WELCOME.state === "won";
+function setWelcome(state){ WELCOME = { state, at: Date.now() }; try { localStorage.setItem("d01.welcome", JSON.stringify(WELCOME)); } catch {} drawGiftBar(); updBag(); if ($("drawer").classList.contains("on")) renderCart(); }
+function drawGiftBar(){
+  let b = $("giftBar");
+  if (!welcome()) { if (b) b.remove(); return; }
+  if (!b) { document.querySelector("header.top").insertAdjacentHTML("afterend", `<button id="giftBar" type="button"><i>🎁</i><span><b>Free delivery</b> on your first order · in your bag</span><em>✓</em></button>`); b = $("giftBar"); b.onclick = () => openCart(); }
+}
 const lineKey = (p, size, color) => p.id + "|" + size + "|" + color;
 function bundleActive(){ return BUNDLE.ids.every(id => cart.some(l => l.p.id === id)); }
 function totals(){
@@ -674,10 +688,10 @@ function totals(){
 }
 function updBag(){
   const n = cart.reduce((s, l) => s + l.qty, 0), b = $("cartN"); b.textContent = n; b.hidden = !n;
-  const { total } = totals(), left = Math.max(0, FREE - total);
+  const { total } = totals(), left = welcome() ? 0 : Math.max(0, FREE - total);
   $("bagbar").classList.toggle("on", n > 0 && view === "home");
-  $("bbText").innerHTML = `<b class="num">${n} item${n > 1 ? "s" : ""} · ${eur(total)}</b><br><span class="sub">${left ? `${eur(left)} to free delivery` : "✓ Free delivery unlocked"}</span>`;
-  $("bbTrack").firstChild.style.width = Math.min(100, total / FREE * 100) + "%";
+  $("bbText").innerHTML = `<b class="num">${n} item${n > 1 ? "s" : ""} · ${eur(total)}</b><br><span class="sub">${welcome() ? "🎁 Free delivery · your welcome gift" : left ? `${eur(left)} to free delivery` : "✓ Free delivery unlocked"}</span>`;
+  $("bbTrack").firstChild.style.width = (welcome() ? 100 : Math.min(100, total / FREE * 100)) + "%";
 }
 function addToCart(p, size, color, qty, fromEl, quiet){
   const k = lineKey(p, size, color), ex = cart.find(l => l.k === k);
@@ -699,16 +713,17 @@ function flyToBag(el, p){
     .finished.then(() => { f.remove(); updBag(); bumpBag(); sparkle(t.left + t.width / 2, t.top + t.height / 2, 14); });
 }
 function renderCart(){
-  const { sub, disc, total } = totals(), left = Math.max(0, FREE - total);
+  const { sub, disc, total } = totals(), left = welcome() ? 0 : Math.max(0, FREE - total);
   const ups = SHOWN().filter(x => x.stock && !cart.some(l => l.p === x)).sort((a, b) => a.price - b.price).slice(0, 3);
-  $("cartBody").innerHTML = cart.length ? `<div class="free">${left ? `Add <b>${eur(left)}</b> more for <b>free delivery</b> 🛵` : `🎉 <b>Free delivery unlocked</b>`}<div class="track"><i style="width:${Math.min(100, total / FREE * 100)}%"></i></div></div>` +
+  $("cartBody").innerHTML = cart.length ? (welcome() ? `<div class="free gift-on">🎁 <b>Free delivery</b> · your welcome gift, on this first order<div class="track"><i style="width:100%"></i></div></div>`
+      : `<div class="free">${left ? `Add <b>${eur(left)}</b> more for <b>free delivery</b> 🛵` : `🎉 <b>Free delivery unlocked</b>`}<div class="track"><i style="width:${Math.min(100, total / FREE * 100)}%"></i></div></div>`) +
     cart.map((l, i) => `<div class="ci ${i ? "" : "first"}">${art(l.p, true)}<div><div class="n">${l.p.name}</div><div class="sub">${esc(l.size || "")}${l.color ? ` · <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${l.color};vertical-align:-1px;border:1px solid var(--line2)"></span>` : ""}${l.p.stock <= 10 ? ` · <span style="color:var(--warn)">only ${l.p.stock} left</span>` : ""}</div>
       <div class="qty"><button data-m="${i}" aria-label="Less">−</button><span>${l.qty}</span><button data-p="${i}" aria-label="More">+</button></div></div><b class="num">${eur(l.p.price * l.qty)}</b></div>`).join("") +
     (ups.length ? `<div class="upsell"><div class="mono">${left ? "Complete your order" : "Often added"}</div><div class="ups">${ups.map(x => `<div class="up">${art(x, true)}<div>${x.name}<br><b class="num">${eur(x.price)}</b>${left && x.price >= left ? `<br><span class="hint">Unlocks free delivery</span>` : ""}</div><button class="add" data-up="${x.id}">+</button></div>`).join("")}</div></div>` : "")
     : `<div class="empty"><div class="display" style="font-size:46px;color:var(--ink)">Empty bag.</div><p>Popular pieces sell out fast.</p></div>`;
   $("cartFoot").innerHTML = cart.length ? `<div class="tot"><span>Subtotal</span><span class="num">${eur(sub)}</span></div>
     ${disc ? `<div class="tot" style="color:var(--good)"><span>Bundle −15%</span><span class="num">−${eur(disc)}</span></div>` : ""}
-    <div class="tot"><span>Delivery</span><span>${left ? "from €3,95" : "Free"}</span></div>
+    <div class="tot"><span>Delivery${welcome() ? " · 🎁 welcome gift" : ""}</span><span${welcome() ? ' style="color:var(--good)"' : ""}>${left ? "from €3,95" : "Free"}</span></div>
     <div class="tot big"><span>Total</span><span class="num">${eur(total)}</span></div>
     <button class="cta" onclick="closeCart();openCheckout()">Checkout →</button>
     <div class="express"><button class="apple" onclick="closeCart();openCheckout(1)">Apple Pay</button><button class="ideal" onclick="closeCart();openCheckout(1)">iDEAL</button></div>`
@@ -795,10 +810,10 @@ function openCheckout(){
       `<button class="slot" data-i="${i}" ${s[2] ? "" : "disabled"} aria-pressed="${i === co.slot}"><b>${s[1]}</b><span class="${s[2] && s[2] <= 2 ? "left" : ""}">${s[2] ? (s[2] <= 2 ? `⚡ Only ${s[2]} spots left` : `${s[2]} spots`) : "Full"}</span></button>`).join("")}</div>`).join("");
     $("slots").querySelectorAll(".slot").forEach(b => b.onclick = () => { co.slot = +b.dataset.i; renderSlots(); renderSum(); }); };
   $("pays").querySelectorAll(".pay").forEach(b => b.onclick = () => { co.pay = b.dataset.k; $("pays").querySelectorAll(".pay").forEach(x => x.setAttribute("aria-pressed", x === b)); renderSum(); });
-  const renderSum = () => { const { sub, disc, total } = totals(), fee = !co.zone || total >= FREE ? 0 : co.zone.fee, tot = total + fee;
+  const renderSum = () => { const { sub, disc, total } = totals(), fee = !co.zone || total >= FREE || welcome() ? 0 : co.zone.fee, tot = total + fee;
     $("sum").innerHTML = `${cart.map(l => `<div class="row"><span>${l.qty}× ${l.p.name}${l.size && l.size !== "One size" ? " · " + l.size : ""}</span><span class="num">${eur(l.p.price * l.qty)}</span></div>`).join("")}
       ${disc ? `<div class="row" style="color:var(--good)"><span>Bundle −15%</span><span class="num">−${eur(disc)}</span></div>` : ""}
-      <div class="row"><span>Delivery${SLOTS[co.slot] ? ` · ${DAYS[SLOTS[co.slot][0]]} ${SLOTS[co.slot][1]}` : ""}</span><span>${fee ? eur(fee) : "Free"}</span></div>
+      <div class="row"><span>Delivery${SLOTS[co.slot] ? ` · ${DAYS[SLOTS[co.slot][0]]} ${SLOTS[co.slot][1]}` : ""}${welcome() ? " · 🎁 welcome gift" : ""}</span><span${welcome() ? ' style="color:var(--good)"' : ""}>${fee ? eur(fee) : "Free"}</span></div>
       <div class="row t"><span>Total <span class="sub" style="font-weight:500">incl. ${eur(tot - tot / 1.21)} BTW</span></span><span class="num">${eur(tot)}</span></div>`;
     $("sumTop").textContent = eur(tot);
     $("payBtn").textContent = (co.pay === "tikkie" ? "Send me a Tikkie · " : co.pay === "card" ? "Pay securely · " : "Pay with iDEAL · ") + eur(tot);
@@ -814,7 +829,7 @@ function openCheckout(){
 /* ---------- order placed ---------- */
 function paid(){
   const s = SLOTS[co.slot], first = cart.map(l => l.p.name).join(", ");
-  cart = []; updBag();
+  cart = []; if (welcome()) setWelcome("used"); updBag();
   $("v-ok").innerHTML = `<div class="ok"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <div class="mono">Order #1062 · confirmed</div><h1 class="display holo-t">It’s yours.</h1>
     <p class="sub" style="font-size:15px;line-height:1.5;max-width:32ch;margin:0 auto">Confirmation sent to WhatsApp and email. We’ll ping you when the courier is 10 minutes away.</p></div>
@@ -870,10 +885,15 @@ $("leftAll").textContent = SHOWN().reduce((s, p) => s + p.stock, 0);
 try { const pc = localStorage.getItem("d01-pc"); if (pc) { $("pcIn").value = pc; checkPc(); $("pcRes").hidden = true; } } catch {}
 renderFan(); renderGrid(); renderBundle(); tickPromise(); updBag();
 /* the opening intro (from the waitlist): plays on every load in this prototype; the real shop plays it once per visit */
-const INTRO_T = { "shop.intro.kicker": "Sealed · Edition 01", "shop.intro.gift": "Delivered tonight", "shop.intro.no": "Groningen · Nº 001", "shop.intro.tear": "✂ Tear here",
-  "shop.intro.sub": "Something is dropping", "shop.intro.swipe": "Swipe to open", "shop.intro.skip": "Swipe to open · sound on", "shop.intro.unsealing": "Opening Drop 01",
-  "shop.intro.w1": "Something", "shop.intro.w2": "is", "shop.intro.w3": "dropping." };
-if (window.DropIntro) DropIntro.play({ store: "Drop 01", logo: "DROP/01", th: k => INTRO_T[k] || "" });
+const INTRO_T = { "shop.intro.kicker": "Sealed · Welcome pack", "shop.intro.gift": "1 gift inside", "shop.intro.no": "Groningen · Nº 001", "shop.intro.tear": "✂ Tear here",
+  "shop.intro.sub": "Open it. Your gift is inside.", "shop.intro.swipe": "Swipe to open", "shop.intro.skip": "Swipe to open · sound on", "shop.intro.unsealing": "Opening your gift",
+  "shop.intro.w1": "Your", "shop.intro.w2": "welcome", "shop.intro.w3": "gift.",
+  "shop.prize.spinning": "Spinning your welcome gift", "shop.prize.won": "Your welcome gift", "shop.prize.kicker": "✦ Unlocked for you", "shop.prize.tile": "Free<br>delivery",
+  "shop.prize.title": "Free delivery", "shop.prize.sub": "on your <b>first order</b>. It’s already in your bag, nothing to type.", "shop.prize.cta": "Claim it & start shopping →" };
+drawGiftBar();
+/* in this prototype the intro and the gift play on every load; the real shop plays them on a visitor's first visit only */
+if (window.DropIntro) DropIntro.play({ store: "Drop 01", logo: "DROP/01", th: k => INTRO_T[k] || "",
+  prize: { target: () => $("bagBtn"), claim: quiet => { setWelcome("won"); bumpBag(); toast(quiet ? "🎁 Free delivery on your first order" : "🎁 Free delivery is in your bag"); } } });
 setInterval(tickPromise, 30000);
 </script>
 </body>
