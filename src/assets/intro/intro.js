@@ -886,7 +886,8 @@ function* runPrize(P){                                // a generator: it is buil
   const spot = q(".pz-spot"); let spotO = -1;
   const kick = q("#pzKick"), drum = q(".pz-drum"), reel = q(".pz-reel"), res = q(".pz-res"), cta = q(".pz-cta"), flash = q(".pz-flash"), hint = q(".pz-hint");
   const C = [...reel.children].map(c => ({ el: c, sheen: c.querySelector(".pz-sheen i"), dim: c.querySelector(".pz-dim") }));
-  let WIN = -1, WC = null, WIN_IN = null, WB = null, WF = null, gift = null, flipAt = 0, frontOn = false, swayAt = 0, gloss = null;
+  let WIN = -1, WC = null, WIN_IN = null, WB = null, WF = null, gift = null, flipAt = 0, frontOn = false, swayAt = 0, gloss = null, pop = 0, burstDone = false, cx = 0, cy = 0;
+  const CHG = 700, FLIP = 1100;                                   // the card gathers light, then turns over
   const decide = i => { WIN = i; WC = C[i].el; WIN_IN = WC.querySelector(".pz-in"); WB = WC.querySelector(".pz-back");
     const fh = document.createElement("div"); fh.innerHTML = face(gift, i, true); WF = fh.firstElementChild; WF.style.visibility = "hidden"; WIN_IN.appendChild(WF); gloss = WF.querySelector(".pz-sheen i"); };
   yield;
@@ -926,7 +927,7 @@ function* runPrize(P){                                // a generator: it is buil
       if (ad > SPAN) continue;
       if (!shown.has(i)) { c.el.style.visibility = "visible"; shown.add(i); }
       const zl = i === WIN ? lift : 0, sp = i === WIN ? 0 : Math.sign(d) * spread;
-      c.el.style.transform = `translate3d(${(Math.sin(a) * RAD + sp * CW * .55).toFixed(2)}px,${(Math.sin(t * 1.3 + i) * 3 * (1 - spd)).toFixed(2)}px,${((Math.cos(a) - 1) * RAD + zl * 90 - Math.abs(sp) * 140).toFixed(2)}px) rotateY(${(a * 57.2958).toFixed(3)}deg) scale(${(1 + zl * .16).toFixed(4)})`;
+      c.el.style.transform = `translate3d(${(Math.sin(a) * RAD + sp * CW * .55).toFixed(2)}px,${(Math.sin(t * 1.3 + i) * 3 * (1 - spd)).toFixed(2)}px,${((Math.cos(a) - 1) * RAD + zl * 90 - Math.abs(sp) * 140).toFixed(2)}px) rotateY(${(a * 57.2958).toFixed(3)}deg) scale(${(1 + zl * .16 + (i === WIN ? pop : 0)).toFixed(4)})`;
       c.sheen.style.transform = `translate3d(${(-d * 70).toFixed(1)}%,0,0)`;
       if (c.dim) c.dim.style.opacity = Math.min(.84, ad * .34 + (landed && i !== WIN ? .7 : 0)).toFixed(3);
     }
@@ -988,12 +989,25 @@ function* runPrize(P){                                // a generator: it is buil
     const so = Math.min(1, phase === "hold" ? 1 : .5 + (1 - spd) * .45); if (Math.abs(so - spotO) > .004) { spotO = so; spot.style.opacity = so.toFixed(3); }
     place(pos, now);
     if (flipAt) {
-      const t = (now - flipAt) / 1400, io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-      const ang = t < .25 ? 0 : t < .8 ? 196 * io((t - .25) / .55) : 196 - 16 * io(Math.min(1, (t - .8) / .2));
-      WIN_IN.style.transform = `rotateY(${ang.toFixed(2)}deg)`;
-      const f = ang > 90; if (f !== frontOn) { frontOn = f; WB.style.visibility = f ? "hidden" : "visible"; WF.style.visibility = f ? "visible" : "hidden"; }
-      if (t >= 1) { flipAt = 0; swayAt = now; }
+      const tt = now - flipAt;
+      if (tt < 0) {
+        // the charge: the card trembles harder and harder while light is drawn into it
+        const k = 1 + tt / CHG, j = k * k;
+        WIN_IN.style.transform = `rotateZ(${(Math.sin(now / 21) * 1.8 * j).toFixed(2)}deg) translate3d(${(Math.sin(now / 15) * 1.6 * j).toFixed(2)}px,${(Math.cos(now / 19) * j).toFixed(2)}px,0)`;
+        const n = Math.random() < .4 + j ? 1 + (j * 2 | 0) : 0;
+        for (let m = 0; m < n; m++) { const a = Math.random() * 6.283, R = 110 + Math.random() * 110, v = R / 19;
+          sparks.push({ x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R, vx: -Math.cos(a) * v, vy: -Math.sin(a) * v, g: 0, l: 0, m: 24, c: (Math.random() * 6) | 0, s: 1 + Math.random() * 1.6 }); }
+      } else {
+        // one quick turn with a little overshoot; the light bursts out the moment the gold side faces you
+        const t = Math.min(1, tt / FLIP), io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+        const ang = t < .55 ? 196 * io(t / .55) : 196 - 16 * io((t - .55) / .45);
+        WIN_IN.style.transform = `rotateY(${ang.toFixed(2)}deg)`;
+        const f = ang > 90; if (f !== frontOn) { frontOn = f; WB.style.visibility = f ? "hidden" : "visible"; WF.style.visibility = f ? "visible" : "hidden"; }
+        if (f && !burstDone) { burstDone = true; burst(); }
+        if (t >= 1) { flipAt = 0; swayAt = now; }
+      }
     }
+    if (pop > .001) pop *= .9; else pop = 0;
     if (swayAt) { const k = Math.min(1, (now - swayAt) / 900), a = Math.sin((now - swayAt) / 1300) * 9 * k, b = Math.sin((now - swayAt) / 1700 + 1) * 4 * k;
       WIN_IN.style.transform = `rotateY(${(180 + a).toFixed(2)}deg) rotateX(${b.toFixed(2)}deg)`;
       if (gloss) gloss.style.transform = `translate3d(${(a * 9).toFixed(1)}%,0,0)`; }
@@ -1001,24 +1015,27 @@ function* runPrize(P){                                // a generator: it is buil
   }
   // ---- the reveal ----
   function reveal(){
-    if (landed || !el.isConnected) return; landed = true; el.classList.add("won"); WC.classList.add("lit");
+    if (landed || !el.isConnected) return; landed = true; el.classList.add("won");
     kick.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).finished.then(() => { kick.textContent = tx("shop.prize.won", "Your welcome gift"); kick.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: "forwards" }); });
     const t1 = performance.now();
     (function up(n){ let k = Math.min(1, (n - t1) / 750); k = 1 - Math.pow(1 - k, 3); lift = k; spread = k; if (k < 1 && el.isConnected) requestAnimationFrame(up); })(t1);
-    sfx.charge(); flipAt = performance.now();
+    const dr = drum.getBoundingClientRect(); cx = dr.left + dr.width / 2; cy = dr.top + dr.height / 2;
+    WC.classList.add("flipping"); sfx.charge(); vib(6); flipAt = performance.now() + CHG;
     q(".pz-t").innerHTML = esc(gift.title).split("").map(c => c === " " ? '<span class="sp"></span>' : `<span class="ch">${c}</span>`).join("");
-    setTimeout(() => {
-      if (!el.isConnected) return;
-      const r = WC.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-      sfx.pop(); setTimeout(() => sfx.reveal(), 140); setTimeout(() => sfx.sparkle(), 420); vib([24, 40, 70]);
-      flash.style.setProperty("--fx", x + "px"); flash.style.setProperty("--fy", y + "px");
-      flash.animate([{ opacity: 0 }, { opacity: .9, offset: .12 }, { opacity: 0 }], { duration: 1100, easing: "ease-out" });
-      const ring = document.createElement("div"); ring.className = "pz-ring"; ring.style.left = x + "px"; ring.style.top = y + "px"; el.appendChild(ring);
-      ring.animate([{ transform: "scale(.5)", opacity: 1 }, { transform: `scale(${Math.hypot(innerWidth, innerHeight) / 90})`, opacity: 0 }], { duration: 1300, easing: "cubic-bezier(.1,.7,.3,1)", fill: "forwards" }).finished.then(() => ring.remove());
-      spray(x, y, 90, 6, 1.5); for (let k = 0; k < 40; k++) spray(r.left + Math.random() * r.width, Math.random() < .5 ? r.top : r.bottom, 1, 2, 1);
-      mu = [0, .05]; mStr = 1.4;
-      words();
-    }, 1400 * .6);
+  }
+  function burst(){
+    if (!el.isConnected) return;
+    WC.classList.remove("flipping"); WC.classList.add("lit"); pop = .1;
+    const r = WC.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    sfx.pop(); setTimeout(() => sfx.reveal(), 140); setTimeout(() => sfx.sparkle(), 420); vib([24, 40, 70]);
+    flash.style.setProperty("--fx", x + "px"); flash.style.setProperty("--fy", y + "px");
+    flash.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 0 }], { duration: 1100, easing: "ease-out" });
+    for (const [d, sc] of [[0, 90], [140, 60]]) { const ring = document.createElement("div"); ring.className = "pz-ring"; ring.style.left = x + "px"; ring.style.top = y + "px"; el.appendChild(ring);
+      ring.animate([{ transform: "scale(.5)", opacity: 1 }, { transform: `scale(${Math.hypot(innerWidth, innerHeight) / sc})`, opacity: 0 }], { duration: 1300, delay: d, easing: "cubic-bezier(.1,.7,.3,1)", fill: "backwards" }).finished.then(() => ring.remove()); }
+    spray(x, y, 110, 7, 1.5); for (let k = 0; k < 40; k++) spray(r.left + Math.random() * r.width, Math.random() < .5 ? r.top : r.bottom, 1, 2, 1);
+    el.animate([{ transform: "none" }, { transform: "translate(-4px,3px)" }, { transform: "translate(3px,-3px)" }, { transform: "none" }], { duration: 260, easing: "ease-out" });
+    mu = [0, .05]; mStr = 1.6;
+    words();
   }
   function words(){
     const up = (n, d) => n.animate([{ opacity: 0, transform: "translateY(14px)", filter: "blur(8px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 800, delay: d, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });

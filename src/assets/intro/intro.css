@@ -58,8 +58,8 @@
 #intro.opened .intro-chrome,#intro.opened .tear-hint{opacity:0!important;transition:opacity .25s}
 /* ---------- the dive: into the pack, through the foil, out into the site ---------- */
 .tw{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.tw-w{position:absolute;left:50%;top:50%;font-family:var(--f-display);font-variation-settings:"wdth" 78;font-weight:800;font-size:min(16vw,96px);line-height:.85;letter-spacing:-.03em;text-transform:uppercase;white-space:nowrap;color:#fff;opacity:0;will-change:transform,opacity;
-  text-shadow:-.035em 0 rgba(255,70,140,.75),.035em 0 rgba(70,210,255,.75),0 0 .4em rgba(255,240,214,.6)}
+.tw-w{position:absolute;left:50%;top:50%;font-family:var(--f-display);font-variation-settings:"wdth" 78;font-weight:800;font-size:min(16vw,96px);line-height:.85;letter-spacing:-.03em;text-transform:uppercase;white-space:nowrap;color:#15110B;opacity:0;will-change:transform,opacity;
+  text-shadow:-.03em 0 rgba(255,70,140,.55),.03em 0 rgba(70,210,255,.55),0 0 .05em #FFFCF4,0 0 .18em rgba(255,252,244,.95),0 0 .5em rgba(255,236,190,.75)}
 .tw-w{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .tw-white{position:absolute;inset:0;z-index:5;background:#FFFCF4;opacity:0;pointer-events:none}
 /* ---------- the shatter: the pack explodes into the site ---------- */
@@ -107,7 +107,7 @@ html.booting{overflow:hidden}
 #prize canvas.pz-fx{z-index:4}
 #prize .pz-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 70% at 50% 42%,transparent 40%,rgba(0,0,0,.55))}
 #prize .pz-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3.2vh,28px);padding:0 16px;text-align:center}
-#prize .pz-kick{font-family:var(--f-mono);font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:rgba(243,241,236,.75);opacity:0;min-height:1em}
+#prize .pz-kick{font-family:var(--f-mono);font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:rgba(255,240,214,.92);text-shadow:0 0 12px rgba(255,231,163,.45);opacity:0;min-height:1em}
 /* the drum */
 #prize .pz-drum{position:relative;width:100%;height:calc(var(--ch) * 1.22);perspective:900px;perspective-origin:50% 45%}
 #prize .pz-spot{position:absolute;left:50%;top:50%;width:calc(var(--cw) * 2.6);height:calc(var(--ch) * 1.9);transform:translate(-50%,-50%);pointer-events:none;border-radius:50%;
@@ -150,7 +150,7 @@ html.booting{overflow:hidden}
 #prize .pz-t .ch{display:inline-block}
 #prize .pz-t .sp{display:inline-block;width:.22em}
 #prize .pz-t::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,244,214,.55),transparent);mix-blend-mode:soft-light;pointer-events:none}
-#prize.won .pz-t::after{animation:pz-glint 1.6s cubic-bezier(.4,0,.2,1) 1.3s}
+#prize.won .pz-t::after{animation:pz-glint 1.6s cubic-bezier(.4,0,.2,1) 2.6s}
 @keyframes pz-glint{to{left:120%}}
 #prize .pz-s{margin:0;font-size:15px;line-height:1.5;color:rgba(243,241,236,.66);max-width:30ch}
 #prize .pz-s b{color:#F3F1EC;font-weight:700}
@@ -215,3 +215,8 @@ html.booting{overflow:hidden}
 #prize .pz-dark .pz-pillow{background:radial-gradient(70% 50% at 50% 38%,rgba(210,180,255,.22),transparent 70%),radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.4))}
 #prize .pz-dark{box-shadow:inset 0 0 0 1px rgba(200,170,255,.55),0 18px 40px rgba(0,0,0,.55)!important}
 #prize .pz-front .pz-mark{display:none}
+
+/* ---- the reveal: no flat shadow plate behind the card while it turns; the gold title glows warm ---- */
+#prize .pz-card::before{transition:opacity .35s ease}
+#prize .pz-card.flipping::before{opacity:0;transition:none}
+#prize .pz-t{color:#FFF1D2;text-shadow:0 0 22px rgba(255,200,110,.35),0 2px 0 rgba(0,0,0,.35)}
