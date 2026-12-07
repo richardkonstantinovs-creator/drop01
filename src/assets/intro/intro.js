@@ -743,208 +743,176 @@ sfx = window.sfx = (function(){
 /* ---------- the welcome gift: a case-opening reel rises from the big bang and lands on free delivery ---------- */
 let prizeShown = false;
 const tx = (k, def, v) => { const r = th(k, v); return r && r !== k ? r : def; };
-const ICONS = {
-  truck: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
-  gift: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>',
-  bolt: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
-  star: '<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
-  bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
-  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
-  spark: '<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',
-};
-const TILE_ARTS = ["linear-gradient(135deg,#FFB3D9,#FFE7A3 55%,#B8FFD9)", "linear-gradient(160deg,#A8DCFF,#D4B8FF 60%,#FFB3D9)", "linear-gradient(120deg,#B8FFD9,#A8DCFF 50%,#FFE7A3)",
-  "linear-gradient(200deg,#FFE7A3,#FFB3D9 50%,#D4B8FF)", "linear-gradient(140deg,#D4B8FF,#B8FFD9 60%,#FFE7A3)", "linear-gradient(110deg,#FFB3D9,#A8DCFF)"];
-const svg = k => `<svg viewBox="0 0 24 24">${ICONS[k]}</svg>`;
 function showPrize(){
   const P = O.prize; if (!P || prizeShown) return; prizeShown = true;
   try { runPrize(P); } catch (e) { console.error(e); const n = $("prize"); if (n) n.remove(); try { P.claim(true); } catch {} }
 }
 function runPrize(P){
-  const small = innerWidth < 360, TW = small ? 96 : 108, STEP = TW + 14, TH = small ? 150 : 166;
-  const N = 60, WIN = 50, kinds = ["bag", "star", "bolt", "heart", "gift", "spark"];
-  const ACC = ["#FFB3D9", "#FFE7A3", "#B8FFD9", "#A8DCFF", "#D4B8FF", "#F3F1EC"];
-  // the drum: every tile sits on a cylinder; A is the angle between two tiles, R the radius that keeps them STEP apart in front
-  const A = .38, RAD = STEP / A, SPAN = 4.3;
-  let tiles = "";
-  for (let i = 0; i < N; i++) {
-    if (i === WIN) { tiles += `<div class="pz-tile prize" data-i="${i}"><div class="pz-face"><span>${svg("truck")}${tx("shop.prize.tile", "Free<br>delivery")}</span></div></div>`; continue; }
-    const k = kinds[(i * 7 + (i >> 2)) % kinds.length], c = ACC[(i * 5) % 6];
-    tiles += `<div class="pz-tile" data-i="${i}" style="--c:${c}"><div class="pz-face"><small>Nº ${String((i % 24) + 1).padStart(2, "0")}</small>${svg(k)}<i></i></div></div>`;
-  }
+  // ---- sizes: cards are small sealed packs, as wide as a third of the phone ----
+  const CW = Math.round(Math.min(innerWidth * .4, 172, innerHeight * .23)), CH = Math.round(CW * 1.42);
+  const N = 44, WIN = 36, A = .44, RAD = CW * 1.12 / A, SPAN = 3.6;
+  const store = esc(STORE_NAME), logo = esc(LOGO || STORE_NAME);
+  const back = i => `<div class="pz-side pz-back"><canvas></canvas><div class="pz-pillow"></div><div class="pz-perf"></div>
+      <div class="pz-print"><small class="pz-top">${store}</small><b class="pz-logo">${logo}</b><span class="pz-rule"></span><small>${tx("shop.prize.back", "Sealed gift")}</small><small class="pz-no">Nº ${String(i + 1).padStart(3, "0")}</small></div><div class="pz-sheen"></div><div class="pz-dim"></div></div>`;
+  const front = `<div class="pz-side pz-front"><canvas></canvas><div class="pz-pillow"></div>
+      <div class="pz-print"><small class="pz-top">${tx("shop.prize.card_k", "Welcome gift")}</small><b class="pz-logo">${tx("shop.prize.tile", "Free<br>delivery")}</b><span class="pz-rule"></span><small>${tx("shop.prize.card_f", "Your first order")}</small><small class="pz-no">${store}</small></div><div class="pz-sheen"></div></div>`;
+  let cards = "";
+  for (let i = 0; i < N; i++) cards += `<div class="pz-card"><div class="pz-in">${back(i)}${i === WIN ? front : ""}</div></div>`;
   const title = tx("shop.prize.title", "Free delivery");
   const letters = esc(title).split("").map(c => c === " " ? '<span class="sp"></span>' : `<span class="ch">${c}</span>`).join("");
   const el = document.createElement("div"); el.id = "prize"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", title);
-  el.innerHTML = `<div class="pz-veil"></div><div class="pz-rays"></div><canvas class="pz-dust"></canvas>
+  el.style.setProperty("--cw", CW + "px"); el.style.setProperty("--ch", CH + "px");
+  el.innerHTML = `<canvas class="pz-smoke"></canvas><div class="pz-vig"></div>
     <div class="pz-stage">
-      <div class="pz-kick"><i></i><span id="pzKick">${tx("shop.prize.spinning", "Spinning your welcome gift")}</span></div>
-      <div class="pz-machine" style="--tw:${TW}px;--th:${TH}px"><div class="pz-frame"></div>
-        <div class="pz-win"><div class="pz-reel">${tiles}</div><canvas class="pz-streak"></canvas><div class="pz-fade l"></div><div class="pz-fade r"></div><div class="pz-glass"></div></div>
-        <div class="pz-needle"><b></b><em class="pz-flap"></em></div></div>
+      <div class="pz-kick" id="pzKick">${tx("shop.prize.spinning", "Choosing your welcome gift")}</div>
+      <div class="pz-drum"><div class="pz-spot"></div><div class="pz-floor"></div><div class="pz-reel">${cards}</div></div>
       <div class="pz-res" aria-live="polite">
-        <div class="pz-k">${tx("shop.prize.kicker", "✦ Unlocked for you")}</div>
+        <div class="pz-k">${tx("shop.prize.kicker", "Unlocked for you")}</div>
         <h2 class="pz-t">${letters}</h2>
         <p class="pz-s">${tx("shop.prize.sub", "on your <b>first order</b>. Already in your bag, nothing to type.")}</p>
-        <button class="pz-cta" type="button"><span>${tx("shop.prize.cta", "Claim it & start shopping →")}</span></button>
+        <button class="pz-cta" type="button">${tx("shop.prize.cta", "Claim & start shopping")}</button>
       </div>
     </div><div class="pz-flash"></div><canvas class="pz-fx"></canvas>`;
   document.body.appendChild(el);
-  const veil = el.querySelector(".pz-veil"), rays = el.querySelector(".pz-rays"), kick = el.querySelector(".pz-kick"), mach = el.querySelector(".pz-machine");
-  const win = el.querySelector(".pz-win"), reel = el.querySelector(".pz-reel"), needle = el.querySelector(".pz-flap"), flash = el.querySelector(".pz-flash");
-  const res = el.querySelector(".pz-res"), cta = el.querySelector(".pz-cta"), T = [...reel.children], prizeTile = T[WIN];
-  const cv = el.querySelector(".pz-fx"), kF = Math.min(devicePixelRatio || 1, 2), cx = cv.getContext("2d");
-  const dcv = el.querySelector(".pz-dust"), dx = dcv.getContext("2d"), scv = el.querySelector(".pz-streak"), sx = scv.getContext("2d");
-  const sizeF = () => { for (const c of [cv, dcv]) { c.width = Math.round(innerWidth * kF); c.height = Math.round(innerHeight * kF); }
-    scv.width = Math.round(win.clientWidth * kF); scv.height = Math.round(win.clientHeight * kF); }; sizeF();
-  const SPR = PCOLS.map(glowSprite), parts = [], dust = [];
-  for (let i = 0; i < 70; i++) dust.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, z: .3 + Math.random() * .7, c: (Math.random() * 6) | 0 });
-  // ---- it arrives ----
-  veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: "ease-out", fill: "forwards" });
-  rays.animate([{ opacity: 0, transform: "scale(.4)" }, { opacity: .5, transform: "scale(1)" }], { duration: 1400, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
-  kick.animate([{ opacity: 0, transform: "translateY(10px)", filter: "blur(6px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 600, delay: 250, easing: "ease-out", fill: "forwards" });
-  mach.animate([
-    { opacity: 0, transform: "perspective(900px) translateY(50px) rotateX(75deg) scale(.3)", filter: "blur(18px) brightness(3)" },
-    { opacity: 1, transform: "perspective(900px) translateY(-8px) rotateX(-8deg) scale(1.05)", filter: "blur(0) brightness(1.4)", offset: .65 },
-    { opacity: 1, transform: "perspective(900px) translateY(0) rotateX(0) scale(1)", filter: "none" }
-  ], { duration: 1000, easing: "cubic-bezier(.2,.9,.25,1)", fill: "forwards" });
-  sfx.charge();
-  // ---- place the drum at a position (pos = which tile is under the needle, fractional) ----
-  const shown = new Set();
-  function place(pos){
-    const lo = Math.max(0, Math.floor(pos - SPAN)), hi = Math.min(N - 1, Math.ceil(pos + SPAN));
-    for (const i of shown) if (i < lo || i > hi) { T[i].style.visibility = "hidden"; shown.delete(i); }
+  const q = c => el.querySelector(c);
+  const kick = q("#pzKick"), drum = q(".pz-drum"), reel = q(".pz-reel"), res = q(".pz-res"), cta = q(".pz-cta"), flash = q(".pz-flash");
+  const C = [...reel.children], WC = C[WIN], WIN_IN = WC.querySelector(".pz-in");
+  // ---- the smoke: the same shader as behind the pack, so the scene simply carries on ----
+  const sm = q(".pz-smoke"), S = makeGL(sm), sgl = S && S.gl;
+  const kS = Math.min(devicePixelRatio || 1, 2) * (innerWidth < 700 ? .45 : .55);
+  const sizeS = () => { if (!sgl) return; sm.width = Math.ceil(innerWidth * kS); sm.height = Math.ceil(innerHeight * kS); sgl.viewport(0, 0, sm.width, sm.height); };
+  sizeS();
+  let smokeA = 0, mu = [0, .05], mStr = 0;
+  const drawSmoke = now => { if (!sgl) return;
+    sgl.uniform2f(S.ur, sm.width, sm.height); sgl.uniform2f(S.um, mu[0], mu[1]); sgl.uniform1f(S.ums, mStr);
+    sgl.uniform1f(S.ut, now / 1000 + 3); sgl.uniform1f(S.ua, smokeA);
+    sgl.uniform1f(S.utl, -9999); sgl.uniform1f(S.uamp, 0); sgl.uniform1f(S.utx, 0); sgl.uniform1f(S.usep, 0); sgl.uniform1f(S.upf, 0); sgl.uniform1f(S.uk, 1);
+    sgl.drawArrays(sgl.TRIANGLE_STRIP, 0, 4); };
+  // ---- the foil: one holographic renderer, copied onto every card that can be seen ----
+  const hc = document.createElement("canvas"), H = makeHolo(hc), kH = Math.min(devicePixelRatio || 1, 1.5);
+  if (H) H.size(CW, CH);
+  const sides = new Map();
+  const ctxOf = side => { let x = sides.get(side); if (!x) { const c = side.querySelector("canvas"); c.width = Math.round(CW * kH); c.height = Math.round(CH * kH); x = c.getContext("2d"); sides.set(side, x); } return x; };
+  const foil = (side, t, tx_, ty_) => { if (!H) return; H.draw(t, tx_, ty_); const x = ctxOf(side); x.drawImage(hc, 0, 0, x.canvas.width, x.canvas.height); };
+  // ---- glow sparks, exactly like the intro's ----
+  const fx = q(".pz-fx"), kF = Math.min(devicePixelRatio || 1, 2), fxx = fx.getContext("2d"), SPR = PCOLS.map(glowSprite), sparks = [], motes = [];
+  const sizeF = () => { fx.width = Math.round(innerWidth * kF); fx.height = Math.round(innerHeight * kF); }; sizeF();
+  for (let i = 0; i < 26; i++) motes.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, z: .3 + Math.random() * .7, c: (Math.random() * 6) | 0, p: Math.random() * 6 });
+  const drawFx = now => {
+    fxx.setTransform(kF, 0, 0, kF, 0, 0); fxx.clearRect(0, 0, innerWidth, innerHeight); fxx.globalCompositeOperation = "lighter";
+    for (const m of motes) { m.y -= .18 * m.z + spd * 3 * m.z; m.x += Math.sin(now / 1400 + m.p) * .15; if (m.y < -10) { m.y = innerHeight + 10; m.x = Math.random() * innerWidth; }
+      const z = 2 + m.z * 4; fxx.globalAlpha = (.18 + .3 * m.z) * (.6 + .4 * Math.sin(now / 700 + m.p)); fxx.drawImage(SPR[m.c], m.x - z, m.y - z, z * 2, z * 2); }
+    for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.vy += p.g; p.vx *= .975; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.l++;
+      if (p.l > p.m) { sparks.splice(i, 1); continue; } fxx.globalAlpha = 1 - p.l / p.m; const z = p.s * 4; fxx.drawImage(SPR[p.c], p.x - z / 2, p.y - z / 2, z, z); }
+    fxx.globalAlpha = 1; fxx.globalCompositeOperation = "source-over"; };
+  const spray = (x, y, n, sp, up) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (1 + Math.random() * sp);
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (up || 0), g: .035, l: 0, m: 50 + Math.random() * 50, c: (Math.random() * 6) | 0, s: 1.2 + Math.random() * 2.2 }); } };
+  // ---- place the drum: pos = which card faces the light (fractional) ----
+  const shown = new Set(); let spd = 0, lift = 0;
+  function place(pos, now){
+    const lo = Math.max(0, Math.floor(pos - SPAN)), hi = Math.min(N - 1, Math.ceil(pos + SPAN)), t = now / 1000;
+    for (const i of shown) if (i < lo || i > hi) { C[i].style.visibility = "hidden"; shown.delete(i); }
     for (let i = lo; i <= hi; i++) {
-      const d = i - pos, a = d * A, t = T[i];
-      if (Math.abs(d) > SPAN) { if (shown.has(i)) { t.style.visibility = "hidden"; shown.delete(i); } continue; }
-      if (!shown.has(i)) { t.style.visibility = "visible"; shown.add(i); }
-      t.style.transform = `translate3d(${(Math.sin(a) * RAD).toFixed(1)}px,0,${((Math.cos(a) - 1) * RAD).toFixed(1)}px) rotateY(${(a * 57.3).toFixed(2)}deg)`;
-      t.style.opacity = Math.max(0, 1 - Math.abs(d) * .2).toFixed(3);
-      t.style.setProperty("--sh", (50 - d * 70).toFixed(1));          // the light band slides across each tile as it passes the front
+      const d = i - pos, a = d * A, c = C[i], ad = Math.abs(d);
+      if (ad > SPAN) continue;
+      if (!shown.has(i)) { c.style.visibility = "visible"; shown.add(i); }
+      const zl = i === WIN ? lift : 0;
+      c.style.transform = `translate3d(${(Math.sin(a) * RAD).toFixed(1)}px,${(Math.sin(t * 1.3 + i) * 3 * (1 - spd)).toFixed(1)}px,${((Math.cos(a) - 1) * RAD + zl * 90).toFixed(1)}px) rotateY(${(a * 57.3).toFixed(2)}deg) scale(${(1 + zl * .16).toFixed(3)})`;
+      const side = c.querySelector(".pz-back");
+      side.style.setProperty("--sh", (50 - d * 80).toFixed(1));
+      side.style.setProperty("--dim", Math.min(.82, ad * .34 + (landed && i !== WIN ? .7 : 0)).toFixed(3));
+      if (ad < 2.6) foil(side, t + i * .37, d * .9 + Math.sin(t * .6) * .25, Math.sin(t * .8 + i) * .2);
     }
   }
-  // ---- the spin: fast, then a long, slow crawl ----
-  const SPIN = 5600, START = 1.4, OVER = .4, endPos = WIN + OVER;
-  const ease = u => 1 - Math.pow(1 - u, 3.4);
-  let t0 = 0, lastTile = Math.round(START), lastTick = 0, prevPos = START, prevNow = 0, landed = false, spd = 0;
-  place(START);
-  function streaks(v){
-    const w = scv.width, h = scv.height; sx.clearRect(0, 0, w, h);
-    const k = Math.min(1, v / 22); if (k < .08) return;
-    sx.globalCompositeOperation = "lighter";
-    for (let i = 0; i < 18; i++) { const y = Math.random() * h, len = (40 + Math.random() * 160) * k * kF, x = Math.random() * w;
-      const g = sx.createLinearGradient(x, 0, x + len, 0); const c = ACC[(Math.random() * 6) | 0];
-      g.addColorStop(0, c + "00"); g.addColorStop(.5, c + "AA"); g.addColorStop(1, c + "00");
-      sx.globalAlpha = .25 + .5 * k * Math.random(); sx.fillStyle = g; sx.fillRect(x, y, len, (.6 + Math.random() * 1.4) * kF); }
-    sx.globalAlpha = 1; sx.globalCompositeOperation = "source-over";
-  }
-  function drawDust(){
-    dx.setTransform(kF, 0, 0, kF, 0, 0); dx.clearRect(0, 0, innerWidth, innerHeight); dx.globalCompositeOperation = "lighter";
-    for (const p of dust) { p.y -= (.25 + spd * 9) * p.z; p.x += Math.sin((p.y + p.z * 100) / 60) * .2; if (p.y < -10) { p.y = innerHeight + 10; p.x = Math.random() * innerWidth; }
-      const z = (3 + p.z * 5) * (1 + spd * .6); dx.globalAlpha = .25 + p.z * .45; dx.drawImage(SPR[p.c], p.x - z / 2, p.y - z * (1 + spd * 3) / 2, z, z * (1 + spd * 3)); }
-    dx.globalAlpha = 1; dx.globalCompositeOperation = "source-over";
-  }
-  function tick(now, v, u){
-    const gap = now - lastTick; lastTick = now;
-    sfx.clack(Math.min(1, u * 1.1));
-    needle.getAnimations().forEach(a => a.cancel());
-    needle.animate([{ transform: "rotate(0)" }, { transform: `rotate(${v > 14 ? 10 : 28}deg)` }, { transform: "rotate(0)" }], { duration: Math.min(280, Math.max(90, gap * .85)), easing: "cubic-bezier(.2,1.8,.4,1)" });
-    if (gap > 110) { vib(6); const r = needle.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 8, 5, .25, true); }
-  }
+  // ---- it arrives out of the light ----
+  el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: "ease-out", fill: "forwards" });
+  kick.animate([{ opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 900, delay: 700, easing: "ease-out", fill: "forwards" });
+  drum.animate([{ opacity: 0, transform: "translateY(30px) scale(.86)", filter: "blur(14px) brightness(2.4)" }, { opacity: 1, transform: "none", filter: "blur(0) brightness(1)" }],
+    { duration: 1300, delay: 250, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+  // ---- the spin: the drum turns fast, then crawls; the light waits in the middle ----
+  const SPIN = 5200, START = 1.3, OVER = .36, endPos = WIN + OVER, DELAY = 1150;
+  const ease = u => 1 - Math.pow(1 - u, 3.3);
+  let t0 = 0, lastTile = Math.round(START), lastTick = 0, prevPos = START, prevNow = 0, landed = false, phase = "wait", tHold = 0, tSet = 0, tBorn = performance.now();
   function frame(now){
     if (!el.isConnected) return;
-    if (!t0) { t0 = now; prevNow = now; sfx.riser(SPIN / 1000 + .3); }
-    const u = Math.min(1, (now - t0) / SPIN), pos = START + (endPos - START) * ease(u);
-    const v = Math.abs(pos - prevPos) / Math.max(1, now - prevNow) * 1000; prevPos = pos; prevNow = now;      // tiles per second
-    spd += (Math.min(1, v / 20) - spd) * .2;
-    place(pos);
-    reel.style.filter = v > 4 ? `blur(${Math.min(3.5, v * .13).toFixed(1)}px)` : "none";
-    mach.style.setProperty("--spd", spd.toFixed(3));
-    mach.style.setProperty("--zoom", (1 + Math.max(0, u - .55) * .16).toFixed(4));   // the camera leans in as it slows
-    streaks(v);
-    const ti = Math.round(pos);
-    if (ti !== lastTile) { lastTile = ti; tick(now, v, u); }
-    drawDust(); drawParts();
-    if (u < 1) requestAnimationFrame(frame); else hold(now);
+    requestAnimationFrame(frame);
+    smokeA = Math.min(1, (now - tBorn) / 900); mStr *= .95;
+    let pos = START;
+    if (phase === "wait" && now - tBorn > DELAY) { phase = "spin"; t0 = now; prevNow = now; sfx.riser(SPIN / 1000 + .4); }
+    if (phase === "spin") {
+      const u = Math.min(1, (now - t0) / SPIN); pos = START + (endPos - START) * ease(u);
+      const v = Math.abs(pos - prevPos) / Math.max(1, now - prevNow) * 1000; prevPos = pos; prevNow = now;
+      spd += (Math.min(1, v / 18) - spd) * .15;
+      reel.style.filter = v > 5 ? `blur(${Math.min(2.6, v * .1).toFixed(1)}px)` : "none";
+      drum.style.setProperty("--spot", (.45 + (1 - spd) * .45).toFixed(3));
+      const ti = Math.round(pos);
+      if (ti !== lastTile) { lastTile = ti; const gap = now - lastTick; lastTick = now; sfx.clack(Math.min(1, u * 1.1) * .7); if (gap > 120) vib(4); }
+      if (u >= 1) { phase = "hold"; tHold = now; reel.style.filter = "none"; spd = 0; }
+    } else if (phase === "hold") {
+      pos = endPos + Math.sin((now - tHold) / 26) * .006;                       // a breath on the edge...
+      drum.style.setProperty("--spot", (.9 + Math.min(1, (now - tHold) / 420) * .4).toFixed(3));
+      if (now - tHold > 420) { phase = "settle"; tSet = now; sfx.clack(.9); }
+    } else if (phase === "settle") {
+      const t = now - tSet; pos = WIN + OVER * Math.exp(-t / 110) * Math.cos(t / 64);   // ...and it springs back onto the gift
+      if (t > 520) { phase = "won"; pos = WIN; reveal(now); }
+    } else if (phase === "won") pos = WIN;
+    place(pos, now);
+    if (landed) foil(WC.querySelector(".pz-front"), now / 1000, Math.sin(now / 900) * .5, Math.cos(now / 1100) * .3);
+    drawSmoke(now); drawFx(now);
   }
-  // ---- a breath: it hangs on the edge of the next tile... ----
-  function hold(now){
-    reel.style.filter = "none"; streaks(0); spd = 0;
-    needle.animate([{ transform: "rotate(0)" }, { transform: "rotate(14deg)" }, { transform: "rotate(-6deg)" }, { transform: "rotate(9deg)" }, { transform: "rotate(0)" }], { duration: 380, easing: "linear" });
-    const t1 = now; (function f(n){ if (!el.isConnected) return; drawDust(); drawParts(); if (n - t1 < 380) requestAnimationFrame(f); else settle(n); })(now);
-  }
-  // ---- ...and springs back onto the gift ----
-  function settle(now){
-    sfx.clack(1);
-    const t1 = now;
-    (function f(n){
+  requestAnimationFrame(frame);
+  // ---- the reveal: the chosen pack comes forward into the light and turns over ----
+  function reveal(now){
+    if (landed || !el.isConnected) return; landed = true; el.classList.add("won");
+    kick.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).finished.then(() => { kick.textContent = tx("shop.prize.won", "Your welcome gift"); kick.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: "forwards" }); });
+    const t1 = performance.now();
+    (function up(n){ lift = Math.min(1, (n - t1) / 650); lift = 1 - Math.pow(1 - lift, 3); if (lift < 1 && el.isConnected) requestAnimationFrame(up); })(t1);
+    sfx.charge();
+    WIN_IN.animate([{ transform: "rotateY(0)" }, { transform: "rotateY(0)", offset: .3 }, { transform: "rotateY(196deg)", offset: .82 }, { transform: "rotateY(180deg)" }],
+      { duration: 1500, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
+    setTimeout(() => {                                                       // the moment the gift faces you
       if (!el.isConnected) return;
-      const t = n - t1, pos = WIN + OVER * Math.exp(-t / 120) * Math.cos(t / 70);
-      place(pos); drawDust(); drawParts();
-      if (t < 520) requestAnimationFrame(f); else { place(WIN); win$(); }
-    })(now);
+      const r = WC.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      sfx.pop(); setTimeout(() => sfx.reveal(), 140); setTimeout(() => sfx.sparkle(), 420); vib([24, 40, 70]);
+      flash.style.setProperty("--fx", x + "px"); flash.style.setProperty("--fy", y + "px");
+      flash.animate([{ opacity: 0 }, { opacity: .9, offset: .12 }, { opacity: 0 }], { duration: 1100, easing: "ease-out" });
+      const ring = document.createElement("div"); ring.className = "pz-ring"; ring.style.left = x + "px"; ring.style.top = y + "px"; el.appendChild(ring);
+      ring.animate([{ transform: "scale(.5)", opacity: 1 }, { transform: `scale(${Math.hypot(innerWidth, innerHeight) / 90})`, opacity: 0 }], { duration: 1300, easing: "cubic-bezier(.1,.7,.3,1)", fill: "forwards" }).finished.then(() => ring.remove());
+      spray(x, y, 90, 6, 1.5); for (let k = 0; k < 40; k++) spray(r.left + Math.random() * r.width, Math.random() < .5 ? r.top : r.bottom, 1, 2, 1);
+      mu = [0, .05]; mStr = 1.4;
+      words();
+    }, 1500 * .62);
   }
-  function win$(){
-    if (landed || !el.isConnected) return; landed = true; place(WIN);
-    el.classList.add("won"); reel.classList.add("done"); prizeTile.classList.add("win"); mach.style.setProperty("--spd", 1);
-    el.querySelector("#pzKick").textContent = tx("shop.prize.won", "Your welcome gift");
-    const r = prizeTile.getBoundingClientRect(), fx = r.left + r.width / 2, fy = r.top + r.height / 2;
-    sfx.pop(); setTimeout(() => sfx.reveal(), 120); setTimeout(() => sfx.sparkle(), 380); vib([30, 40, 90]);
-    flash.style.setProperty("--fx", fx + "px"); flash.style.setProperty("--fy", fy + "px");
-    flash.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 0 }], { duration: 1000, easing: "ease-out" });
-    for (let k = 0; k < 3; k++) { const w = document.createElement("div"); w.className = "pz-wave"; w.style.left = fx + "px"; w.style.top = fy + "px"; el.appendChild(w);
-      w.animate([{ transform: "scale(.4)", opacity: 1 }, { transform: `scale(${9 + k * 4})`, opacity: 0 }], { duration: 1100 + k * 250, delay: k * 130, easing: "cubic-bezier(.1,.8,.2,1)", fill: "forwards" }).finished.then(() => w.remove()); }
-    mach.animate([{ transform: "none" }, { transform: "translate(-6px,4px)" }, { transform: "translate(5px,-4px)" }, { transform: "translate(-3px,2px)" }, { transform: "none" }], { duration: 380, easing: "ease-out", composite: "add" });
-    // the gift card flips over in gold and comes forward
-    prizeTile.querySelector(".pz-face").animate([{ transform: "rotateY(0) scale(1)" }, { transform: "rotateY(200deg) scale(1.3)", offset: .55 }, { transform: "rotateY(360deg) scale(1.14)" }],
-      { duration: 1000, easing: "cubic-bezier(.3,.7,.2,1)", fill: "forwards" });
-    burst(fx, fy, 180, 1); setTimeout(() => rain(), 220);
-    // the words, letter by letter
-    const up = (n, d) => n.animate([{ opacity: 0, transform: "translateY(16px)", filter: "blur(8px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 600, delay: d, easing: "cubic-bezier(.2,.9,.2,1)", fill: "forwards" });
-    up(res.querySelector(".pz-k"), 350);
-    res.querySelectorAll(".pz-t .ch").forEach((c, i) => c.animate([{ opacity: 0, transform: "translateY(.5em) rotateX(-80deg) scale(.6)", filter: "blur(10px)" }, { opacity: 1, transform: "translateY(-.08em) rotateX(10deg) scale(1.08)", filter: "blur(0)", offset: .6 }, { opacity: 1, transform: "none", filter: "blur(0)" }],
-      { duration: 700, delay: 480 + i * 45, easing: "cubic-bezier(.2,.9,.2,1)", fill: "forwards" }));
-    up(res.querySelector(".pz-s"), 480 + title.length * 45 + 100);
-    cta.animate([{ opacity: 0, transform: "translateY(18px) scale(.9)" }, { opacity: 1, transform: "translateY(-3px) scale(1.03)", offset: .7 }, { opacity: 1, transform: "none" }], { duration: 650, delay: 480 + title.length * 45 + 280, easing: "cubic-bezier(.2,.9,.2,1)", fill: "forwards" });
-    loopParts();
+  function words(){
+    const up = (n, d) => n.animate([{ opacity: 0, transform: "translateY(14px)", filter: "blur(8px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 800, delay: d, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
+    up(res.querySelector(".pz-k"), 300);
+    res.querySelectorAll(".pz-t .ch").forEach((c, i) => c.animate([{ opacity: 0, transform: "translateY(.6em)", filter: "blur(10px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }],
+      { duration: 900, delay: 420 + i * 38, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" }));
+    up(res.querySelector(".pz-s"), 420 + title.length * 38 + 160);
+    cta.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 800, delay: 420 + title.length * 38 + 380, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
   }
-  // ---- confetti and glitter ----
-  function burst(x, y, n, power, sparks){ for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, sp = (2 + Math.random() * 9) * power;
-    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3 * power, g: .16, l: 0, m: sparks ? 18 + Math.random() * 14 : 60 + Math.random() * 60, c: (Math.random() * 6) | 0, s: sparks ? 2 + Math.random() * 2 : 3 + Math.random() * 5, rect: !sparks && Math.random() < .55, r: Math.random() * 6, vr: (Math.random() - .5) * .4 }); } }
-  function rain(){ for (let i = 0; i < 90; i++) parts.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * 200, vx: (Math.random() - .5) * 1.5, vy: 2 + Math.random() * 3, g: .05, l: 0, m: 160 + Math.random() * 80, c: (Math.random() * 6) | 0, s: 3 + Math.random() * 4, rect: true, r: Math.random() * 6, vr: (Math.random() - .5) * .3 }); }
-  let looping = false;
-  function loopParts(){ if (looping) return; looping = true; (function f(now){ if (!el.isConnected) return; spd *= .96; drawDust(); drawParts(now); requestAnimationFrame(f); })(performance.now()); }
-  function drawParts(){
-    cx.setTransform(kF, 0, 0, kF, 0, 0); cx.clearRect(0, 0, innerWidth, innerHeight);
-    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.l++; p.vy += p.g; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-      if (p.l > p.m || p.y > innerHeight + 30) { parts.splice(i, 1); continue; }
-      const a = 1 - Math.max(0, (p.l - p.m * .7) / (p.m * .3));
-      if (p.rect) { cx.save(); cx.globalAlpha = a; cx.translate(p.x, p.y); cx.rotate(p.r); cx.scale(1, Math.cos(p.r * 2.3)); cx.fillStyle = PCOLS[p.c]; cx.fillRect(-p.s, -p.s * .45, p.s * 2, p.s * .9); cx.restore(); }
-      else { cx.globalAlpha = a; cx.globalCompositeOperation = "lighter"; const z = p.s * 3; cx.drawImage(SPR[p.c], p.x - z / 2, p.y - z / 2, z, z); cx.globalCompositeOperation = "source-over"; } }
-    cx.globalAlpha = 1;
-  }
-  // ---- take it: the gift flies into the bag ----
+  // ---- take it: the gift card goes into the bag, the smoke lifts off the shop ----
   let taken = false;
   function take(){
     if (!landed || taken) return; taken = true;
     sfx.reveal(); vib([12, 30, 20]);
-    const r = prizeTile.getBoundingClientRect(), tgt = P.target && P.target(), tr = tgt ? tgt.getBoundingClientRect() : { left: innerWidth - 50, top: 20, width: 36, height: 36 };
-    const fly = prizeTile.cloneNode(true); fly.classList.add("pz-fly"); fly.style.setProperty("--th", TH + "px");
-    Object.assign(fly.style, { position: "fixed", zIndex: 6, left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", transform: "none", margin: 0, visibility: "visible", opacity: 1 });
-    fly.querySelector(".pz-face").style.transform = "none";
-    el.appendChild(fly);
-    const dx = tr.left + tr.width / 2 - (r.left + r.width / 2), dy = tr.top + tr.height / 2 - (r.top + r.height / 2), sc = 30 / r.width;
-    el.querySelector(".pz-stage").animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.92) translateY(10px)" }], { duration: 380, easing: "ease-in", fill: "forwards" });
-    rays.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: "forwards" });
-    veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 250, easing: "ease-out", fill: "forwards" });
-    fly.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx * .45}px,${dy * .3 - 90}px) scale(.8) rotate(-14deg)`, opacity: 1, offset: .5 },
-      { transform: `translate(${dx}px,${dy}px) scale(${sc}) rotate(-28deg)`, opacity: .7 }], { duration: 820, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" })
-      .finished.then(() => { fly.remove(); burst(tr.left + tr.width / 2, tr.top + tr.height / 2, 40, .45); loopParts(); try { P.claim(false); } catch (e) { console.error(e); } setTimeout(() => el.remove(), 1200); });
+    const fr = WC.querySelector(".pz-front"), r = WC.getBoundingClientRect(), tgt = P.target && P.target(), tr = tgt ? tgt.getBoundingClientRect() : { left: innerWidth - 50, top: 20, width: 36, height: 36 };
+    const fly = fr.cloneNode(true); fly.classList.add("pz-fly");                // the printed gold card itself (canvas pixels copied over)
+    fly.querySelector("canvas").getContext("2d").drawImage(fr.querySelector("canvas"), 0, 0);
+    Object.assign(fly.style, { position: "fixed", inset: "auto", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", transform: "none", margin: 0, zIndex: 6, boxShadow: "0 0 34px rgba(255,231,163,.45),0 18px 40px rgba(0,0,0,.5)" });
+    el.appendChild(fly); WC.style.opacity = 0;
+    const dx = tr.left + tr.width / 2 - (r.left + r.width / 2), dy = tr.top + tr.height / 2 - (r.top + r.height / 2), sc = 26 / r.width;
+    q(".pz-stage").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: "ease-in", fill: "forwards" });
+    el.style.background = "transparent";
+    for (const n of [sm, q(".pz-vig"), fx]) n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, delay: 250, easing: "ease-out", fill: "forwards" });
+    fly.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx * .4}px,${dy * .3 - 70}px) scale(.62) rotate(-10deg)`, opacity: 1, offset: .5 },
+      { transform: `translate(${dx}px,${dy}px) scale(${sc}) rotate(-22deg)`, opacity: .4 }], { duration: 900, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" })
+      .finished.then(() => { fly.remove(); el.remove(); try { P.claim(false); } catch (e) { console.error(e); } });
   }
   cta.addEventListener("click", take);
-  el.querySelector(".pz-veil").addEventListener("click", take);
-  addEventListener("keydown", function k(e){ if (e.key === "Escape" || e.key === "Enter") { if (landed) { take(); removeEventListener("keydown", k); } } });
-  addEventListener("resize", sizeF);
-  setTimeout(() => requestAnimationFrame(frame), 750);
-  setTimeout(() => { if (!landed) win$(); }, 12000);        // safety net: it always lands
+  addEventListener("keydown", function k(e){ if ((e.key === "Escape" || e.key === "Enter") && landed) { take(); removeEventListener("keydown", k); } });
+  addEventListener("resize", () => { sizeS(); sizeF(); });
+  setTimeout(() => { if (!landed && el.isConnected) { phase = "won"; reveal(performance.now()); } }, 14000);   // safety net: it always lands
 }
 window.DropIntro = {
   /** Plays the intro over the page. Returns false (and calls done at once) when it can't or shouldn't run. */

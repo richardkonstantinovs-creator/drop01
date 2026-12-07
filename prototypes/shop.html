@@ -888,8 +888,9 @@ renderFan(); renderGrid(); renderBundle(); tickPromise(); updBag();
 const INTRO_T = { "shop.intro.kicker": "Sealed · Welcome pack", "shop.intro.gift": "1 gift inside", "shop.intro.no": "Groningen · Nº 001", "shop.intro.tear": "✂ Tear here",
   "shop.intro.sub": "Open it. Your gift is inside.", "shop.intro.swipe": "Swipe to open", "shop.intro.skip": "Swipe to open · sound on", "shop.intro.unsealing": "Opening your gift",
   "shop.intro.w1": "Your", "shop.intro.w2": "welcome", "shop.intro.w3": "gift.",
-  "shop.prize.spinning": "Spinning your welcome gift", "shop.prize.won": "Your welcome gift", "shop.prize.kicker": "✦ Unlocked for you", "shop.prize.tile": "Free<br>delivery",
-  "shop.prize.title": "Free delivery", "shop.prize.sub": "on your <b>first order</b>. It’s already in your bag, nothing to type.", "shop.prize.cta": "Claim it & start shopping →" };
+  "shop.prize.spinning": "Choosing your welcome gift", "shop.prize.won": "Your welcome gift", "shop.prize.kicker": "Unlocked for you", "shop.prize.back": "Sealed gift",
+  "shop.prize.card_k": "Welcome gift", "shop.prize.tile": "Free<br>delivery", "shop.prize.card_f": "Your first order",
+  "shop.prize.title": "Free delivery", "shop.prize.sub": "on your <b>first order</b>. It’s already in your bag, nothing to type.", "shop.prize.cta": "Claim & start shopping" };
 drawGiftBar();
 /* in this prototype the intro and the gift play on every load; the real shop plays them on a visitor's first visit only */
 if (window.DropIntro) DropIntro.play({ store: "Drop 01", logo: "DROP/01", th: k => INTRO_T[k] || "",
