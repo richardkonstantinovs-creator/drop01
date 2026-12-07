@@ -1,6 +1,7 @@
 /* The opening intro (a holographic pack you swipe open, a dive through the foil, a big bang that reveals the page).
    Taken from the waitlist so the shop can open with it. Usage: DropIntro.play({ logo, store, th, track, done, prize }).
-   prize (optional): { target() → element the won gift flies into (the bag), claim(quiet) → called once the visitor takes it }.
+   prize (optional): { target() → element the won gift flies into (the bag), claim(quiet, gift) → called once the visitor takes it,
+   arrived(gift)? → if given, claim runs as soon as "Claim" is tapped (the shop is still covered) and arrived when the card lands in the bag }.
    When given, a case-opening reel rises out of the big bang and lands on the welcome gift (free delivery on the first order). */
 (function(){
 "use strict";
@@ -14,7 +15,8 @@ const LOWEND = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMem
 let QUAL = LOWEND ? .72 : 1;
 function governor(){ let ema = 16.7, n = 0, steps = 0;
   return (dt, shrink) => { if (dt > 70) return; ema += (dt - ema) * .08; if (++n < 24) return; n = 0;
-    if (ema > 20.5 && steps < 4) { steps++; QUAL *= .8; ema = 16.7; shrink(); } }; }
+    if (ema > 20.5 && steps < 3 && QUAL > QMIN) { steps++; QUAL = Math.max(QMIN, QUAL * .82); ema = 16.7; shrink(); } }; }
+const QMIN = .55;                                   // below this the smoke turns into visible blocks: never go lower
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const th = (k, v) => O.th ? O.th(k, v) : k;
 const Track = { once(type){ try { O.track && O.track(type); } catch {} } };
@@ -93,7 +95,7 @@ void main(){
     col *= 1.0 - 0.45 * exp(-edge / (14.0*k)) * (1.0 - e1);       // shadow just inside the rip
     col += mix(warm, holo, 0.6) * exp(-edge / (6.0*k)) * 0.35;
   }
-  col += (h(gl_FragCoord.xy + t) - 0.5) * 0.05;     // film grain
+  col += (h(gl_FragCoord.xy + t) - 0.5) * 0.018;    // a whisper of grain (stronger, it shows as blocks on a scaled-down canvas)
   gl_FragColor = vec4(col*alpha, alpha);
 }`;
 function makeGL(cv){
@@ -228,12 +230,14 @@ function startIntro(){
   let lastBuzz = 0, lastGrain = 0, wantAuto = false, rx = 0, ry = 0, prx = 0, pry = 0, mu = [9, 9], mStr = 0, lastP = null;
   const t0 = performance.now(), sparks = [];
 
-  // pack flies in from the depth of the smoke
+  // pack flies in from the depth of the smoke — once the first heavy frames (shaders, fonts) are behind us, so the flight is smooth
+  let flown = false, calm = 0; pk.style.visibility = "hidden";
+  const flyIn = () => { if (flown) return; flown = true; pk.style.visibility = "";
   pk.animate([
     { transform: "translate3d(0,40px,-900px) rotateY(-150deg) rotateX(24deg) scale(.6)", filter: "blur(16px) brightness(.4)", opacity: 0 },
     { transform: "translate3d(0,-10px,40px) rotateY(16deg) rotateX(-4deg) scale(1.04)", filter: "blur(0) brightness(1.2)", opacity: 1, offset: .72 },
     { transform: "translate3d(0,0,0) rotateY(0) rotateX(0) scale(1)", filter: "none", opacity: 1 }
-  ], { duration: seen ? 800 : 1350, delay: seen ? 80 : 260, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }).finished.then(() => {
+  ], { duration: seen ? 800 : 1350, delay: 40, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }).finished.then(() => {
     pk.classList.add("landed"); if (state === "enter") goReady(performance.now());
     // landing: a soft bounce, the smoke is pushed away, a ring of light
     pk.animate([{ transform: "scale(1,1)" }, { transform: "scale(1.04,.96)" }, { transform: "scale(.99,1.01)" }, { transform: "scale(1,1)" }], { duration: 520, easing: "ease-out", composite: "add" });
@@ -241,7 +245,7 @@ function startIntro(){
     const r = pk.getBoundingClientRect();
     for (let i = 0; i < 46; i++) { const a = Math.random() * 6.283, sp = (2 + Math.random() * 6) * kP;
       sparks.push({ x: (r.left + r.width / 2 + Math.cos(a) * r.width * .5) * kP, y: (r.top + r.height / 2 + Math.sin(a) * r.height * .5) * kP, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, l: 0, m: 34 + Math.random() * 26, c: (Math.random() * PCOLS.length) | 0, s: (1.2 + Math.random() * 2) * kP, g: .04 }); }
-  }).catch(() => {});
+  }).catch(() => {}); };
 
   function goReady(now){ state = "ready"; tReady = now; el.classList.add("ready"); prepPrizeSoon(); }
   function startAuto(){ autoRun = true; if (state === "ready") { state = "tearing"; el.classList.add("tearing"); sfx.rip(); } else wantAuto = true; }
@@ -359,7 +363,7 @@ void main(){
     if (diving) return; diving = true;
     // the camera falls into the opening of the pack
     const r = pk.getBoundingClientRect(), sc = r.width / W, oyS = r.top + SH * sc;
-    pk.style.transformOrigin = `50% ${SH}px`;
+    pk.style.transformOrigin = `50% ${SH}px`; pk.classList.add("diving");      // the print, shadow and beams go: only the light inside stays
     pk.animate([{ transform: pk.style.transform || "none" }, { transform: `translate3d(0,${(innerHeight * .5 - oyS).toFixed(0)}px,0) rotateX(-16deg) scale(16)` }],
       { duration: DIVE, easing: "cubic-bezier(.62,0,.88,.35)", fill: "forwards" });
     pk.querySelector(".pk-light").animate([{ transform: "scale(.6)", opacity: .2 }, { transform: "scale(2.5)", opacity: 1, offset: .5 }, { transform: "scale(9)", opacity: 1 }], { duration: DIVE, easing: "cubic-bezier(.5,0,.85,.4)", fill: "forwards" });
@@ -391,7 +395,8 @@ void main(){
     while (tun.next < tun.beat.length && t >= tun.beat[tun.next]) {
       const w = tun.words[tun.next], last = tun.next === tun.beat.length - 1;
       const C = "translate(-50%,-50%) ";
-      w.animate([{ transform: C + "scale(.06)", opacity: 0 }, { transform: C + "scale(.5)", opacity: 1, offset: .35 }, { transform: C + (last ? "scale(1.05)" : "scale(1.4)"), opacity: 1, offset: last ? .62 : .7 }, { transform: C + (last ? "scale(9)" : "scale(6)"), opacity: 0 }],
+      // each word rushes past; it is gone before it fills the screen (a screen-sized white word would hide the star)
+      w.animate([{ transform: C + "scale(.06)", opacity: 0 }, { transform: C + "scale(.5)", opacity: 1, offset: .35 }, { transform: C + (last ? "scale(1.05)" : "scale(1.4)"), opacity: 1, offset: last ? .62 : .7 }, { transform: C + (last ? "scale(2.6)" : "scale(3.2)"), opacity: 0, offset: .9 }, { transform: C + (last ? "scale(3.2)" : "scale(4)"), opacity: 0 }],
         { duration: last ? 600 : 440, easing: "cubic-bezier(.3,.1,.85,.4)", fill: "forwards" });
       setTimeout(() => { sfx.thump(); vib(last ? [10, 20, 30] : 12); }, last ? 280 : 190);
       tun.next++;
@@ -515,6 +520,7 @@ void main(){
     tick++;
     const dt = Math.min(64, now - lastNow); lastNow = now;
     const el_ms = now - t0;
+    if (!flown) { calm = dt < 24 ? calm + 1 : 0; if (calm >= 3 || el_ms > 1200) flyIn(); }
     if (gl && ++frames > 6) gov(dt, size);
     if (state === "tearing") {
       pkRect = pk.getBoundingClientRect();                // read before any write this frame
@@ -625,17 +631,18 @@ sfx = window.sfx = (function(){
   paint();
   btn.addEventListener("click", () => { enabled = !enabled; store.set("drop01-sound", enabled); paint(); if (enabled) { unlock(); arp([N.D6, N.A6], .07, .06); } });
   const N = { D4: 293.66, A4: 440, D5: 587.33, E5: 659.25, Fs5: 739.99, A5: 880, B5: 987.77, D6: 1174.66, E6: 1318.51, Fs6: 1479.98, A6: 1760, B6: 1975.53, D7: 2349.32, E7: 2637.02, Fs7: 2959.96 };
-  function impulse(sec, decay){
-    const len = Math.floor(AC.sampleRate * sec), buf = AC.createBuffer(2, len, AC.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = buf.getChannelData(ch); let lp = 0;
-      for (let i = 0; i < len; i++) {
-        const t = i / len, damp = .55 + .4 * t;                 // darker as it fades, like a real room
-        lp = lp * damp + (Math.random() * 2 - 1) * (1 - damp);
-        d[i] = lp * Math.pow(1 - t, decay) * (i < AC.sampleRate * .012 ? i / (AC.sampleRate * .012) : 1);
-      }
-    }
-    return buf;
+  // the reverb's room, written a slice per frame (one pass in a single go costs a phone a few dropped frames)
+  function impulse(sec, decay, done){
+    const len = Math.floor(AC.sampleRate * sec), buf = AC.createBuffer(2, len, AC.sampleRate), D = [buf.getChannelData(0), buf.getChannelData(1)], lp = [0, 0], SL = 12000;
+    let i = 0; const att = AC.sampleRate * .012;
+    (function slice(){
+      const e = Math.min(len, i + SL);
+      for (let ch = 0; ch < 2; ch++) { const d = D[ch]; let l = lp[ch];
+        for (let k = i; k < e; k++) { const t = k / len, damp = .55 + .4 * t;          // darker as it fades, like a real room
+          l = l * damp + (Math.random() * 2 - 1) * (1 - damp); d[k] = l * Math.pow(1 - t, decay) * (k < att ? k / att : 1); }
+        lp[ch] = l; }
+      i = e; if (i < len) requestAnimationFrame(() => setTimeout(slice, 0)); else done(buf);
+    })();
   }
   function unlock(){
     try {
@@ -647,11 +654,11 @@ sfx = window.sfx = (function(){
         const warm = AC.createBiquadFilter(); warm.type = "lowshelf"; warm.frequency.value = 220; warm.gain.value = 2.5;
         out = AC.createGain(); out.gain.value = .8;
         out.connect(warm); warm.connect(hcut); hcut.connect(comp); comp.connect(AC.destination);
-        const conv = AC.createConvolver(); conv.buffer = impulse(2.4, 2.6);
+        const conv = AC.createConvolver(); setTimeout(() => { try { impulse(2.4, 2.6, b => { try { conv.buffer = b; } catch {} }); } catch {} }, 60);   // built after the touch, not under the finger
         verb = AC.createGain(); verb.gain.value = .9;
         const ret = AC.createGain(); ret.gain.value = .32;
         verb.connect(conv); conv.connect(ret); ret.connect(out);
-        noise = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+        noise = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);           // one looping second of noise
         const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       }
       if (AC.state === "suspended") AC.resume();
@@ -697,7 +704,7 @@ sfx = window.sfx = (function(){
     f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.setTargetAtTime(0, t + att, dur / 3.5);
     src.connect(f); f.connect(g); route(g, wet, pan);
-    src.start(t, Math.random()); src.stop(t + dur * 1.5 + .05);
+    src.start(t, Math.random() * .9); src.stop(t + dur * 1.5 + .05);
   }
   function arp(notes, step = .07, vol = .08, wet = .4){ notes.forEach((f, i) => bell(f, i * step, vol, 1.8, wet, (i / Math.max(1, notes.length - 1) - .5) * .5)); }
   let tickAlt = false;
@@ -756,8 +763,18 @@ function dropCurtain(){ if (curtain || !document.body) return; curtain = documen
 function liftCurtain(delay){ const c = curtain; if (!c) return; curtain = null;
   c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: delay || 0, easing: "ease-out", fill: "forwards" }).finished.then(() => c.remove(), () => c.remove()); }
 let PZ = null;                                            // the gift scene, built ahead of time: { start }
-function prepPrize(){ if (PZ || !O.prize) return PZ; try { PZ = runPrize(O.prize); } catch (e) { console.error(e); PZ = null; const n = $("prize"); if (n) n.remove(); } return PZ; }
-function prepPrizeSoon(){ if (!O.prize || PZ) return; const go = () => prepPrize(); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 300); }
+let PZB = null, PZX = false;                             // the build in progress (a generator); PZX: it failed, don't retry
+function pzStep(all){                                     // one step (or, when the scene is needed now, all that is left)
+  if (PZ || PZX || !O.prize) return PZ;
+  try { if (!PZB) PZB = runPrize(O.prize); let r; do r = PZB.next(); while (all && !r.done); if (r.done) { PZ = r.value; PZB = null; } }
+  catch (e) { console.error(e); PZ = null; PZB = null; PZX = true; const n = $("prize"); if (n) n.remove(); return null; }
+  return PZ;
+}
+function prepPrize(){ return pzStep(true); }
+/* built a piece at a time while the pack waits for the swipe: one step per frame, each well under a frame's budget */
+function prepPrizeSoon(){ if (!O.prize || PZ || PZB) return;
+  const go = () => { if (PZ || !O.prize || prizeShown) return; pzStep(false); if (PZB) requestAnimationFrame(() => setTimeout(go, 0)); };
+  setTimeout(go, 350); }
 function showPrize(){
   const P = O.prize; if (!P || prizeShown) return; prizeShown = true;
   const z = prepPrize(); if (z) { try { z.start(); return; } catch (e) { console.error(e); } }
@@ -782,7 +799,7 @@ const LOOK_LIST = Object.values(LOOKS);
 const lookOf = (g, i) => LOOKS[g.id] || (g.type === "ship" ? LOOKS.ship : g.type === "eur" ? LOOKS.eur5 : LOOK_LIST[i % LOOK_LIST.length]);
 const VAN = '<svg viewBox="0 0 64 40" fill="currentColor"><path d="M2 6a4 4 0 0 1 4-4h30a4 4 0 0 1 4 4v4h9.5a4 4 0 0 1 3.3 1.7l6.5 9.4a4 4 0 0 1 .7 2.3V30a4 4 0 0 1-4 4h-2.2a7 7 0 0 0-13.6 0H23.8a7 7 0 0 0-13.6 0H6a4 4 0 0 1-4-4zm40 9v8h14l-5.4-8zM17 32a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm30 0a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/></svg>';
 const pickGift = list => { const sum = list.reduce((s, g) => s + g.w, 0); let r = Math.random() * sum; for (const g of list) { r -= g.w; if (r < 0) return g; } return list[0]; };
-function runPrize(P){
+function* runPrize(P){                                // a generator: it is built in small steps between frames, so nothing stutters
   const G = (P.gifts && P.gifts.length ? P.gifts : GIFTS).map(g => ({ ...g, big: tx("shop.prize.g." + g.id, g.big), title: tx("shop.prize.t." + g.id, g.title) }));
   // ---- sizes ----
   const CW = Math.round(Math.min(innerWidth * .4, 172, innerHeight * .23)), CH = Math.round(CW * 1.42);
@@ -813,8 +830,9 @@ function runPrize(P){
     return c.toDataURL("image/jpeg", .9);
   };
   if (H) H.size(CW, CH);
-  const looks = [...new Set(G.map(lookOf))];                          // two foil variants per look
-  for (const L of looks) L.foil = [bake(L === looks[0] ? 0 : 2, false, L), bake(3, false, L)];
+  yield;
+  const looks = [...new Set(G.map(lookOf))], IMG = {};               // two foil variants per look, each painted in its own step
+  for (let li = 0; li < looks.length; li++) for (let v = 0; v < 2; v++) { IMG[`--pzf${li}${v}`] = bake(v ? 3 : li ? 2 : 0, false, looks[li]); yield; }
   // real gold, painted from scratch: metal bands, a brushed grain, glitter, a bright corner and darker edges
   const GOLD = (() => {
     const c = document.createElement("canvas"), w = c.width = Math.round(CW * kH), h = c.height = Math.round(CH * kH), x = c.getContext("2d");
@@ -835,10 +853,12 @@ function runPrize(P){
     x.fillStyle = v; x.fillRect(0, 0, w, h);
     return c.toDataURL("image/jpeg", .92);
   })();
-  if (H) H.free();                                    // the foil is baked: give the graphics context back (phones allow only a few)
+  IMG["--pzgold"] = GOLD;
+  if (H) H.free();
+  yield;                                    // the foil is baked: give the graphics context back (phones allow only a few)
   const store = esc(STORE_NAME);
-  const face = (g, i, gold) => { const L = lookOf(g, G.indexOf(g));
-    return `<div class="pz-side ${gold ? "pz-front" : "pz-back" + (L.dark ? " pz-dark" : "")}" style="background-image:url(${gold ? GOLD : L.foil[i % 2]});--ink:${gold ? "#3A2405" : L.ink}"><div class="pz-pillow"></div><div class="pz-perf"></div>
+  const face = (g, i, gold) => { const L = lookOf(g, G.indexOf(g)), li = looks.indexOf(L);
+    return `<div class="pz-side ${gold ? "pz-front" : "pz-back" + (L.dark ? " pz-dark" : "")}" style="background-image:var(${gold ? "--pzgold" : `--pzf${li}${i % 2}`});--ink:${gold ? "#3A2405" : L.ink}"><div class="pz-pillow"></div><div class="pz-perf"></div>
       <i class="pz-mark${L.mark === "van" ? " pz-van" : ""}">${L.mark === "van" ? VAN : L.mark}</i>
       <div class="pz-print"><small class="pz-top">${tx("shop.prize.card_k", "Welcome gift")}</small><b class="pz-logo">${g.big}</b><span class="pz-rule"></span><small>${tx("shop.prize.card_f", "First order")}</small><small class="pz-no">${gold ? store : "Nº " + String(i + 1).padStart(3, "0")}</small></div>
       <div class="pz-sheen"><i></i></div>${gold ? "" : '<div class="pz-dim"></div>'}</div>`; };
@@ -846,6 +866,8 @@ function runPrize(P){
   for (let i = 0; i < N; i++) cards += `<div class="pz-card"><div class="pz-in">${face(G[kindOf[i]], i)}</div></div>`;
   const el = document.createElement("div"); el.id = "prize"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", tx("shop.prize.won", "Your welcome gift"));
   el.style.setProperty("--cw", CW + "px"); el.style.setProperty("--ch", CH + "px");
+  for (const k in IMG) el.style.setProperty(k, `url(${IMG[k]})`);
+  const decoded = Object.values(IMG).map(u => { const im = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); return im; });   // unpacked now, not on the first frame it shows
   el.innerHTML = `<canvas class="pz-smoke"></canvas><div class="pz-vig"></div>
     <div class="pz-stage">
       <div class="pz-kick" id="pzKick">${tx("shop.prize.spinning", "Choosing your welcome gift")}</div>
@@ -859,16 +881,19 @@ function runPrize(P){
       </div>
     </div><div class="pz-flash"></div><canvas class="pz-fx"></canvas>`;
   el.style.visibility = "hidden"; document.body.appendChild(el);
+  yield;
   const q = c => el.querySelector(c);
+  const spot = q(".pz-spot"); let spotO = -1;
   const kick = q("#pzKick"), drum = q(".pz-drum"), reel = q(".pz-reel"), res = q(".pz-res"), cta = q(".pz-cta"), flash = q(".pz-flash"), hint = q(".pz-hint");
   const C = [...reel.children].map(c => ({ el: c, sheen: c.querySelector(".pz-sheen i"), dim: c.querySelector(".pz-dim") }));
   let WIN = -1, WC = null, WIN_IN = null, WB = null, WF = null, gift = null, flipAt = 0, frontOn = false, swayAt = 0, gloss = null;
   const decide = i => { WIN = i; WC = C[i].el; WIN_IN = WC.querySelector(".pz-in"); WB = WC.querySelector(".pz-back");
     const fh = document.createElement("div"); fh.innerHTML = face(gift, i, true); WF = fh.firstElementChild; WF.style.visibility = "hidden"; WIN_IN.appendChild(WF); gloss = WF.querySelector(".pz-sheen i"); };
+  yield;
   // ---- the smoke: the same shader as behind the pack ----
   const sm = q(".pz-smoke"), S = makeGL(sm), sgl = S && S.gl;
-  let kS = Math.min(devicePixelRatio || 1, 2) * (innerWidth < 700 ? .36 : .48) * QUAL; const gov = governor();
-  const sizeS = () => { if (!sgl) return; sm.width = Math.ceil(innerWidth * kS); sm.height = Math.ceil(innerHeight * kS); sgl.viewport(0, 0, sm.width, sm.height); };
+  const kS0 = Math.min(devicePixelRatio || 1, 2) * (innerWidth < 700 ? .4 : .5); const gov = governor();
+  const sizeS = () => { if (!sgl) return; const kS = kS0 * QUAL; sm.width = Math.ceil(innerWidth * kS); sm.height = Math.ceil(innerHeight * kS); sgl.viewport(0, 0, sm.width, sm.height); };
   sizeS();
   let smokeA = 0, mu = [0, .05], mStr = 0;
   const drawSmoke = now => { if (!sgl) return;
@@ -876,6 +901,7 @@ function runPrize(P){
     sgl.uniform1f(S.ut, now / 1000 + 3); sgl.uniform1f(S.ua, smokeA);
     sgl.uniform1f(S.utl, -9999); sgl.uniform1f(S.uamp, 0); sgl.uniform1f(S.utx, 0); sgl.uniform1f(S.usep, 0); sgl.uniform1f(S.upf, 0); sgl.uniform1f(S.uk, 1);
     sgl.drawArrays(sgl.TRIANGLE_STRIP, 0, 4); };
+  yield;
   // ---- glow sparks, like the intro's ----
   const fx = q(".pz-fx"), kF = Math.min(devicePixelRatio || 1, 2), fxx = fx.getContext("2d"), SPR = PCOLS.map(glowSprite), sparks = [], motes = [];
   const sizeF = () => { fx.width = Math.round(innerWidth * kF); fx.height = Math.round(innerHeight * kF); }; sizeF();
@@ -937,7 +963,7 @@ function runPrize(P){
   function frame(now){
     if (!el.isConnected) return;
     requestAnimationFrame(frame);
-    gov(now - prevNow, () => { kS *= .8; sizeS(); });
+    gov(now - prevNow, sizeS);
     smokeA = Math.min(1, (now - tBorn) / 900); mStr *= .95;
     if (phase === "wait") {
       pos += Math.min(50, now - prevNow) / 1000 * .22;
@@ -958,7 +984,8 @@ function runPrize(P){
     const dt = Math.max(1, now - prevNow), v = Math.abs(pos - prevPos) / dt * 1000; prevPos = pos; prevNow = now;
     vel += (v - vel) * .25; spd += (Math.min(1, vel / 18) - spd) * .12;
     if (phase === "spin" || phase === "drag" || phase === "settle") tickSound(now, vel);
-    drum.style.setProperty("--spot", (phase === "hold" ? 1.3 : .5 + (1 - spd) * .45).toFixed(2));
+    // the spotlight brightens as the drum slows: its own opacity only (a variable on the drum would restyle all 72 cards every frame)
+    const so = Math.min(1, phase === "hold" ? 1 : .5 + (1 - spd) * .45); if (Math.abs(so - spotO) > .004) { spotO = so; spot.style.opacity = so.toFixed(3); }
     place(pos, now);
     if (flipAt) {
       const t = (now - flipAt) / 1400, io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
@@ -1007,6 +1034,9 @@ function runPrize(P){
   function take(){
     if (!landed || taken) return; taken = true;
     sfx.reveal(); vib([12, 30, 20]);
+    // the gift is written into the shop now, while it is still covered (its page moves, a bar appears: invisible under the scene);
+    // the bag's bump and the note come when the card lands (P.arrived)
+    const two = typeof P.arrived === "function"; if (two) { try { P.claim(false, gift); } catch (e) { console.error(e); } }
     const r = WC.getBoundingClientRect(), tgt = P.target && P.target(), tr = tgt ? tgt.getBoundingClientRect() : { left: innerWidth - 50, top: 20, width: 36, height: 36 };
     const fly = WF.cloneNode(true); fly.classList.add("pz-fly");
     Object.assign(fly.style, { position: "fixed", inset: "auto", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", transform: "none", margin: 0, zIndex: 6, visibility: "visible", boxShadow: "0 0 34px rgba(255,231,163,.45),0 18px 40px rgba(0,0,0,.5)" });
@@ -1018,7 +1048,9 @@ function runPrize(P){
     liftCurtain(150);
     fly.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx * .4}px,${dy * .3 - 70}px) scale(.62) rotate(-10deg)`, opacity: 1, offset: .5 },
       { transform: `translate(${dx}px,${dy}px) scale(${sc}) rotate(-22deg)`, opacity: .4 }], { duration: 900, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" })
-      .finished.then(() => { fly.remove(); el.remove(); try { P.claim(false, gift); } catch (e) { console.error(e); } });
+      .finished.then(() => { fly.remove(); el.style.visibility = "hidden"; try { two ? P.arrived(gift) : P.claim(false, gift); } catch (e) { console.error(e); }
+        // the scene is taken down a moment later, in pieces, so the shop's first frames stay smooth
+        setTimeout(() => { try { const x = sgl && sgl.getExtension("WEBGL_lose_context"); x && x.loseContext(); } catch {} reel.textContent = ""; setTimeout(() => el.remove(), 250); }, 700); });
   }
   cta.addEventListener("click", take);
   // ---- the finger ----
@@ -1050,6 +1082,6 @@ window.DropIntro = {
   },
   skip(){ finishIntro(); },
   /** Only the welcome-gift reel, without the pack (previews and returning visitors who skipped it). */
-  prize(opts){ O = Object.assign({}, O, opts || {}); if (reduce) { if (O.prize) try { O.prize.claim(true, pickGift(O.prize.gifts && O.prize.gifts.length ? O.prize.gifts : GIFTS)); } catch {} return false; } const old = $("prize"); if (old) old.remove(); prizeShown = false; PZ = null; showPrize(); return true; }
+  prize(opts){ O = Object.assign({}, O, opts || {}); if (reduce) { if (O.prize) try { O.prize.claim(true, pickGift(O.prize.gifts && O.prize.gifts.length ? O.prize.gifts : GIFTS)); } catch {} return false; } const old = $("prize"); if (old) old.remove(); prizeShown = false; PZ = null; PZB = null; PZX = false; showPrize(); return true; }
 };
 })();
