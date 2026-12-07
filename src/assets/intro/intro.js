@@ -563,6 +563,7 @@ function finishIntro(instant){
   try { sessionStorage.setItem("drop01-intro", "1"); } catch {}
   if (O.done) O.done();
   showPrize();
+  setTimeout(() => { if (!$("prize")) liftCurtain(); }, 1500);     // never leave the shop covered if the gift scene isn't there
 }
 /* ---------- holographic foil: thin-film rainbow, glitter and a glare that follows the tilt ---------- */
 const FOIL = { x: 0, y: 0 };                      // shared, smoothed tilt of the holographic surfaces
@@ -747,13 +748,20 @@ sfx = window.sfx = (function(){
 /* ---------- the welcome gift: a case-opening reel rises from the big bang and lands on free delivery ---------- */
 let prizeShown = false;
 const tx = (k, def, v) => { const r = th(k, v); return r && r !== k ? r : def; };
+/* A plain dark curtain under everything while a gift is on offer: whatever happens (a slow phone, an error), the shop never shows
+   before the visitor taps "Claim". It goes when the gift is taken, or — if the gift scene can't run — once the intro is over. */
+let curtain = null;
+function dropCurtain(){ if (curtain || !document.body) return; curtain = document.createElement("div"); curtain.id = "pzCurtain";
+  curtain.style.cssText = "position:fixed;inset:0;z-index:58;background:#09090B;pointer-events:none"; document.body.appendChild(curtain); }
+function liftCurtain(delay){ const c = curtain; if (!c) return; curtain = null;
+  c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: delay || 0, easing: "ease-out", fill: "forwards" }).finished.then(() => c.remove(), () => c.remove()); }
 let PZ = null;                                            // the gift scene, built ahead of time: { start }
 function prepPrize(){ if (PZ || !O.prize) return PZ; try { PZ = runPrize(O.prize); } catch (e) { console.error(e); PZ = null; const n = $("prize"); if (n) n.remove(); } return PZ; }
 function prepPrizeSoon(){ if (!O.prize || PZ) return; const go = () => prepPrize(); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 300); }
 function showPrize(){
   const P = O.prize; if (!P || prizeShown) return; prizeShown = true;
   const z = prepPrize(); if (z) { try { z.start(); return; } catch (e) { console.error(e); } }
-  const n = $("prize"); if (n) n.remove(); try { P.claim(true, GIFTS[0]); } catch {}
+  const n = $("prize"); if (n) n.remove(); liftCurtain(); try { P.claim(true, GIFTS[0]); } catch {}
 }
 /* the gifts on the drum: universal, each one real (the shop applies whichever comes up). w = how often it comes up. */
 const GIFTS = [
@@ -983,6 +991,7 @@ function runPrize(P){
     q(".pz-stage").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: "ease-in", fill: "forwards" });
     el.style.background = "transparent";
     for (const n of [sm, q(".pz-vig"), fx]) n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, delay: 250, easing: "ease-out", fill: "forwards" });
+    liftCurtain(150);
     fly.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx * .4}px,${dy * .3 - 70}px) scale(.62) rotate(-10deg)`, opacity: 1, offset: .5 },
       { transform: `translate(${dx}px,${dy}px) scale(${sc}) rotate(-22deg)`, opacity: .4 }], { duration: 900, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" })
       .finished.then(() => { fly.remove(); el.remove(); try { P.claim(false, gift); } catch (e) { console.error(e); } });
@@ -1012,6 +1021,7 @@ window.DropIntro = {
   play(opts){
     O = opts || {}; STORE_NAME = O.store || ""; LOGO = O.logo || STORE_NAME;
     if (reduce) { introDone = true; O.done && O.done(); if (O.prize) try { O.prize.claim(true, pickGift(O.prize.gifts && O.prize.gifts.length ? O.prize.gifts : GIFTS)); } catch {} return false; }
+    if (O.prize) dropCurtain();
     try { startIntro(); return true; } catch (e) { console.error(e); finishIntro(); return false; }
   },
   skip(){ finishIntro(); },
