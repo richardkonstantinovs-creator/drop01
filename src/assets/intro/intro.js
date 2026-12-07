@@ -750,14 +750,15 @@ function showPrize(){
 function runPrize(P){
   // ---- sizes: cards are small sealed packs, as wide as a third of the phone ----
   const CW = Math.round(Math.min(innerWidth * .4, 172, innerHeight * .23)), CH = Math.round(CW * 1.42);
-  const N = 44, WIN = 36, A = .44, RAD = CW * 1.12 / A, SPAN = 3.6;
+  const N = 140, A = .44, STEPPX = CW * 1.12, RAD = STEPPX / A, SPAN = 3.6;
+  let WIN = -1;                                       // decided when the drum is launched: the card it will stop on (all backs are the same)
   const store = esc(STORE_NAME), logo = esc(LOGO || STORE_NAME);
   const back = i => `<div class="pz-side pz-back"><canvas></canvas><div class="pz-pillow"></div><div class="pz-perf"></div>
       <div class="pz-print"><small class="pz-top">${store}</small><b class="pz-logo">${logo}</b><span class="pz-rule"></span><small>${tx("shop.prize.back", "Sealed gift")}</small><small class="pz-no">Nº ${String(i + 1).padStart(3, "0")}</small></div><div class="pz-sheen"></div><div class="pz-dim"></div></div>`;
   const front = `<div class="pz-side pz-front"><canvas></canvas><div class="pz-pillow"></div>
       <div class="pz-print"><small class="pz-top">${tx("shop.prize.card_k", "Welcome gift")}</small><b class="pz-logo">${tx("shop.prize.tile", "Free<br>delivery")}</b><span class="pz-rule"></span><small>${tx("shop.prize.card_f", "Your first order")}</small><small class="pz-no">${store}</small></div><div class="pz-sheen"></div></div>`;
   let cards = "";
-  for (let i = 0; i < N; i++) cards += `<div class="pz-card"><div class="pz-in">${back(i)}${i === WIN ? front : ""}</div></div>`;
+  for (let i = 0; i < N; i++) cards += `<div class="pz-card"><div class="pz-in">${back(i)}</div></div>`;
   const title = tx("shop.prize.title", "Free delivery");
   const letters = esc(title).split("").map(c => c === " " ? '<span class="sp"></span>' : `<span class="ch">${c}</span>`).join("");
   const el = document.createElement("div"); el.id = "prize"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", title);
@@ -765,7 +766,8 @@ function runPrize(P){
   el.innerHTML = `<canvas class="pz-smoke"></canvas><div class="pz-vig"></div>
     <div class="pz-stage">
       <div class="pz-kick" id="pzKick">${tx("shop.prize.spinning", "Choosing your welcome gift")}</div>
-      <div class="pz-drum"><div class="pz-spot"></div><div class="pz-floor"></div><div class="pz-reel">${cards}</div></div>
+      <div class="pz-drum"><div class="pz-spot"></div><div class="pz-floor"></div><div class="pz-reel">${cards}</div>
+        <div class="pz-hint"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.7-2.3L4 15.2a1.6 1.6 0 0 1 2.4-2.1L9 15"/></svg><span>${tx("shop.prize.swipe", "Swipe to spin")}</span><i></i></div></div>
       <div class="pz-res" aria-live="polite">
         <div class="pz-k">${tx("shop.prize.kicker", "Unlocked for you")}</div>
         <h2 class="pz-t">${letters}</h2>
@@ -776,8 +778,10 @@ function runPrize(P){
   document.body.appendChild(el);
   const q = c => el.querySelector(c);
   const kick = q("#pzKick"), drum = q(".pz-drum"), reel = q(".pz-reel"), res = q(".pz-res"), cta = q(".pz-cta"), flash = q(".pz-flash");
-  const C = [...reel.children], WC = C[WIN], WIN_IN = WC.querySelector(".pz-in"), WB = WC.querySelector(".pz-back"), WF = WC.querySelector(".pz-front");
-  let flipAt = 0, frontOn = false; WF.style.visibility = "hidden";
+  const C = [...reel.children], hint = q(".pz-hint");
+  const fh = document.createElement("div"); fh.innerHTML = front; const WF = fh.firstElementChild; WF.style.visibility = "hidden";
+  let WC = null, WIN_IN = null, WB = null, flipAt = 0, frontOn = false;
+  const decide = i => { WIN = i; WC = C[i]; WIN_IN = WC.querySelector(".pz-in"); WB = WC.querySelector(".pz-back"); WIN_IN.appendChild(WF); };
   // ---- the smoke: the same shader as behind the pack, so the scene simply carries on ----
   const sm = q(".pz-smoke"), S = makeGL(sm), sgl = S && S.gl;
   const kS = Math.min(devicePixelRatio || 1, 2) * (innerWidth < 700 ? .45 : .55);
@@ -809,7 +813,7 @@ function runPrize(P){
   const spray = (x, y, n, sp, up) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (1 + Math.random() * sp);
     sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (up || 0), g: .035, l: 0, m: 50 + Math.random() * 50, c: (Math.random() * 6) | 0, s: 1.2 + Math.random() * 2.2 }); } };
   // ---- place the drum: pos = which card faces the light (fractional) ----
-  const shown = new Set(); let spd = 0, lift = 0;
+  const shown = new Set(); let spd = 0, lift = 0, spread = 0;
   function place(pos, now){
     const lo = Math.max(0, Math.floor(pos - SPAN)), hi = Math.min(N - 1, Math.ceil(pos + SPAN)), t = now / 1000;
     for (const i of shown) if (i < lo || i > hi) { C[i].style.visibility = "hidden"; shown.delete(i); }
@@ -817,8 +821,8 @@ function runPrize(P){
       const d = i - pos, a = d * A, c = C[i], ad = Math.abs(d);
       if (ad > SPAN) continue;
       if (!shown.has(i)) { c.style.visibility = "visible"; shown.add(i); }
-      const zl = i === WIN ? lift : 0;
-      c.style.transform = `translate3d(${(Math.sin(a) * RAD).toFixed(1)}px,${(Math.sin(t * 1.3 + i) * 3 * (1 - spd)).toFixed(1)}px,${((Math.cos(a) - 1) * RAD + zl * 90).toFixed(1)}px) rotateY(${(a * 57.3).toFixed(2)}deg) scale(${(1 + zl * .16).toFixed(3)})`;
+      const zl = i === WIN ? lift : 0, sp = i === WIN ? 0 : Math.sign(d) * spread;   // on the reveal the neighbours slide away into the dark
+      c.style.transform = `translate3d(${(Math.sin(a) * RAD + sp * CW * .55).toFixed(1)}px,${(Math.sin(t * 1.3 + i) * 3 * (1 - spd)).toFixed(1)}px,${((Math.cos(a) - 1) * RAD + zl * 90 - Math.abs(sp) * 140).toFixed(1)}px) rotateY(${(a * 57.3).toFixed(2)}deg) scale(${(1 + zl * .16).toFixed(3)})`;
       const side = c.querySelector(".pz-back");
       side.style.setProperty("--sh", (50 - d * 80).toFixed(1));
       side.style.setProperty("--dim", Math.min(.82, ad * .34 + (landed && i !== WIN ? .7 : 0)).toFixed(3));
@@ -830,33 +834,46 @@ function runPrize(P){
   kick.animate([{ opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 900, delay: 700, easing: "ease-out", fill: "forwards" });
   drum.animate([{ opacity: 0, transform: "translateY(30px) scale(.86)", filter: "blur(14px) brightness(2.4)" }, { opacity: 1, transform: "none", filter: "blur(0) brightness(1)" }],
     { duration: 1300, delay: 250, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
-  // ---- the spin: the drum turns fast, then crawls; the light waits in the middle ----
-  const SPIN = 5200, START = 1.3, OVER = .36, endPos = WIN + OVER, DELAY = 1150;
-  const ease = u => 1 - Math.pow(1 - u, 3.3);
-  let t0 = 0, lastTile = Math.round(START), lastTick = 0, prevPos = START, prevNow = 0, landed = false, phase = "wait", tHold = 0, tSet = 0, tBorn = performance.now();
+  // ---- the spin: you flick it (or it starts by itself); it keeps your speed and slows down smoothly, like a real wheel ----
+  const START = 60.3, OVER = .36, AUTO = 2600, K = 3;
+  let pos = START, phase = "wait", landed = false, lastTile = Math.round(START), lastTick = 0, tBorn = performance.now();
+  let p0 = 0, D = 0, T = 1, t0 = 0, dir = 1, end = 0, tHold = 0, tSet = 0, prevPos = START, prevNow = tBorn;
+  let drag = null;
+  function launch(v){                                         // v: tiles per second, signed
+    if (phase !== "wait" && phase !== "drag") return;
+    dir = v < 0 ? -1 : 1; let sp = Math.min(30, Math.max(11, Math.abs(v)));
+    const dist = Math.max(12, sp * 1.35);
+    const win = Math.round(pos + dir * dist);                 // the card it lands on...
+    decide(Math.max(5, Math.min(N - 6, win)));
+    end = WIN + dir * OVER;                                   // ...after creeping just past it
+    p0 = pos; D = end - p0; T = Math.min(6400, Math.max(3600, Math.abs(D) * K / sp * 1000)); t0 = performance.now();
+    phase = "spin"; sfx.riser(T / 1000 + .4); vib(8);
+    hint.animate([{ opacity: getComputedStyle(hint).opacity }, { opacity: 0 }], { duration: 300, fill: "forwards" });
+    kick.animate([{ opacity: 1 }, { opacity: .55 }], { duration: 400, fill: "forwards" });
+  }
+  const tickNow = (now, v) => { const ti = Math.round(pos); if (ti === lastTile) return; lastTile = ti; const gap = now - lastTick; lastTick = now;
+    const slow = 1 - Math.min(1, v / 24); sfx.clack(.2 + slow * .7); if (gap > 110) vib(slow > .7 ? 6 : 3); };
   function frame(now){
     if (!el.isConnected) return;
     requestAnimationFrame(frame);
     smokeA = Math.min(1, (now - tBorn) / 900); mStr *= .95;
-    let pos = START;
-    if (phase === "wait" && now - tBorn > DELAY) { phase = "spin"; t0 = now; prevNow = now; sfx.riser(SPIN / 1000 + .4); }
-    if (phase === "spin") {
-      const u = Math.min(1, (now - t0) / SPIN); pos = START + (endPos - START) * ease(u);
-      const v = Math.abs(pos - prevPos) / Math.max(1, now - prevNow) * 1000; prevPos = pos; prevNow = now;
-      spd += (Math.min(1, v / 18) - spd) * .15;
-      reel.style.filter = v > 5 ? `blur(${Math.min(2.6, v * .1).toFixed(1)}px)` : "none";
-      drum.style.setProperty("--spot", (.45 + (1 - spd) * .45).toFixed(3));
-      const ti = Math.round(pos);
-      if (ti !== lastTile) { lastTile = ti; const gap = now - lastTick; lastTick = now; sfx.clack(Math.min(1, u * 1.1) * .7); if (gap > 120) vib(4); }
-      if (u >= 1) { phase = "hold"; tHold = now; reel.style.filter = "none"; spd = 0; }
+    if (phase === "wait") {
+      pos += Math.min(64, now - prevNow) / 1000 * .22;        // it drifts by itself, waiting for a finger
+      if (now - tBorn > AUTO + 900) launch(17);
+    } else if (phase === "spin") {
+      const u = Math.min(1, (now - t0) / T); pos = p0 + D * (1 - Math.pow(1 - u, K));
+      if (u >= 1) { phase = "hold"; tHold = now; reel.style.filter = "none"; }
     } else if (phase === "hold") {
-      pos = endPos + Math.sin((now - tHold) / 26) * .006;                       // a breath on the edge...
-      drum.style.setProperty("--spot", (.9 + Math.min(1, (now - tHold) / 420) * .4).toFixed(3));
-      if (now - tHold > 420) { phase = "settle"; tSet = now; sfx.clack(.9); }
+      pos = end + Math.sin((now - tHold) / 26) * .006;        // a breath on the edge...
+      if (now - tHold > 440) { phase = "settle"; tSet = now; sfx.clack(.95); vib(10); }
     } else if (phase === "settle") {
-      const t = now - tSet; pos = WIN + OVER * Math.exp(-t / 110) * Math.cos(t / 64);   // ...and it springs back onto the gift
-      if (t > 520) { phase = "won"; pos = WIN; reveal(now); }
+      const t = now - tSet; pos = WIN + (end - WIN) * Math.exp(-t / 110) * Math.cos(t / 64);   // ...and it springs back onto the gift
+      if (t > 540) { phase = "won"; pos = WIN; reveal(now); }
     } else if (phase === "won") pos = WIN;
+    const v = Math.abs(pos - prevPos) / Math.max(1, now - prevNow) * 1000; prevPos = pos; prevNow = now;   // tiles per second
+    spd += (Math.min(1, v / 18) - spd) * .15;
+    if (phase === "spin" || phase === "drag") { reel.style.filter = v > 6 ? `blur(${Math.min(2.4, (v - 6) * .11).toFixed(1)}px)` : "none"; tickNow(now, v); }
+    drum.style.setProperty("--spot", (phase === "hold" ? .9 + Math.min(1, (now - tHold) / 440) * .45 : .5 + (1 - spd) * .45).toFixed(3));
     place(pos, now);
     if (flipAt) {
       const t = (now - flipAt) / 1500, io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
@@ -874,7 +891,7 @@ function runPrize(P){
     if (landed || !el.isConnected) return; landed = true; el.classList.add("won"); WC.classList.add("lit");
     kick.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).finished.then(() => { kick.textContent = tx("shop.prize.won", "Your welcome gift"); kick.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: "forwards" }); });
     const t1 = performance.now();
-    (function up(n){ lift = Math.min(1, (n - t1) / 650); lift = 1 - Math.pow(1 - lift, 3); if (lift < 1 && el.isConnected) requestAnimationFrame(up); })(t1);
+    (function up(n){ let k = Math.min(1, (n - t1) / 750); k = 1 - Math.pow(1 - k, 3); lift = k; spread = k; if (k < 1 && el.isConnected) requestAnimationFrame(up); })(t1);
     sfx.charge();
     flipAt = performance.now();
     setTimeout(() => {                                                       // the moment the gift faces you
@@ -917,9 +934,20 @@ function runPrize(P){
       .finished.then(() => { fly.remove(); el.remove(); try { P.claim(false); } catch (e) { console.error(e); } });
   }
   cta.addEventListener("click", take);
+  el.style.touchAction = "none";
+  el.addEventListener("pointerdown", e => { sfx.unlock && sfx.unlock(); if (phase !== "wait") return;
+    phase = "drag"; drag = { x0: e.clientX, p: pos, s: [[performance.now(), pos]] }; try { el.setPointerCapture(e.pointerId); } catch {}
+    hint.animate([{ opacity: getComputedStyle(hint).opacity }, { opacity: 0 }], { duration: 250, fill: "forwards" }); });
+  el.addEventListener("pointermove", e => { if (phase !== "drag" || !drag) return;
+    pos = drag.p - (e.clientX - drag.x0) / STEPPX; const n = performance.now(); drag.s.push([n, pos]); while (drag.s.length > 2 && n - drag.s[0][0] > 90) drag.s.shift(); });
+  const letGo = () => { if (phase !== "drag" || !drag) return;
+    const s0 = drag.s[0], s1 = drag.s[drag.s.length - 1], dt = Math.max(16, s1[0] - s0[0]); let v = (s1[1] - s0[1]) / dt * 1000;
+    if (Math.abs(v) < 2) v = (v < 0 ? -1 : 1) * 15;        // a tap, or a slow push: give it a good spin
+    drag = null; launch(v); };
+  el.addEventListener("pointerup", letGo); el.addEventListener("pointercancel", letGo);
   addEventListener("keydown", function k(e){ if ((e.key === "Escape" || e.key === "Enter") && landed) { take(); removeEventListener("keydown", k); } });
   addEventListener("resize", () => { sizeS(); sizeF(); });
-  setTimeout(() => { if (!landed && el.isConnected) { phase = "won"; reveal(performance.now()); } }, 14000);   // safety net: it always lands
+  setTimeout(() => { if (!landed && el.isConnected) { if (WIN < 0) decide(Math.round(pos)); phase = "won"; pos = WIN; reveal(performance.now()); } }, 20000);   // safety net: it always lands
 }
 window.DropIntro = {
   /** Plays the intro over the page. Returns false (and calls done at once) when it can't or shouldn't run. */
