@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0B0B0F">
 <title>Drop 01 Shop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0B0B0F; --card:#141419; --card2:#1B1B22; --line:rgba(243,241,236,.08); --line2:rgba(243,241,236,.15);
@@ -365,176 +365,113 @@ label.f{display:block;font-size:12px;color:var(--ink3);margin-bottom:5px}
 #pausedBar{margin:8px 16px 0;padding:12px 14px;border-radius:14px;background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.35);font-size:14px;line-height:1.4}
 #pausedBar b{display:block;color:#FF8A8A;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
 
-/* ===================== premium pass: dark paper, champagne light, serif accents, hairlines. Holo foil only as a whisper. ===================== */
-:root{--bg:#0A0A0C;--card:#111114;--card2:#17171B;--line:rgba(243,241,236,.07);--line2:rgba(243,241,236,.13);
-  --gold:#E8D3A2;--gold2:#C9A96A;--gold-g:linear-gradient(100deg,#C9A96A,#F6E7C1 45%,#E8D3A2 60%,#B8955A);--f-s:"Instrument Serif",Georgia,"Times New Roman",serif}
-html::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;opacity:.05;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.gold-t{font-family:var(--f-s);font-style:italic;font-weight:400;letter-spacing:-.015em;background:var(--gold-g);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:goldT 7s ease-in-out infinite alternate;padding-right:.06em}
-@keyframes goldT{to{background-position:100% 0}}
-.mono{color:rgba(243,241,236,.5)}
-/* announcement: a quiet line, not a rainbow */
-.ann{background:#0D0D10;color:rgba(243,241,236,.62);border-bottom:1px solid var(--line);font-size:10px;letter-spacing:.22em;padding:8px 0}
-.ann div{animation-duration:48s}
-.ann span{padding-right:56px}
-.top{background:rgba(10,10,12,.94);padding:12px 16px}
-.mark{font-size:22px;letter-spacing:.01em}
-.mark span{background:none;color:var(--gold);-webkit-text-fill-color:var(--gold)}
-.ib{background:transparent;border-color:var(--line2);border-radius:50%}
-.ib b{background:var(--gold);color:#141110;font-weight:800;box-shadow:0 0 0 2px var(--bg)}
-/* hero */
-.hero{padding-top:30px}
-.hero::before{top:120px;background:radial-gradient(closest-side,rgba(232,211,162,.15),rgba(232,211,162,.05) 55%,transparent)}
-.hero h1{font-size:clamp(50px,14.5vw,88px);line-height:.9}
-.hero h1 .gold-t{display:inline-block;font-size:1.02em;line-height:1;margin-top:.02em}
-.live{color:rgba(243,241,236,.6)}
-.live i{background:var(--good)}
-.fcard .art{box-shadow:0 40px 70px rgba(0,0,0,.65),inset 0 0 0 1px rgba(var(--t),.28)}
-.fcard .tag{background:rgba(10,10,12,.72);border:1px solid rgba(255,255,255,.06);border-radius:10px}
-.fcard .tag b{font-weight:600}
-.dots i{height:2px;border-radius:1px;width:14px}
-.dots i.on{width:28px;background:var(--gold)}
-.promise{background:transparent;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;padding:14px 2px;margin-bottom:16px}
-.promise .ic{color:var(--gold)}
-/* the one button style: warm paper, dark ink */
-.cta{background:#F3F1EC;color:#0E0E11;border-radius:14px;font-weight:700;font-size:15px;letter-spacing:.01em;padding:18px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 14px 34px rgba(0,0,0,.45),0 0 0 1px rgba(232,211,162,.25)}
-.cta::after{background:linear-gradient(100deg,transparent,rgba(232,211,162,.35),transparent);animation-duration:5.5s}
+/* ===================== the intro's world: live smoke behind everything, holographic foil packs, dark ink, warm light, glow ===================== */
+#smoke{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;animation:smokeIn 1.6s ease-out .1s forwards}
+@keyframes smokeIn{to{opacity:1}}
+.app{position:relative;z-index:1}
+html.smoky body{background:#050507}
+html.smoky .top,html.smoky .chips,html.smoky .buybar,html.smoky .bagbar .in{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.smoky .top{background:rgba(6,6,9,.82)}
+html.smoky .chips{background:rgba(6,6,9,.82)}
+html.smoky .card{background:rgba(14,14,19,.66);border-color:rgba(255,255,255,.08)}
+/* the foil strip */
+.ann{background:var(--foilW,var(--holo));background-size:cover;background-position:50% 50%;color:#121216;font-weight:500;letter-spacing:.2em;box-shadow:inset 0 -1px 0 rgba(0,0,0,.25)}
+.ann div{animation-duration:34s}
+/* type: the intro's condensed caps and mono */
+.display{text-transform:uppercase}
+.hero h1{font-size:clamp(46px,14vw,86px);line-height:.86;text-shadow:0 0 40px rgba(255,240,214,.12)}
+.holo-t{background:var(--foilW,var(--holo));background-size:160% 260%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:holoT 6s ease-in-out infinite alternate;filter:drop-shadow(0 0 22px rgba(255,231,163,.22))}
+@keyframes holoT{from{background-position:0% 40%}to{background-position:100% 60%}}
+.mono{color:rgba(243,241,236,.6)}
+.kick{display:block;margin-bottom:8px;color:rgba(255,240,214,.8);text-shadow:0 0 12px rgba(255,231,163,.35)}
+.sec{margin-top:56px;align-items:flex-end}
+.sec h2{text-transform:uppercase;font-size:38px;line-height:.9}
+.sec .sub{font-family:var(--f-m);font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.live{color:rgba(255,240,214,.85)}
+/* the hero: packs under a warm spotlight, standing on a shadow */
+.hero{overflow:visible}
+.hero::before{top:170px;width:560px;height:560px;margin-left:-280px;background:radial-gradient(closest-side,rgba(255,244,214,.22),rgba(255,231,163,.08) 45%,transparent 75%)}
+.stage::after{content:"";position:absolute;left:50%;top:272px;width:260px;height:28px;margin-left:-130px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);pointer-events:none}
+.fcard .art{box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 60px rgba(255,231,163,.10),inset 0 0 0 1px rgba(255,255,255,.45)}
+.fcard .tag{background:rgba(8,8,11,.78);-webkit-backdrop-filter:none;backdrop-filter:none}
+.dots i.on{background:#FFE7A3;box-shadow:0 0 10px rgba(255,231,163,.7)}
+.promise{background:rgba(14,14,19,.6);border-color:rgba(255,231,163,.16)}
+.promise .ic{color:#FFE7A3}
+/* buttons: warm paper with a slow glint, like "Claim" in the gift scene */
+.cta{background:#F3F1EC;color:#121216;border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.3) inset,0 16px 40px rgba(0,0,0,.5),0 0 34px rgba(255,231,163,.16)}
+.cta::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),transparent);width:35%;transform:skewX(-18deg);animation:shine 3.4s ease-in-out 1.5s infinite}
 .cta.dark{background:#F3F1EC}
-.bagbar .btn{background:#F3F1EC;color:#0E0E11;font-weight:700}
-.btn{font-weight:700;border-radius:12px}
-.btn.ghost{background:transparent}
-.trust{display:flex;gap:0;margin-top:14px}
-.trust div{flex:1;background:none;border:0;border-radius:0;padding:4px 6px;font-weight:600;font-size:10.5px;letter-spacing:.02em;color:rgba(243,241,236,.6)}
-.trust div+div{border-left:1px solid var(--line2)}
-.trust .ic{color:var(--gold);width:17px;height:17px}
-/* product art */
-.art{box-shadow:inset 0 0 0 1px rgba(var(--t,232,211,162),.16)}
-.art::before{background:radial-gradient(120% 60% at 50% -10%,rgba(255,255,255,.09),transparent 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px)}
-.art::after{background:linear-gradient(115deg,transparent 32%,rgba(255,250,235,.16) 45%,rgba(255,255,255,0) 52%,rgba(var(--t,232,211,162),.12) 60%,transparent 70%);background-size:300% 100%;mix-blend-mode:screen}
-.art .no{font-family:var(--f-s);font-weight:400;font-size:84px;letter-spacing:-.02em;line-height:1;color:rgba(var(--t,232,211,162),.95);text-shadow:0 0 34px rgba(var(--t,232,211,162),.28),0 1px 0 rgba(0,0,0,.6);display:flex;align-items:flex-start}
-.art .no small{font-family:var(--f-m);font-size:.13em;letter-spacing:.2em;margin:.55em .35em 0 0;opacity:.7}
-.art .shape{border:1px solid rgba(var(--t,232,211,162),.2);width:62%}
-.art .lbl{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-style:normal;font-family:var(--f-m);font-size:8.5px;letter-spacing:.38em;text-transform:uppercase;color:rgba(var(--t,232,211,162),.5)}
-.fcard .art .no{font-size:118px}
-.fcard .art .lbl{display:none}
-.pp .hero-art .art .no{font-size:170px}
-.pp .hero-art .art .lbl{font-size:10px}
-.ci .art .no,.up .art .no,.bundle .arts .art .no,.pair .art .no{font-size:30px}
-.ci .art .no small,.up .art .no small,.bundle .arts .art .no small,.ci .art .lbl,.up .art .lbl,.bundle .art .lbl,.up .art .shape,.ci .art .shape{display:none}
-.up .art .no{font-size:20px}
-.pair .art .no{font-size:54px}
-.art .sold{background:rgba(10,10,12,.62);color:rgba(243,241,236,.8);letter-spacing:.32em;font-size:10px}
-.thumbs i{opacity:.4;filter:brightness(calc(1 - var(--k,0) * .12))}
-.thumbs i.on{border-color:var(--gold);opacity:1}
-.thumbs button.on{border-color:var(--gold)}
-/* sections */
-.sec{margin:52px 16px 16px}
-.sec h2{font-family:var(--f-s);font-weight:400;font-variation-settings:normal;font-size:40px;letter-spacing:-.015em;line-height:1}
-.sec .sub{font-family:var(--f-m);font-size:10px;letter-spacing:.18em;text-transform:uppercase}
-.card{background:var(--card);border-color:var(--line)}
-.pc{background:transparent;border-color:var(--line2);margin-top:18px}
-.pc h3{font-family:var(--f-s);font-weight:400;font-size:26px;letter-spacing:-.01em;margin-bottom:4px}
-.pcrow .btn{background:transparent;color:var(--ink);border:1px solid rgba(232,211,162,.45)}
-.field{background:transparent;border-color:var(--line2)}
-.field:focus{border-color:rgba(232,211,162,.6)}
-.chips{background:rgba(10,10,12,.95);top:64px;padding:10px 16px}
-.chip{background:transparent;border-color:var(--line2);font-weight:600;padding:8px 14px}
-.chip[aria-pressed="true"],.fs .opts .chip[aria-pressed="true"],.chips .chip[aria-pressed="true"]{background:#F3F1EC;color:#0E0E11;border-color:#F3F1EC}
-.chip.fbtn{border-color:var(--line2)}
-.chip.fbtn i{background:var(--gold);color:#141110}
-.grid{gap:28px 12px;padding-top:18px}
-.badge{background:rgba(10,10,12,.7);border:1px solid rgba(255,255,255,.08);font-size:8.5px;letter-spacing:.2em;padding:5px 8px}
-.badge.low{color:var(--gold)}
-.pcard .n{font-weight:600;font-size:14px;margin-top:12px;letter-spacing:.005em}
-.pcard .meta{font-size:11px}
-.pcard .meta .warn,.stk.low{color:var(--gold)}
-.stk.low::before{background:var(--gold)}
-.pcard .p b{font-weight:600;font-size:15px}
-.add{height:34px;padding:0 14px;border-radius:99px;background:transparent;color:var(--ink);border:1px solid rgba(243,241,236,.28);font-weight:700;font-size:12.5px}
-.add:hover,.add:active{background:#F3F1EC;color:#0E0E11}
-.add.done{background:var(--gold);color:#141110;border-color:var(--gold)}
-.add.notify{background:transparent;border-color:var(--line2);color:rgba(243,241,236,.7)}
-/* bundle: a lit vitrine, hairline gold */
-.bundle{margin-top:44px;padding:22px 20px;background:radial-gradient(90% 70% at 85% 0%,rgba(232,211,162,.13),transparent 60%),var(--card);border:1px solid rgba(232,211,162,.28)}
-.bundle h3{font-family:var(--f-s);font-weight:400;font-variation-settings:normal;font-size:38px;letter-spacing:-.015em}
-.bundle .arts{margin:16px 0 18px}
-.bundle .arts .art{width:84px;box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(var(--t),.25)}
-.bundle .pr b{font-weight:600}
-.save{background:transparent;border:1px solid rgba(232,211,162,.45);color:var(--gold);font-weight:700;letter-spacing:.04em}
-/* how it works: an editorial list */
-.how{gap:0}
-.how .card{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 2px;grid-template-columns:44px 1fr}
-.how .card:last-child{border-bottom:1px solid var(--line)}
-.how .k{background:none;width:auto;height:auto;justify-content:start;font-family:var(--f-m);font-weight:400;font-size:11px;letter-spacing:.16em;color:var(--gold)}
-.how b{font-weight:600;font-size:15px;margin-bottom:3px}
-details.faq summary{font-weight:600;padding:18px 0}
-details.faq summary::after{color:var(--gold);font-weight:300}
-/* the closing line */
-#v-home::after{content:"Drop/01 · Groningen · delivered by hand";display:block;text-align:center;margin:56px 16px 0;font-family:var(--f-m);font-size:9.5px;letter-spacing:.32em;text-transform:uppercase;color:rgba(243,241,236,.3)}
-/* bag bar, drawer, tracks */
-.bagbar .in{background:rgba(17,17,20,.95);border-color:rgba(232,211,162,.18);border-radius:18px}
-.track{height:3px;background:rgba(243,241,236,.08)}
-.track i{background:var(--gold-g)}
-.drawer{background:#111114;border-top-color:rgba(232,211,162,.2)}
-.drawer .hd h3{font-family:var(--f-s);font-weight:400;font-variation-settings:normal;font-size:36px;letter-spacing:-.015em}
-.free{background:transparent;border:1px solid var(--line2)}
-.free.gift-on{background:transparent;border:1px solid rgba(232,211,162,.4)}
-.tot.big{font-weight:600}
-.up{background:transparent}
-.up .hint{color:var(--gold)}
-.ci .art{box-shadow:inset 0 0 0 1px rgba(var(--t),.2)}
-/* the welcome gift line under the header */
-#giftBar{background:radial-gradient(80% 120% at 0% 50%,rgba(232,211,162,.12),transparent 70%),var(--card);border:1px solid rgba(232,211,162,.35);padding:10px 14px;gap:12px}
-#giftBar i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid rgba(232,211,162,.4);color:var(--gold)}
-#giftBar .gi{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
-#giftBar span small{display:block;font-family:var(--f-m);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
-#giftBar span b{font-weight:700}
+.bagbar .btn{background:#F3F1EC;color:#121216}
+.ib b{background:#FFE7A3;color:#121216;box-shadow:0 0 12px rgba(255,231,163,.6)}
+.trust div{background:rgba(14,14,19,.6)}
+.trust .ic{color:#FFE7A3}
+/* product packs: foil that shifts as you scroll, a perforation, dark-ink print */
+.art{background:#1B1B22;box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 .5px rgba(255,255,255,.4)}
+.art::before{display:none}
+.art .fl{position:absolute;inset:-18%;z-index:-1;background:var(--f,var(--a));background-size:cover;background-position:center;will-change:transform;
+  transform:translate3d(calc((var(--sx) - 50) * -.28%),calc((var(--sx) - 50) * .12%),0) rotate(calc((var(--sx) - 50) * .04deg))}
+.art .gl{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.38) 47%,rgba(255,255,255,0) 56%);
+  transform:translate3d(calc((var(--sx) - 50) * 1.6%),0,0);will-change:transform}
+.art::after{z-index:2;background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.25),transparent 55%),radial-gradient(130% 100% at 50% 50%,transparent 55%,rgba(0,0,0,.28));background-size:auto;mix-blend-mode:normal}
+.art .no{position:relative;z-index:1;color:var(--ink);font-size:76px;text-shadow:-1px -1px 0 rgba(255,255,255,.55),1.5px 1.5px 0 rgba(0,0,0,.22)}
+.art.dk .no{text-shadow:0 0 18px rgba(190,150,255,.6),0 1px 0 rgba(0,0,0,.6)}
+.art .shape{border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
+.art .perf{position:absolute;left:6%;right:6%;top:13%;z-index:1;border-top:1px dashed color-mix(in srgb,var(--ink) 40%,transparent)}
+.art .ptop,.art .pno{position:absolute;left:0;right:0;z-index:1;text-align:center;font-family:var(--f-m);font-size:8px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink);opacity:.72;white-space:nowrap}
+.art .ptop{top:5.5%}.art .pno{bottom:6%}
+.art.ph .fl{display:none}
+.fcard .art .no{font-size:104px}
+.fcard .art .pno{display:none}
+.pp .hero-art .art .no{font-size:160px}
+.pp .hero-art .art .ptop,.pp .hero-art .art .pno{font-size:10.5px}
+.ci .art .ptop,.ci .art .pno,.ci .art .perf,.up .art .ptop,.up .art .pno,.up .art .perf,.bundle .art .ptop,.bundle .art .pno,.pair .art .pno{display:none}
+.bundle .arts .art .no{font-size:30px}
+.thumbs i{background:var(--f,var(--a));background-size:cover;background-position:calc(var(--k) * 30%) 50%}
+.art .sold{z-index:4;background:rgba(6,6,9,.6)}
+.badge{z-index:5;background:rgba(8,8,11,.8)}
+.badge.low{color:#FFE7A3}
+/* the packs rise out of the smoke as you scroll, like the words in the intro */
+.pcard{filter:blur(8px);transform:translateY(22px) scale(.96);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1),filter .7s}
+.pcard.in{filter:none;transform:none}
+.pcard .meta .warn,.stk.low{color:#FFE7A3}.stk.low::before{background:#FFE7A3}
+.add{background:#F3F1EC;color:#121216;border-radius:99px;padding:0 14px}
+.add.done{background:#FFE7A3;color:#121216;box-shadow:0 0 18px rgba(255,231,163,.6)}
+.add.notify{background:rgba(14,14,19,.6)}
+.chip{background:rgba(14,14,19,.6)}
+/* the bundle: three packs in a foil frame */
+.bundle{background:linear-gradient(rgba(12,12,16,.9),rgba(12,12,16,.9)) padding-box,var(--foilW,var(--holo)) border-box;background-size:auto,cover}
+.bundle h3{text-transform:uppercase}
+.bundle .arts .art{width:80px}
+.save{background:#FFE7A3;color:#121216}
+.how .k{background:var(--foilW,var(--holo));background-size:cover;color:#121216;box-shadow:0 0 20px rgba(255,231,163,.15)}
+details.faq summary::after{color:#FFE7A3}
+.track i{background:var(--foilW,var(--holo));background-size:cover}
+/* the gift line */
+#giftBar{background:linear-gradient(rgba(12,12,16,.92),rgba(12,12,16,.92)) padding-box,var(--foilW,var(--holo)) border-box;background-size:auto,cover;gap:12px;padding:10px 14px}
+#giftBar i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--foilW,var(--holo));background-size:cover;color:#121216;box-shadow:0 0 16px rgba(255,231,163,.35)}
+#giftBar .gi{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+#giftBar span small{display:block;font-family:var(--f-m);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,240,214,.85);margin-bottom:2px}
 #giftBar em{color:rgba(243,241,236,.55);font-family:var(--f-m);font-size:9px;letter-spacing:.16em;text-transform:uppercase;font-weight:400}
-/* product page */
-.pp h1{font-family:var(--f-s);font-weight:400;font-variation-settings:normal;font-size:52px;letter-spacing:-.02em;line-height:1;margin-top:22px}
-.pp .price b{font-weight:600;font-size:22px}
-.pp .hero-art .art{box-shadow:0 40px 70px rgba(0,0,0,.55),inset 0 0 0 1px rgba(var(--t),.2)}
-.sizes button{background:transparent;font-weight:600}
-.sizes button[aria-pressed="true"]{background:#F3F1EC;color:#0E0E11;border-color:#F3F1EC}
-.swatches button[aria-pressed="true"]{outline-color:var(--gold)}
-.eta{background:transparent}
-.eta .ic{color:var(--gold)}
-.pp .trust div{font-size:11px}
-.buybar{background:rgba(10,10,12,.95)}
-.qty{background:transparent}
-/* checkout */
-.co h1{font-family:var(--f-s);font-weight:400;font-variation-settings:normal;font-size:50px;letter-spacing:-.02em}
-.box h3{font-weight:600}
-.box h3 em{background:transparent;border:1px solid rgba(232,211,162,.5);color:var(--gold);font-family:var(--f-m);font-size:11px}
-.box.valid h3 em{background:var(--gold);color:#141110;border-color:var(--gold)}
-.box h3 .chk{color:var(--gold)}
-.slot{background:transparent}
-.slot .left{color:var(--gold)}
-.slot[aria-pressed="true"],.pay[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
-.pay{background:transparent}
-.pay[aria-pressed="true"] .rd{border-color:var(--gold)}
-.sumtoggle{background:transparent}
-.secure span+span::before{content:"·";margin-right:14px;opacity:.5}
-.secure{gap:14px}
-/* order placed */
-.ok{padding-top:46px}
-.ok .tick{background:radial-gradient(circle at 35% 30%,#FFF6DE,#E8D3A2 55%,#B8955A);box-shadow:0 0 0 1px rgba(255,246,222,.6),0 0 60px rgba(232,211,162,.35),0 0 140px rgba(232,211,162,.15)}
-.ok h1{font-size:72px;line-height:1}
-.tst.on .d{background:var(--gold);border-color:var(--gold);color:#141110}
-.tst.cur .d{border-color:var(--gold)}
-.refer{background:radial-gradient(90% 80% at 50% 0%,rgba(232,211,162,.1),transparent 60%),var(--card);border:1px solid rgba(232,211,162,.3)}
-.refer h3{font-family:var(--f-s);font-weight:400;font-size:28px}
-.code{border-color:rgba(232,211,162,.45);color:var(--gold)}
-.toast{background:#F3F1EC;color:#0E0E11;font-weight:700;border-radius:99px;padding:11px 18px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
-.proof{background:rgba(17,17,20,.94);border-color:rgba(232,211,162,.18)}
-.flyer{box-shadow:0 12px 30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(232,211,162,.3)}
-.top,.chips{background:#0A0A0C;-webkit-backdrop-filter:none;backdrop-filter:none}
-.chips{box-shadow:0 10px 18px -8px rgba(0,0,0,.8)}
-.art:has(.sold) .no{opacity:.22}
-.art:has(.sold) .lbl{display:none}
+.free.gift-on{background:linear-gradient(var(--card2),var(--card2)) padding-box,var(--foilW,var(--holo)) border-box;background-size:auto,cover}
+/* sheets and pages */
+.drawer .hd h3,.co h1,.pp h1{text-transform:uppercase}
+.pp .hero-art .art{box-shadow:0 40px 80px rgba(0,0,0,.6),0 0 80px rgba(255,231,163,.10),inset 0 0 0 1px rgba(255,255,255,.4)}
+.box h3 em{background:var(--foilW,var(--ink));background-size:cover;color:#121216}
+.slot[aria-pressed="true"],.pay[aria-pressed="true"]{border-color:#FFE7A3;box-shadow:inset 0 0 0 1px #FFE7A3,0 0 24px rgba(255,231,163,.12)}
+.pay[aria-pressed="true"] .rd{border-color:#FFE7A3}
+/* order placed: a sealed foil disc and a burst of light */
+.ok .tick{background:var(--foilW,var(--holo));background-size:cover;box-shadow:0 0 0 1px rgba(255,255,255,.5) inset,0 0 60px rgba(255,231,163,.35)}
+.ok h1{font-size:64px}
+.okring{position:fixed;width:180px;height:180px;margin:-90px 0 0 -90px;z-index:69;border-radius:50%;pointer-events:none;border:1.5px solid rgba(255,252,240,.95);
+  box-shadow:0 0 18px 5px rgba(255,231,163,.7),0 0 60px 14px rgba(255,179,217,.25),inset 0 0 18px 5px rgba(168,220,255,.55)}
+.tst.on .d{background:#FFE7A3;border-color:#FFE7A3;color:#121216}
+.refer{background:linear-gradient(rgba(14,14,19,.92),rgba(14,14,19,.92)) padding-box,var(--foilW,var(--holo)) border-box;background-size:auto,cover}
+.toast{background:#F3F1EC;color:#121216;border-radius:99px;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 30px rgba(255,231,163,.18)}
+.flyer{background:var(--a);box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 30px rgba(255,231,163,.4)}
+@media (prefers-reduced-motion:reduce){.pcard{filter:none;transform:none;opacity:1}}
+.pcard .art .ptop,.pp .hero-art .art .ptop{display:none}
 </style>
-<link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612071540">
+<link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612071720">
 </head>
 <body>
 <div class="app">
@@ -551,11 +488,11 @@ details.faq summary::after{color:var(--gold);font-weight:300}
   <main class="view on" id="v-home">
     <div class="hero">
       <span class="mono live"><i></i>Open now · <span id="leftAll"></span> pieces in stock</span>
-      <h1 class="display">Order now.<br><span class="gold-t">Have it tonight.</span></h1>
+      <h1 class="display">Order now.<br><span class="holo-t">Have it tonight.</span></h1>
       <div class="stage" id="stage"><div class="fan" id="fan"></div><div class="dots" id="dots"></div></div>
       <div class="promise"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>
         <div id="promise"></div></div>
-      <button class="cta" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop the collection</button>
+      <button class="cta" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop the drop ↓</button>
       <div class="trust">
         <div><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>Same-evening delivery</div>
         <div><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>14-day free returns</div>
@@ -570,12 +507,12 @@ details.faq summary::after{color:var(--gold);font-weight:300}
       <div class="pcres" id="pcRes" hidden></div>
     </div>
 
-    <div class="sec" id="shop"><h2>The collection</h2><span class="sub" id="countLbl"></span></div>
+    <div class="sec" id="shop"><div><span class="mono kick">Groningen · Nº 001</span><h2>The drop</h2></div><span class="sub" id="countLbl"></span></div>
     <div class="chips" id="cats"></div>
     <div class="grid" id="grid"></div>
 
     <div class="bundle" id="bundle">
-      <span class="mono">Best value</span>
+      <span class="mono kick">Best value · 3 packs</span>
       <h3>The bundle</h3>
       <div class="arts" id="bArts"></div>
       <div class="pr"><b class="num" id="bPrice"></b><s class="num" id="bWas"></s><span class="save">Save 15%</span></div>
@@ -583,14 +520,14 @@ details.faq summary::after{color:var(--gold);font-weight:300}
       <button class="cta" id="bAdd">Add the bundle</button>
     </div>
 
-    <div class="sec"><h2>How it works</h2></div>
+    <div class="sec"><div><span class="mono kick">Order → door</span><h2>How it works</h2></div></div>
     <div class="how">
-      <div class="card"><div class="k">01</div><div><b>Order before 16:00</b><span class="sub">Pick a delivery window that suits you.</span></div></div>
-      <div class="card"><div class="k">02</div><div><b>Pay with iDEAL</b><span class="sub">Or card, Apple Pay, or a Tikkie link.</span></div></div>
-      <div class="card"><div class="k">03</div><div><b>We bring it over</b><span class="sub">WhatsApp heads-up when we’re 10 minutes away.</span></div></div>
+      <div class="card"><div class="k">1</div><div><b>Order before 16:00</b><span class="sub">Pick a delivery window that suits you.</span></div></div>
+      <div class="card"><div class="k">2</div><div><b>Pay with iDEAL</b><span class="sub">Or card, Apple Pay, or a Tikkie link.</span></div></div>
+      <div class="card"><div class="k">3</div><div><b>We bring it over</b><span class="sub">WhatsApp heads-up when we’re 10 minutes away.</span></div></div>
     </div>
 
-    <div class="sec"><h2>Questions</h2></div>
+    <div class="sec"><div><span class="mono kick">Good to know</span><h2>Questions</h2></div></div>
     <details class="faq"><summary>How fast is delivery?</summary><p>Order before 16:00 and pick tonight’s 18:00–21:00 window. Otherwise choose any window in the next 3 days.</p></details>
     <details class="faq"><summary>How much is delivery?</summary><p>Free from €35 inside the city. €3.95 below that. Haren and nearby villages: €5.95.</p></details>
     <details class="faq"><summary>Can I return something?</summary><p>Yes — 14 days, no questions asked. Message us and we pick it up on our next route, for free.</p></details>
@@ -621,7 +558,7 @@ details.faq summary::after{color:var(--gold);font-weight:300}
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 
-<script src="../src/assets/intro/intro.js?v=202612071540"></script>
+<script src="../src/assets/intro/intro.js?v=202612071720"></script>
 <script>
 const $ = id => document.getElementById(id);
 const eur = n => "€" + n.toFixed(2).replace(".", ",");
@@ -630,9 +567,10 @@ function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("
 
 /* ---------- catalogue (same items as the waitlist / CRM) ---------- */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-/* placeholder art until a product has photos: a dark sealed sleeve with one metal tint per product (champagne, platinum, rose gold, sage, lilac, sand) */
-const TINTS = ["232,211,162", "201,209,220", "230,184,168", "185,205,191", "205,191,224", "217,199,168"];
-const ARTS = TINTS.map(t => `radial-gradient(130% 85% at 18% -5%,rgba(${t},.34),transparent 55%),radial-gradient(90% 70% at 105% 105%,rgba(${t},.16),transparent 60%),linear-gradient(165deg,#1D1D22,#0D0D10)`);
+const ARTS = [
+  "linear-gradient(135deg,#FFB3D9,#FFE7A3 55%,#B8FFD9)", "linear-gradient(160deg,#A8DCFF,#D4B8FF 60%,#FFB3D9)", "linear-gradient(120deg,#B8FFD9,#A8DCFF 50%,#FFE7A3)",
+  "linear-gradient(200deg,#FFE7A3,#FFB3D9 50%,#D4B8FF)", "linear-gradient(140deg,#D4B8FF,#B8FFD9 60%,#FFE7A3)", "linear-gradient(110deg,#FFB3D9,#A8DCFF)",
+];
 const P = [
   { id: 1, name: "Item 01", cat: "best", price: 34.95, stock: 42, run: 120, likes: 505, sizes: ["S", "M", "L", "XL"], out: ["XL"], colors: ["#16161B", "#E9E2D3", "#9FB4C7"], sh: "50%", rot: 0 },
   { id: 2, name: "Item 02", cat: "new", price: 24.95, stock: 6, run: 80, likes: 342, sizes: ["One size"], out: [], colors: ["#D8C3A5", "#16161B"], sh: "18px", rot: 12 },
@@ -660,7 +598,11 @@ const catCheck = () => { try { if ((localStorage.getItem(CAT_KEY) || "") !== cat
 addEventListener("pageshow", e => { if (e.persisted) catCheck(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) catCheck(); });
 const BUNDLE = { ids: [1, 3, 6], off: .15 };
-const art = (p, big, k) => `<div class="art" style="--a:${ARTS[(p.id - 1) % ARTS.length]};--t:${TINTS[(p.id - 1) % TINTS.length]}">${p.imgs && p.imgs.length ? `<img src="${p.imgs[k || 0] || p.imgs[0]}" alt="${esc(p.name)}">` : `<div class="shape" style="--sh:${p.sh};--rot:${p.rot}deg"></div><span class="no"><small>Nº</small>${String(p.id).padStart(2, "0")}</span><i class="lbl">Drop/01</i>`}${p.stock === 0 && !big ? `<div class="sold">Sold out</div>` : ""}</div>`;
+/* each product has its own foil (the holo dipped in a colour) and ink, like the gift cards in the intro */
+const LOOKS = [{ tint: "#F06BAA", deep: "#7A1E4E", ink: "#3A0722" }, { tint: "#5C8FF2", deep: "#1C3A8C", ink: "#061536" }, { tint: "#2FC7A4", deep: "#0E5A4C", ink: "#04261F" },
+  { tint: "#9B6BFF", deep: "#1A1030", ink: "#F3EAFF", dark: true }, { tint: "#E8A93A", deep: "#7A4A0E", ink: "#2E1A02" }, null];
+const lk = p => (p.id - 1) % LOOKS.length;
+const art = (p, big, k) => `<div class="art${p.imgs && p.imgs.length ? " ph" : ""}${LOOKS[lk(p)] && LOOKS[lk(p)].dark ? " dk" : ""}" style="--a:${ARTS[(p.id - 1) % ARTS.length]};--f:var(--foil${lk(p)});--ink:${LOOKS[lk(p)] ? LOOKS[lk(p)].ink : "#121216"}"><i class="fl"></i>${p.imgs && p.imgs.length ? `<img src="${p.imgs[k || 0] || p.imgs[0]}" alt="${esc(p.name)}">` : `<div class="perf"></div><span class="ptop">Drop/01 · Sealed</span><div class="shape" style="--sh:${p.sh};--rot:${p.rot}deg"></div><span class="no">${String(p.id).padStart(2, "0")}</span><span class="pno">Nº ${String(p.id).padStart(3, "0")}</span>`}<i class="gl"></i>${p.stock === 0 && !big ? `<div class="sold">Sold out</div>` : ""}</div>`;
 const stockBadge = p => p.stock === 0 ? "" : p.stock <= 10 ? `<span class="badge low">Only ${p.stock} left</span>` : p.cat === "new" ? `<span class="badge">New</span>` : p.cat === "best" ? `<span class="badge">Bestseller</span>` : "";
 const firstSize = p => p.sizes.find(s => !p.out.includes(s));
 
@@ -800,7 +742,7 @@ function openProduct(id){
   $("v-product").innerHTML = `<button class="back" onclick="go('home',1)"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Back to shop</button>
     <div class="hero-art" id="tilt">${art(p, true)}${stockBadge(p)}<span class="heart">♥ ${p.likes} want this</span></div>
     ${p.imgs && p.imgs.length ? (p.imgs.length > 1 ? `<div class="thumbs" id="phs">${p.imgs.map((src, i) => `<button class="${i ? "" : "on"}" aria-label="Photo ${i + 1}"><img src="${src}" alt=""></button>`).join("")}</div>` : "")
-      : `<div class="thumbs">${[0, 1, 2, 3].map(i => `<i class="${i ? "" : "on"}" style="--a:${ARTS[(id - 1) % 6]};--k:${i}"></i>`).join("")}</div>`}
+      : `<div class="thumbs">${[0, 1, 2, 3].map(i => `<i class="${i ? "" : "on"}" style="--a:${ARTS[(id - 1) % 6]};--f:var(--foil${lk(p)});--k:${i}"></i>`).join("")}</div>`}
     <h1 class="display">${esc(p.name)}</h1>
     <div class="price"><b class="num">${eur(p.price)}</b><span class="sub">incl. BTW · free delivery from €${FREE}</span></div>
     <div class="stockbar"><div class="row"><span>${p.stock ? (p.stock <= 10 ? `<span class="stk low">Only <b style="color:var(--ink)">${p.stock}</b> left</span>` : `<span class="stk">In stock · ready to deliver</span>`) : `<span class="stk out">Sold out</span>`}</span></div></div>
@@ -893,7 +835,7 @@ function renderCart(){
     cart.map((l, i) => `<div class="ci ${i ? "" : "first"}">${art(l.p, true)}<div><div class="n">${l.p.name}</div><div class="sub">${esc(l.size || "")}${l.color ? ` · <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${l.color};vertical-align:-1px;border:1px solid var(--line2)"></span>` : ""}${l.p.stock <= 10 ? ` · <span style="color:var(--warn)">only ${l.p.stock} left</span>` : ""}</div>
       <div class="qty"><button data-m="${i}" aria-label="Less">−</button><span>${l.qty}</span><button data-p="${i}" aria-label="More">+</button></div></div><b class="num">${eur(l.p.price * l.qty)}</b></div>`).join("") +
     (ups.length ? `<div class="upsell"><div class="mono">${left ? "Complete your order" : "Often added"}</div><div class="ups">${ups.map(x => `<div class="up">${art(x, true)}<div>${x.name}<br><b class="num">${eur(x.price)}</b>${left && x.price >= left ? `<br><span class="hint">Unlocks free delivery</span>` : ""}</div><button class="add" data-up="${x.id}">+</button></div>`).join("")}</div></div>` : "")
-    : `<div class="empty"><div class="display" style="font-size:46px;color:var(--ink)">Your bag is empty.</div><p>Small runs. When a piece is gone, it’s gone.</p></div>`;
+    : `<div class="empty"><div class="display" style="font-size:46px;color:var(--ink)">Empty bag.</div><p>Popular pieces sell out fast.</p></div>`;
   $("cartFoot").innerHTML = cart.length ? `<div class="tot"><span>Subtotal</span><span class="num">${eur(sub)}</span></div>
     ${disc ? `<div class="tot" style="color:var(--good)"><span>Bundle −15%</span><span class="num">−${eur(disc)}</span></div>` : ""}
     ${wd ? `<div class="tot" style="color:var(--good)"><span>Welcome gift · ${esc(wGift().title)}</span><span class="num">−${eur(wd)}</span></div>` : ""}
@@ -1006,7 +948,7 @@ function paid(){
   const s = SLOTS[co.slot], first = cart.map(l => l.p.name).join(", ");
   cart = []; if (welcome()) setWelcome("used"); updBag();
   $("v-ok").innerHTML = `<div class="ok"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <div class="mono">Order #1062 · confirmed</div><h1 class="display"><span class="gold-t">It’s yours.</span></h1>
+    <div class="mono">Order #1062 · confirmed</div><h1 class="display holo-t">It’s yours.</h1>
     <p class="sub" style="font-size:15px;line-height:1.5;max-width:32ch;margin:0 auto">Confirmation sent to WhatsApp and email. We’ll ping you when the courier is 10 minutes away.</p></div>
     <div class="card track-st">
       <div class="tst on"><div class="d">✓</div><div><b>Order placed</b><span>Just now · ${first}</span></div></div>
@@ -1016,27 +958,30 @@ function paid(){
       <div class="tst"><div class="d"></div><div><b>Delivered</b><span>${co.zone ? co.zone.name : "Groningen"}</span></div></div>
     </div>
     <div class="card refer"><h3>Give €5, get €5</h3><p class="sub" style="margin:0">Send this code to a friend in Groningen — you both get €5 off.</p><div class="code">LOTTE-D01</div><br><button class="btn" onclick="toast('Opening WhatsApp…')">Share on WhatsApp</button></div>
-    <div style="display:grid;gap:8px;margin:14px 16px 0"><button class="cta dark" onclick="toast('Added to calendar')">Add delivery to calendar</button><button class="btn ghost" style="padding:15px" onclick="go('home')">Back to the collection</button></div>`;
+    <div style="display:grid;gap:8px;margin:14px 16px 0"><button class="cta dark" onclick="toast('Added to calendar')">Add delivery to calendar</button><button class="btn ghost" style="padding:15px" onclick="go('home')">Back to the drop</button></div>`;
   go("ok"); vib([20, 40, 60]); confetti();
 }
 
 /* ---------- particles ---------- */
 const fx = $("fx"), cx = fx.getContext("2d"); let parts = [], running = false;
-const COLS = ["#FFF3D6", "#E8D3A2", "#F6E7C1", "#D9B878", "#FFFFFF", "#EBD9B4"];
+const COLS = ["#FFB3D9", "#FFE7A3", "#B8FFD9", "#A8DCFF", "#D4B8FF", "#F3F1EC"];
 function sizeFx(){ const k = Math.min(devicePixelRatio || 1, 2); fx.width = innerWidth * k; fx.height = innerHeight * k; cx.setTransform(k, 0, 0, k, 0, 0); }
 sizeFx(); addEventListener("resize", sizeFx);
-function loopFx(){ cx.clearRect(0, 0, innerWidth, innerHeight);
+const SPRITES = (window.DropIntro && DropIntro.fx ? DropIntro.fx.colors : COLS).map(c => window.DropIntro && DropIntro.fx ? DropIntro.fx.sprite(c) : (() => { const k = document.createElement("canvas"); k.width = k.height = 8; const x = k.getContext("2d"); x.fillStyle = c; x.arc(4, 4, 4, 0, 7); x.fill(); return k; })());
+function loopFx(){ cx.clearRect(0, 0, innerWidth, innerHeight); cx.globalCompositeOperation = "lighter";
   parts = parts.filter(p => p.l < p.m);
   for (const p of parts) { p.l++; p.vy += p.g; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
     cx.save(); cx.globalAlpha = 1 - p.l / p.m; cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c;
-    if (p.star) { cx.beginPath(); cx.arc(0, 0, p.s, 0, 6.283); cx.fill(); } else cx.fillRect(-p.s, -p.s * .45, p.s * 2, p.s * .9); cx.restore(); }
+    const z = p.s * 4; cx.drawImage(SPRITES[p.ci], -z / 2, -z / 2, z, z); cx.restore(); }
   if (parts.length) requestAnimationFrame(loopFx); else running = false; }
 function kick(){ if (!running) { running = true; requestAnimationFrame(loopFx); } }
-function sparkle(x, y, n){ for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 1.5 + Math.random() * 3; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .05, s: 1.5 + Math.random() * 1.8, c: COLS[i % 6], l: 0, m: 30 + Math.random() * 20, r: 0, vr: 0, star: 1 }); } kick(); }
-/* the order is in: warm light drifts up from the seal, like the intro's sparks (no confetti) */
+function sparkle(x, y, n){ for (let i = 0; i < n * 2; i++) { const a = Math.random() * 6.283, v = 1 + Math.random() * 4; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, g: .06, s: 1.2 + Math.random() * 2.4, ci: i % 6, l: 0, m: 34 + Math.random() * 30, r: 0, vr: 0 }); } kick(); }
+/* the order is in: a burst of light from the seal, like the big bang in the intro */
 function confetti(){ const t = document.querySelector("#v-ok .tick"), r = t ? t.getBoundingClientRect() : { left: innerWidth / 2, top: 120, width: 0, height: 0 }, x = r.left + r.width / 2, y = r.top + r.height / 2;
-  for (let i = 0; i < 70; i++) { const a = Math.random() * 6.283, v = .6 + Math.random() * 3.2;
-    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.2, g: -.012, s: .8 + Math.random() * 1.8, c: COLS[i % 6], l: 0, m: 70 + Math.random() * 60, r: 0, vr: 0, star: 1 }); }
+  for (let i = 0; i < 220; i++) { const a = Math.random() * 6.283, v = 1 + Math.random() ** 1.4 * 9;
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, g: .07, s: 1.2 + Math.random() * 3, ci: i % 6, l: 0, m: 60 + Math.random() * 70, r: 0, vr: 0 }); }
+  const ring = document.createElement("div"); ring.className = "okring"; ring.style.left = x + "px"; ring.style.top = y + "px"; document.body.appendChild(ring);
+  ring.animate([{ transform: "scale(.4)", opacity: 1 }, { transform: `scale(${Math.hypot(innerWidth, innerHeight) / 90})`, opacity: 0 }], { duration: 1300, easing: "cubic-bezier(.1,.7,.3,1)", fill: "forwards" }).finished.then(() => ring.remove());
   kick(); }
 
 /* ---------- live activity (in the real shop this reads real orders) ---------- */
@@ -1074,6 +1019,39 @@ if (window.DropIntro) DropIntro.play({ store: "Drop 01", logo: "DROP/01", th: k 
   prize: { target: () => $("bagBtn"), claim: (quiet, gift) => { setWelcome("won", gift); if (quiet) toast(`${wGift().title} on your first order`); },
     arrived: () => { bumpBag(); toast(`${wGift().title} is in your bag`); } } });
 setInterval(tickPromise, 30000);
+
+/* ---------- the intro's world behind the shop: live smoke, holographic foil, a glare that follows the scroll ---------- */
+(function(){
+  const FX = window.DropIntro && DropIntro.fx; if (!FX) return;
+  const root = document.documentElement;
+  // bake the foils one per frame (nothing stutters); until then the cards show their gradient
+  function bakeAll(){ const B = FX.foil(), jobs = [];
+    LOOKS.forEach((L, i) => jobs.push(() => root.style.setProperty("--foil" + i, `url(${B.bake(440, 560, 1 + i * .9, L)})`)));
+    jobs.push(() => root.style.setProperty("--foilW", `url(${B.bake(900, 160, 2.4, null)})`));
+    const next = () => { const j = jobs.shift(); if (j) { j(); requestAnimationFrame(next); } else { B.free(); root.classList.add("foiled"); } };
+    requestAnimationFrame(next); }
+  function smoke(){ if (FX.reduce) return;
+    const cv = document.createElement("canvas"); cv.id = "smoke"; document.body.prepend(cv);
+    const S = FX.smoke(cv); if (!S) { cv.remove(); return; }
+    root.classList.add("smoky");
+    let q = (navigator.hardwareConcurrency || 8) <= 4 ? .3 : .4, ema = 16.7, n = 0, last = 0, mx = 0, my = 0, ms = 0, frame = 0;
+    const size = () => { const k = Math.min(devicePixelRatio || 1, 2) * q; cv.width = Math.ceil(innerWidth * k); cv.height = Math.ceil(innerHeight * k); };
+    size(); addEventListener("resize", size);
+    addEventListener("pointermove", e => { const m = Math.min(innerWidth, innerHeight); mx = (e.clientX - innerWidth / 2) / m; my = -(e.clientY - innerHeight / 2) / m; ms = Math.min(1.4, ms + .08); }, { passive: true });
+    function loop(now){ requestAnimationFrame(loop);
+      if (document.hidden) return;
+      const dt = now - last; last = now;
+      if (dt < 70) { ema += (dt - ema) * .08; if (++n > 30) { n = 0; if (ema > 21 && q > .22) { q *= .85; size(); ema = 16.7; } } }
+      // full speed while the hero is on screen; further down the smoke is a slow backdrop (every third frame)
+      const deep = scrollY > innerHeight * 1.2 || view !== "home"; if (deep && frame++ % 3) return;
+      ms *= .96;
+      S.draw(now, 1 - Math.min(.5, scrollY / 1600), mx, my, ms); }
+    requestAnimationFrame(loop); }
+  let started = false;
+  const start = () => { if (started) return; started = true; smoke(); setTimeout(bakeAll, 120); };
+  // wait until the pack and the gift reel have left the screen, so they keep the phone to themselves
+  const wait = setInterval(() => { if (!document.getElementById("intro") && !document.getElementById("prize")) { clearInterval(wait); start(); } }, 300);
+})();
 </script>
 </body>
 </html>

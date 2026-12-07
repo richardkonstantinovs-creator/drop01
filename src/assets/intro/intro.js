@@ -1098,6 +1098,34 @@ window.DropIntro = {
     try { startIntro(); return true; } catch (e) { console.error(e); finishIntro(); return false; }
   },
   skip(){ finishIntro(); },
+  /** The intro's looks for the page behind it: the same smoke, holographic foil and glow sparks. */
+  fx: {
+    reduce,
+    /** Live smoke in a canvas. draw(now, brightness 0–1, stirX, stirY, stirStrength); the caller sizes the canvas. */
+    smoke(cv){ const S = makeGL(cv); if (!S) return null; const gl = S.gl;
+      return { draw(now, a, mx, my, ms){ gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(S.ur, cv.width, cv.height); gl.uniform2f(S.um, mx || 0, my || 0); gl.uniform1f(S.ums, ms || 0);
+          gl.uniform1f(S.ut, now / 1000 + 3); gl.uniform1f(S.ua, a); gl.uniform1f(S.utl, -9999); gl.uniform1f(S.uamp, 0); gl.uniform1f(S.utx, 0); gl.uniform1f(S.usep, 0); gl.uniform1f(S.upf, 0); gl.uniform1f(S.uk, 1);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); },
+        free(){ try { const x = gl.getExtension("WEBGL_lose_context"); x && x.loseContext(); } catch {} } }; },
+    /** Bakes holographic foil into images (one WebGL context, freed with free()). tint: { tint, deep, dark } dips the holo in a colour. */
+    foil(){ const hc = document.createElement("canvas"), H = makeHolo(hc), kk = Math.min(devicePixelRatio || 1, 1.5);
+      return { bake(w, h, j, tint){
+          const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d");
+          if (H) { H.size(w / kk, h / kk); H.draw(2 + j * 1.7, -1 + j * .45, Math.sin(j) * .4); x.drawImage(hc, 0, 0, w, h); }
+          else { const g = x.createLinearGradient(0, 0, w, h); ["#FFB3D9", "#FFE7A3", "#B8FFD9", "#A8DCFF", "#D4B8FF"].forEach((k, i) => g.addColorStop(i / 4, k)); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+          if (tint) {
+            x.globalCompositeOperation = "color"; x.globalAlpha = tint.dark ? .9 : .66; x.fillStyle = tint.tint; x.fillRect(0, 0, w, h);
+            x.globalAlpha = 1; x.globalCompositeOperation = "multiply";
+            const g = x.createLinearGradient(0, 0, w * .8, h); g.addColorStop(0, "#FFFFFF"); g.addColorStop(.55, tint.dark ? tint.deep : "#EDEDED"); g.addColorStop(1, tint.deep);
+            x.fillStyle = g; x.fillRect(0, 0, w, h);
+            if (tint.dark) { x.fillStyle = tint.deep; x.globalAlpha = .55; x.fillRect(0, 0, w, h); x.globalAlpha = 1;
+              x.globalCompositeOperation = "lighter"; for (let i = 0; i < w * h / 300; i++) { const r = Math.random() * 2; x.fillStyle = i % 3 ? "rgba(200,170,255,.45)" : "rgba(255,255,255,.6)"; x.fillRect(Math.random() * w, Math.random() * h, r, r); } }
+            x.globalCompositeOperation = "source-over";
+          }
+          return c.toDataURL("image/jpeg", .88); },
+        free(){ H && H.free(); } }; },
+    sprite: glowSprite, colors: PCOLS
+  },
   /** Only the welcome-gift reel, without the pack (previews and returning visitors who skipped it). */
   prize(opts){ O = Object.assign({}, O, opts || {}); if (reduce) { if (O.prize) try { O.prize.claim(true, pickGift(O.prize.gifts && O.prize.gifts.length ? O.prize.gifts : GIFTS)); } catch {} return false; } const old = $("prize"); if (old) old.remove(); prizeShown = false; PZ = null; PZB = null; PZX = false; showPrize(); return true; }
 };
