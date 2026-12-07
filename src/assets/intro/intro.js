@@ -776,7 +776,8 @@ function runPrize(P){
   document.body.appendChild(el);
   const q = c => el.querySelector(c);
   const kick = q("#pzKick"), drum = q(".pz-drum"), reel = q(".pz-reel"), res = q(".pz-res"), cta = q(".pz-cta"), flash = q(".pz-flash");
-  const C = [...reel.children], WC = C[WIN], WIN_IN = WC.querySelector(".pz-in");
+  const C = [...reel.children], WC = C[WIN], WIN_IN = WC.querySelector(".pz-in"), WB = WC.querySelector(".pz-back"), WF = WC.querySelector(".pz-front");
+  let flipAt = 0, frontOn = false; WF.style.visibility = "hidden";
   // ---- the smoke: the same shader as behind the pack, so the scene simply carries on ----
   const sm = q(".pz-smoke"), S = makeGL(sm), sgl = S && S.gl;
   const kS = Math.min(devicePixelRatio || 1, 2) * (innerWidth < 700 ? .45 : .55);
@@ -857,19 +858,25 @@ function runPrize(P){
       if (t > 520) { phase = "won"; pos = WIN; reveal(now); }
     } else if (phase === "won") pos = WIN;
     place(pos, now);
-    if (landed) foil(WC.querySelector(".pz-front"), now / 1000, Math.sin(now / 900) * .5, Math.cos(now / 1100) * .3);
+    if (flipAt) {
+      const t = (now - flipAt) / 1500, io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      const ang = t < .3 ? 0 : t < .82 ? 196 * io((t - .3) / .52) : 196 - 16 * io(Math.min(1, (t - .82) / .18));
+      WIN_IN.style.transform = `rotateY(${ang.toFixed(2)}deg)`;
+      const showFront = ang > 90;
+      if (showFront !== frontOn) { frontOn = showFront; WB.style.visibility = showFront ? "hidden" : "visible"; WF.style.visibility = showFront ? "visible" : "hidden"; }
+    }
+    if (landed) foil(WF, now / 1000, Math.sin(now / 900) * .5, Math.cos(now / 1100) * .3);
     drawSmoke(now); drawFx(now);
   }
   requestAnimationFrame(frame);
   // ---- the reveal: the chosen pack comes forward into the light and turns over ----
   function reveal(now){
-    if (landed || !el.isConnected) return; landed = true; el.classList.add("won");
+    if (landed || !el.isConnected) return; landed = true; el.classList.add("won"); WC.classList.add("lit");
     kick.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).finished.then(() => { kick.textContent = tx("shop.prize.won", "Your welcome gift"); kick.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: "forwards" }); });
     const t1 = performance.now();
     (function up(n){ lift = Math.min(1, (n - t1) / 650); lift = 1 - Math.pow(1 - lift, 3); if (lift < 1 && el.isConnected) requestAnimationFrame(up); })(t1);
     sfx.charge();
-    WIN_IN.animate([{ transform: "rotateY(0)" }, { transform: "rotateY(0)", offset: .3 }, { transform: "rotateY(196deg)", offset: .82 }, { transform: "rotateY(180deg)" }],
-      { duration: 1500, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
+    flipAt = performance.now();
     setTimeout(() => {                                                       // the moment the gift faces you
       if (!el.isConnected) return;
       const r = WC.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
