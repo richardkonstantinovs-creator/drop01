@@ -761,7 +761,8 @@ function runPrize(P){
   const CW = Math.round(Math.min(innerWidth * .4, 172, innerHeight * .23)), CH = Math.round(CW * 1.42);
   const N = 72, A = .44, STEPPX = CW * 1.12, RAD = STEPPX / A, SPAN = 3.4;
   // a pattern where two neighbours never show the same gift
-  const kindOf = []; for (let i = 0; i < N; i++) { let k; do { k = (Math.random() * G.length) | 0; } while (i && k === kindOf[i - 1] || i > 1 && k === kindOf[i - 2]); kindOf.push(k); }
+  const kindOf = []; for (let i = 0; i < N; i++) { let k, tries = 0;   // with one or two gifts the rule is relaxed, so this always ends
+    do { k = (Math.random() * G.length) | 0; } while (++tries < 30 && (G.length > 1 && i && k === kindOf[i - 1] || G.length > 2 && i > 1 && k === kindOf[i - 2])); kindOf.push(k); }
   // ---- the foil, painted ONCE: a few holographic variants and a gold one, used as plain images (nothing is redrawn while it spins) ----
   const hc = document.createElement("canvas"), H = makeHolo(hc), kH = Math.min(devicePixelRatio || 1, 2);
   const FOIL = [], bake = (j, gold) => {
@@ -777,7 +778,26 @@ function runPrize(P){
   };
   if (H) H.size(CW, CH);
   for (let j = 0; j < 5; j++) FOIL.push(bake(j));
-  const GOLD = bake(2, true);
+  // real gold, painted from scratch: metal bands, a brushed grain, glitter, a bright corner and darker edges
+  const GOLD = (() => {
+    const c = document.createElement("canvas"), w = c.width = Math.round(CW * kH), h = c.height = Math.round(CH * kH), x = c.getContext("2d");
+    const g = x.createLinearGradient(0, 0, w * .9, h);
+    [[0, "#9A6A1C"], [.14, "#F3CF77"], [.26, "#FFF4CF"], [.38, "#E2AE46"], [.52, "#B37A22"], [.64, "#F6D888"], [.76, "#FFEBB3"], [.88, "#D39A34"], [1, "#8E5F18"]].forEach(([o, k]) => g.addColorStop(o, k));
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < h * 1.6; i++) {                                     // brushed metal
+      const y = Math.random() * h * 1.4 - h * .2, a = Math.random() * .09;
+      x.strokeStyle = Math.random() < .5 ? `rgba(255,250,230,${a})` : `rgba(90,55,10,${a * .8})`; x.lineWidth = .5 + Math.random() * kH;
+      x.beginPath(); x.moveTo(0, y); x.lineTo(w, y + w * .18); x.stroke();
+    }
+    x.globalCompositeOperation = "lighter";                                 // glitter
+    for (let i = 0; i < w * h / 260; i++) { const r = Math.random() * 1.1 * kH; x.fillStyle = ["rgba(255,255,255,.55)", "rgba(255,226,170,.5)", "rgba(255,190,230,.35)", "rgba(170,230,255,.35)"][i % 4]; x.fillRect(Math.random() * w, Math.random() * h, r, r); }
+    const hl = x.createRadialGradient(w * .28, h * .18, 0, w * .28, h * .18, w * .9); hl.addColorStop(0, "rgba(255,248,225,.55)"); hl.addColorStop(.45, "rgba(255,236,190,.12)"); hl.addColorStop(1, "rgba(255,236,190,0)");
+    x.fillStyle = hl; x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = "source-over";
+    const v = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.max(w, h) * .75); v.addColorStop(0, "rgba(60,35,5,0)"); v.addColorStop(1, "rgba(60,35,5,.38)");
+    x.fillStyle = v; x.fillRect(0, 0, w, h);
+    return c.toDataURL("image/jpeg", .92);
+  })();
   const store = esc(STORE_NAME);
   const face = (g, i, gold) => `<div class="pz-side ${gold ? "pz-front" : "pz-back"}" style="background-image:url(${gold ? GOLD : FOIL[i % FOIL.length]})"><div class="pz-pillow"></div><div class="pz-perf"></div>
       <div class="pz-print"><small class="pz-top">${tx("shop.prize.card_k", "Welcome gift")}</small><b class="pz-logo">${g.big}</b><span class="pz-rule"></span><small>${tx("shop.prize.card_f", "First order")}</small><small class="pz-no">${gold ? store : "Nº " + String(i + 1).padStart(3, "0")}</small></div>
@@ -802,9 +822,9 @@ function runPrize(P){
   const q = c => el.querySelector(c);
   const kick = q("#pzKick"), drum = q(".pz-drum"), reel = q(".pz-reel"), res = q(".pz-res"), cta = q(".pz-cta"), flash = q(".pz-flash"), hint = q(".pz-hint");
   const C = [...reel.children].map(c => ({ el: c, sheen: c.querySelector(".pz-sheen i"), dim: c.querySelector(".pz-dim") }));
-  let WIN = -1, WC = null, WIN_IN = null, WB = null, WF = null, gift = null, flipAt = 0, frontOn = false;
+  let WIN = -1, WC = null, WIN_IN = null, WB = null, WF = null, gift = null, flipAt = 0, frontOn = false, swayAt = 0, gloss = null;
   const decide = i => { WIN = i; WC = C[i].el; WIN_IN = WC.querySelector(".pz-in"); WB = WC.querySelector(".pz-back");
-    const fh = document.createElement("div"); fh.innerHTML = face(gift, i, true); WF = fh.firstElementChild; WF.style.visibility = "hidden"; WIN_IN.appendChild(WF); };
+    const fh = document.createElement("div"); fh.innerHTML = face(gift, i, true); WF = fh.firstElementChild; WF.style.visibility = "hidden"; WIN_IN.appendChild(WF); gloss = WF.querySelector(".pz-sheen i"); };
   // ---- the smoke: the same shader as behind the pack ----
   const sm = q(".pz-smoke"), S = makeGL(sm), sgl = S && S.gl;
   const kS = Math.min(devicePixelRatio || 1, 2) * (innerWidth < 700 ? .38 : .5);
@@ -902,8 +922,11 @@ function runPrize(P){
       const ang = t < .25 ? 0 : t < .8 ? 196 * io((t - .25) / .55) : 196 - 16 * io(Math.min(1, (t - .8) / .2));
       WIN_IN.style.transform = `rotateY(${ang.toFixed(2)}deg)`;
       const f = ang > 90; if (f !== frontOn) { frontOn = f; WB.style.visibility = f ? "hidden" : "visible"; WF.style.visibility = f ? "visible" : "hidden"; }
-      if (t >= 1) flipAt = 0;
+      if (t >= 1) { flipAt = 0; swayAt = now; }
     }
+    if (swayAt) { const k = Math.min(1, (now - swayAt) / 900), a = Math.sin((now - swayAt) / 1300) * 9 * k, b = Math.sin((now - swayAt) / 1700 + 1) * 4 * k;
+      WIN_IN.style.transform = `rotateY(${(180 + a).toFixed(2)}deg) rotateX(${b.toFixed(2)}deg)`;
+      if (gloss) gloss.style.transform = `translate3d(${(a * 9).toFixed(1)}%,0,0)`; }
     drawSmoke(now); drawFx(now);
   }
   requestAnimationFrame(frame);
