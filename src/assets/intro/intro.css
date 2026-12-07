@@ -175,3 +175,15 @@ html.booting{overflow:hidden}
 #prize .pz-res::before{content:"";position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;border-radius:50%;
   background:radial-gradient(closest-side,rgba(6,6,9,.78),rgba(6,6,9,.5) 55%,transparent);opacity:0;transition:opacity .9s ease .3s}
 #prize.won .pz-res::before{opacity:1}
+/* ---- v3: baked foil images, nothing repainted while it turns ---- */
+#prize .pz-side{background-size:cover!important;background-position:center!important;background-color:#cfc6d8}
+#prize .pz-side canvas{display:none}
+#prize .pz-reel{will-change:auto}
+#prize .pz-card{will-change:transform;contain:layout style}
+#prize .pz-front::before{display:none}
+#prize .pz-front::after{mix-blend-mode:normal;background:linear-gradient(110deg,transparent 42%,rgba(255,244,214,.32) 50%,transparent 58%)}
+#prize .pz-sheen{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none;mix-blend-mode:normal;background:none}
+#prize .pz-sheen i{position:absolute;top:-10%;bottom:-10%;left:20%;width:60%;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.26) 50%,transparent 80%);will-change:transform}
+#prize .pz-dim{will-change:opacity}
+#prize .pz-print .pz-logo{font-size:calc(var(--cw) * .21)!important;line-height:.9!important;text-transform:uppercase;white-space:nowrap}
+#prize .pz-print{gap:calc(var(--ch) * .045)}
