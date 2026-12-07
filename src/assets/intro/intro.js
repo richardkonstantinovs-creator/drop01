@@ -770,6 +770,17 @@ const GIFTS = [
   { id: "eur5", type: "eur", value: 5, big: "€5<br>off", title: "€5 off", w: 15 },
   { id: "pct15", type: "pct", value: 15, big: "15%<br>off", title: "15% off", w: 5 },
 ];
+/* each gift has its own foil, so they tell apart at a glance while the reel turns: a colour the holo is dipped in, the ink, and a big
+   embossed sign (a van, %, €). Gifts the shop adds itself take the looks in turn. */
+const LOOKS = {
+  ship:  { tint: "#2FC7A4", deep: "#0E5A4C", ink: "#04261F", mark: "van" },
+  pct10: { tint: "#F06BAA", deep: "#7A1E4E", ink: "#3A0722", mark: "%" },
+  eur5:  { tint: "#5C8FF2", deep: "#1C3A8C", ink: "#061536", mark: "€" },
+  pct15: { tint: "#9B6BFF", deep: "#1A1030", ink: "#F3EAFF", mark: "%", dark: true },
+};
+const LOOK_LIST = Object.values(LOOKS);
+const lookOf = (g, i) => LOOKS[g.id] || (g.type === "ship" ? LOOKS.ship : g.type === "eur" ? LOOKS.eur5 : LOOK_LIST[i % LOOK_LIST.length]);
+const VAN = '<svg viewBox="0 0 64 40" fill="currentColor"><path d="M2 6a4 4 0 0 1 4-4h30a4 4 0 0 1 4 4v4h9.5a4 4 0 0 1 3.3 1.7l6.5 9.4a4 4 0 0 1 .7 2.3V30a4 4 0 0 1-4 4h-2.2a7 7 0 0 0-13.6 0H23.8a7 7 0 0 0-13.6 0H6a4 4 0 0 1-4-4zm40 9v8h14l-5.4-8zM17 32a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm30 0a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/></svg>';
 const pickGift = list => { const sum = list.reduce((s, g) => s + g.w, 0); let r = Math.random() * sum; for (const g of list) { r -= g.w; if (r < 0) return g; } return list[0]; };
 function runPrize(P){
   const G = (P.gifts && P.gifts.length ? P.gifts : GIFTS).map(g => ({ ...g, big: tx("shop.prize.g." + g.id, g.big), title: tx("shop.prize.t." + g.id, g.title) }));
@@ -781,9 +792,18 @@ function runPrize(P){
     do { k = (Math.random() * G.length) | 0; } while (++tries < 30 && (G.length > 1 && i && k === kindOf[i - 1] || G.length > 2 && i > 1 && k === kindOf[i - 2])); kindOf.push(k); }
   // ---- the foil, painted ONCE: a few holographic variants and a gold one, used as plain images (nothing is redrawn while it spins) ----
   const hc = document.createElement("canvas"), H = makeHolo(hc), kH = Math.min(devicePixelRatio || 1, 2);
-  const FOIL = [], bake = (j, gold) => {
+  const bake = (j, gold, tint) => {
     const c = document.createElement("canvas"); c.width = Math.round(CW * kH); c.height = Math.round(CH * kH); const x = c.getContext("2d");
     if (H) { H.draw(2 + j * 1.7, -1 + j * .45, Math.sin(j) * .4); x.drawImage(hc, 0, 0, c.width, c.height); } else { const g = x.createLinearGradient(0, 0, c.width, c.height); ["#FFB3D9", "#FFE7A3", "#B8FFD9", "#A8DCFF", "#D4B8FF"].forEach((k, i) => g.addColorStop(i / 4, k)); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); }
+    if (tint) {                                                    // the holo keeps its shimmer, in this gift's colour
+      x.globalCompositeOperation = "color"; x.globalAlpha = tint.dark ? .9 : .72; x.fillStyle = tint.tint; x.fillRect(0, 0, c.width, c.height);
+      x.globalAlpha = 1; x.globalCompositeOperation = "multiply";
+      const g = x.createLinearGradient(0, 0, c.width * .8, c.height); g.addColorStop(0, "#FFFFFF"); g.addColorStop(.55, tint.dark ? tint.deep : "#EDEDED"); g.addColorStop(1, tint.deep);
+      x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+      if (tint.dark) { x.fillStyle = tint.deep; x.globalAlpha = .55; x.fillRect(0, 0, c.width, c.height); x.globalAlpha = 1;
+        x.globalCompositeOperation = "lighter"; for (let i = 0; i < c.width * c.height / 300; i++) { const r = Math.random() * 1.2 * kH; x.fillStyle = i % 3 ? "rgba(200,170,255,.45)" : "rgba(255,255,255,.6)"; x.fillRect(Math.random() * c.width, Math.random() * c.height, r, r); } }
+      x.globalCompositeOperation = "source-over";
+    }
     if (gold) {
       x.globalCompositeOperation = "saturation"; x.fillStyle = "#808080"; x.fillRect(0, 0, c.width, c.height);      // grey foil...
       x.globalCompositeOperation = "multiply"; const g = x.createLinearGradient(0, 0, c.width, c.height);            // ...dipped in gold
@@ -793,7 +813,8 @@ function runPrize(P){
     return c.toDataURL("image/jpeg", .9);
   };
   if (H) H.size(CW, CH);
-  for (let j = 0; j < 5; j++) FOIL.push(bake(j));
+  const looks = [...new Set(G.map(lookOf))];                          // two foil variants per look
+  for (const L of looks) L.foil = [bake(L === looks[0] ? 0 : 2, false, L), bake(3, false, L)];
   // real gold, painted from scratch: metal bands, a brushed grain, glitter, a bright corner and darker edges
   const GOLD = (() => {
     const c = document.createElement("canvas"), w = c.width = Math.round(CW * kH), h = c.height = Math.round(CH * kH), x = c.getContext("2d");
@@ -816,9 +837,11 @@ function runPrize(P){
   })();
   if (H) H.free();                                    // the foil is baked: give the graphics context back (phones allow only a few)
   const store = esc(STORE_NAME);
-  const face = (g, i, gold) => `<div class="pz-side ${gold ? "pz-front" : "pz-back"}" style="background-image:url(${gold ? GOLD : FOIL[i % FOIL.length]})"><div class="pz-pillow"></div><div class="pz-perf"></div>
+  const face = (g, i, gold) => { const L = lookOf(g, G.indexOf(g));
+    return `<div class="pz-side ${gold ? "pz-front" : "pz-back" + (L.dark ? " pz-dark" : "")}" style="background-image:url(${gold ? GOLD : L.foil[i % 2]});--ink:${gold ? "#3A2405" : L.ink}"><div class="pz-pillow"></div><div class="pz-perf"></div>
+      <i class="pz-mark${L.mark === "van" ? " pz-van" : ""}">${L.mark === "van" ? VAN : L.mark}</i>
       <div class="pz-print"><small class="pz-top">${tx("shop.prize.card_k", "Welcome gift")}</small><b class="pz-logo">${g.big}</b><span class="pz-rule"></span><small>${tx("shop.prize.card_f", "First order")}</small><small class="pz-no">${gold ? store : "Nº " + String(i + 1).padStart(3, "0")}</small></div>
-      <div class="pz-sheen"><i></i></div>${gold ? "" : '<div class="pz-dim"></div>'}</div>`;
+      <div class="pz-sheen"><i></i></div>${gold ? "" : '<div class="pz-dim"></div>'}</div>`; };
   let cards = "";
   for (let i = 0; i < N; i++) cards += `<div class="pz-card"><div class="pz-in">${face(G[kindOf[i]], i)}</div></div>`;
   const el = document.createElement("div"); el.id = "prize"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", tx("shop.prize.won", "Your welcome gift"));
@@ -897,7 +920,8 @@ function runPrize(P){
     gift = pickGift(G);                                            // the prize is drawn honestly by weight...
     const want = pos + dir * Math.max(12, sp * 1.3);              // ...and the drum stops on the nearest card that shows it
     let best = -1; for (let i = 5; i < N - 5; i++) if (G[kindOf[i]] === gift && (best < 0 || Math.abs(i - want) < Math.abs(best - want)) && (i - pos) * dir > 9) best = i;
-    if (best < 0) { best = Math.max(5, Math.min(N - 6, Math.round(want))); kindOf[best] = G.indexOf(gift); C[best].el.querySelector(".pz-logo").innerHTML = gift.big; }
+    if (best < 0) { best = Math.max(5, Math.min(N - 6, Math.round(want))); kindOf[best] = G.indexOf(gift);
+      const c = C[best]; c.el.querySelector(".pz-in").innerHTML = face(gift, best); c.sheen = c.el.querySelector(".pz-sheen i"); c.dim = c.el.querySelector(".pz-dim"); }
     decide(best);
     end = WIN + dir * OVER; p0 = pos; D = end - p0;
     T = Math.min(6800, Math.max(4200, Math.abs(D) * K / sp * 1000)); t0 = performance.now();
