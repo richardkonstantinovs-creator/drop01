@@ -8,6 +8,13 @@ let O = {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Smoothness on any phone: full-screen shaders render at a fraction of the screen's pixels (QUAL). Older/smaller devices start lower,
+   and a governor lowers it further, step by step, whenever frames start arriving late. Nothing else changes, so it never looks broken. */
+const LOWEND = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
+let QUAL = LOWEND ? .72 : 1;
+function governor(){ let ema = 16.7, n = 0, steps = 0;
+  return (dt, shrink) => { if (dt > 70) return; ema += (dt - ema) * .08; if (++n < 24) return; n = 0;
+    if (ema > 20.5 && steps < 4) { steps++; QUAL *= .8; ema = 16.7; shrink(); } }; }
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const th = (k, v) => O.th ? O.th(k, v) : k;
 const Track = { once(type){ try { O.track && O.track(type); } catch {} } };
@@ -236,7 +243,7 @@ function startIntro(){
       sparks.push({ x: (r.left + r.width / 2 + Math.cos(a) * r.width * .5) * kP, y: (r.top + r.height / 2 + Math.sin(a) * r.height * .5) * kP, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, l: 0, m: 34 + Math.random() * 26, c: (Math.random() * PCOLS.length) | 0, s: (1.2 + Math.random() * 2) * kP, g: .04 }); }
   }).catch(() => {});
 
-  function goReady(now){ state = "ready"; tReady = now; el.classList.add("ready"); }
+  function goReady(now){ state = "ready"; tReady = now; el.classList.add("ready"); prepPrizeSoon(); }
   function startAuto(){ autoRun = true; if (state === "ready") { state = "tearing"; el.classList.add("tearing"); sfx.rip(); } else wantAuto = true; }
   function open(now){
     state = "open"; tOpen = now; clipFor(1);
@@ -392,6 +399,7 @@ void main(){
   }
   // ...and the point explodes into a new universe, with the site born inside the shockwave
   function bigBang(now){
+    showPrize();                                        // the gift scene is already behind the shockwave: the shop stays hidden until "Claim"
     tun.bang = now; twEl.remove(); whiteEl.remove();
     gl.useProgram(BP.pr); gl.enableVertexAttribArray(BP.loc); gl.vertexAttribPointer(BP.loc, 2, gl.FLOAT, false, 0, 0);
     gl.clearColor(0, 0, 0, 0);
@@ -406,7 +414,6 @@ void main(){
     for (let i = 0; i < 240; i++) { const a = Math.random() * 6.283, sp = .15 + Math.random() ** 1.3 * 1.25;
       burst.push({ vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: (Math.random() * PCOLS.length) | 0, s: 2 + Math.random() * 7, life: 700 + Math.random() * 1100, fall: .00012 + Math.random() * .00025 }); }
     out = { t0: now, ox, oy, cvs, ctx: cvs.getContext("2d"), kS, burst, bang: true, maxR: Math.hypot(innerWidth, innerHeight) };
-    setTimeout(showPrize, 520);                         // the gift machine is born inside the shockwave
   }
   function drawBang(t){
     const p = Math.min(1, t / BANG), W2 = intro.cv.width, H2 = intro.cv.height;
@@ -417,6 +424,7 @@ void main(){
   }
   // out of the light, onto the page
   function landing(){
+    showPrize();
     whiteEl.getAnimations().forEach(a => a.cancel()); whiteEl.style.opacity = 1;
     twEl.remove(); pk.style.visibility = "hidden";
     document.documentElement.classList.remove("booting"); el.style.pointerEvents = "none";
@@ -430,7 +438,6 @@ void main(){
     for (let i = 0; i < 170; i++) { const a = Math.random() * 6.283, sp = .12 + Math.random() ** 1.4 * .95;
       burst.push({ vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: (Math.random() * PCOLS.length) | 0, s: 2.5 + Math.random() * 7, life: 600 + Math.random() * 900, fall: .00018 + Math.random() * .0003 }); }
     out = { t0: performance.now(), ox, oy, cvs, ctx: cvs.getContext("2d"), kS, ring, burst, maxR: Math.hypot(innerWidth, innerHeight) };
-    setTimeout(showPrize, 380);
   }
   function stepOut(now){
     const O = out, t = now - O.t0, x = O.ctx, k = O.kS;
@@ -491,13 +498,13 @@ void main(){
 
   // ---------- the loop ----------
   const gl = R ? R.gl : null;
-  const size = () => { if (!gl) return; const k = Math.min(devicePixelRatio || 1, 2) * (innerWidth < 700 ? .5 : .6);
+  const size = () => { if (!gl) return; const k = Math.min(devicePixelRatio || 1, 2) * (innerWidth < 700 ? .44 : .55) * QUAL;
     intro.cv.width = Math.ceil(innerWidth * k); intro.cv.height = Math.ceil(innerHeight * k);
     gl.viewport(0, 0, intro.cv.width, intro.cv.height); sizeP(); };
   size(); addEventListener("resize", size);
   if (!gl) el.classList.add("nogl");
   TP = makeTunnel(); BP = TP && makeBang();
-  let lastNow = t0, slowFrames = 0, frames = 0, downscaled = false;
+  let lastNow = t0, frames = 0; const gov = governor();
   const specEl = pk.querySelector(".pk-spec"); let lastPct = -1, tick = 0, pkRect = null;
   (function frame(now){
     if (introDone) return;
@@ -508,11 +515,7 @@ void main(){
     tick++;
     const dt = Math.min(64, now - lastNow); lastNow = now;
     const el_ms = now - t0;
-    if (gl && !downscaled && ++frames > 8 && frames < 60) {
-      if (dt > 24) slowFrames++;
-      if (slowFrames > 12) { downscaled = true; const k2 = intro.cv.width / innerWidth * .66;
-        intro.cv.width = Math.ceil(innerWidth * k2); intro.cv.height = Math.ceil(innerHeight * k2); gl.viewport(0, 0, intro.cv.width, intro.cv.height); }
-    }
+    if (gl && ++frames > 6) gov(dt, size);
     if (state === "tearing") {
       pkRect = pk.getBoundingClientRect();                // read before any write this frame
       if (autoRun && !dragging) target = Math.min(1, Math.max(target, tx) + dt / TEAR_AUTO);
@@ -535,7 +538,7 @@ void main(){
       rx += ((prx || 0) + tiltY + Math.sin(tt * .9) * 3 - rx) * .08; ry += ((pry || 0) + tiltX + Math.sin(tt * .6) * 7 - ry) * .08;
       if (out) { stepOut(now); if (introDone) return; }
       if (diving) {} else if (pk.classList.contains("landed")) { pk.style.transform = `translateY(${(Math.sin(tt * 1.4) * 6).toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`; specEl.style.setProperty("--sp", (ry / 14).toFixed(3)); }
-      if (HOLO && !diving) { HOLO.draw(tt, ry / 12 + Math.sin(tt * .5) * .4, rx / 10); if (state !== "open" && (tick & 1)) paintStrips(); }
+      if (HOLO && !diving) { HOLO.draw(tt, ry / 12 + Math.sin(tt * .5) * .4, rx / 10); if (state !== "open" && tick % (state === "tearing" ? 2 : 8) === 0) paintStrips(); }
     }
     const pct = state === "open" ? 100 : Math.round(tx * 100);
     if (pct !== lastPct) { lastPct = pct; pctEl.textContent = String(pct).padStart(3, "0"); meta.style.setProperty("--pct", pct + "%"); }
@@ -606,7 +609,8 @@ void main(){
   const uR = gl.getUniformLocation(pr, "r"), uT = gl.getUniformLocation(pr, "t"), uTl = gl.getUniformLocation(pr, "tl");
   return {
     size(w, h){ const k = Math.min(devicePixelRatio || 1, 1.5); cv.width = Math.max(2, Math.round(w * k)); cv.height = Math.max(2, Math.round(h * k)); gl.viewport(0, 0, cv.width, cv.height); },
-    draw(t, x, y){ gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, t); gl.uniform2f(uTl, x, y); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    draw(t, x, y){ gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, t); gl.uniform2f(uTl, x, y); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); },
+    free(){ try { const x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch {} }
   };
 }
 var sfx;
@@ -743,9 +747,13 @@ sfx = window.sfx = (function(){
 /* ---------- the welcome gift: a case-opening reel rises from the big bang and lands on free delivery ---------- */
 let prizeShown = false;
 const tx = (k, def, v) => { const r = th(k, v); return r && r !== k ? r : def; };
+let PZ = null;                                            // the gift scene, built ahead of time: { start }
+function prepPrize(){ if (PZ || !O.prize) return PZ; try { PZ = runPrize(O.prize); } catch (e) { console.error(e); PZ = null; const n = $("prize"); if (n) n.remove(); } return PZ; }
+function prepPrizeSoon(){ if (!O.prize || PZ) return; const go = () => prepPrize(); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 300); }
 function showPrize(){
   const P = O.prize; if (!P || prizeShown) return; prizeShown = true;
-  try { runPrize(P); } catch (e) { console.error(e); const n = $("prize"); if (n) n.remove(); try { P.claim(true, GIFTS[0]); } catch {} }
+  const z = prepPrize(); if (z) { try { z.start(); return; } catch (e) { console.error(e); } }
+  const n = $("prize"); if (n) n.remove(); try { P.claim(true, GIFTS[0]); } catch {}
 }
 /* the gifts on the drum: universal, each one real (the shop applies whichever comes up). w = how often it comes up. */
 const GIFTS = [
@@ -798,6 +806,7 @@ function runPrize(P){
     x.fillStyle = v; x.fillRect(0, 0, w, h);
     return c.toDataURL("image/jpeg", .92);
   })();
+  if (H) H.free();                                    // the foil is baked: give the graphics context back (phones allow only a few)
   const store = esc(STORE_NAME);
   const face = (g, i, gold) => `<div class="pz-side ${gold ? "pz-front" : "pz-back"}" style="background-image:url(${gold ? GOLD : FOIL[i % FOIL.length]})"><div class="pz-pillow"></div><div class="pz-perf"></div>
       <div class="pz-print"><small class="pz-top">${tx("shop.prize.card_k", "Welcome gift")}</small><b class="pz-logo">${g.big}</b><span class="pz-rule"></span><small>${tx("shop.prize.card_f", "First order")}</small><small class="pz-no">${gold ? store : "Nº " + String(i + 1).padStart(3, "0")}</small></div>
@@ -818,7 +827,7 @@ function runPrize(P){
         <button class="pz-cta" type="button">${tx("shop.prize.cta", "Claim & start shopping")}</button>
       </div>
     </div><div class="pz-flash"></div><canvas class="pz-fx"></canvas>`;
-  document.body.appendChild(el);
+  el.style.visibility = "hidden"; document.body.appendChild(el);
   const q = c => el.querySelector(c);
   const kick = q("#pzKick"), drum = q(".pz-drum"), reel = q(".pz-reel"), res = q(".pz-res"), cta = q(".pz-cta"), flash = q(".pz-flash"), hint = q(".pz-hint");
   const C = [...reel.children].map(c => ({ el: c, sheen: c.querySelector(".pz-sheen i"), dim: c.querySelector(".pz-dim") }));
@@ -827,7 +836,7 @@ function runPrize(P){
     const fh = document.createElement("div"); fh.innerHTML = face(gift, i, true); WF = fh.firstElementChild; WF.style.visibility = "hidden"; WIN_IN.appendChild(WF); gloss = WF.querySelector(".pz-sheen i"); };
   // ---- the smoke: the same shader as behind the pack ----
   const sm = q(".pz-smoke"), S = makeGL(sm), sgl = S && S.gl;
-  const kS = Math.min(devicePixelRatio || 1, 2) * (innerWidth < 700 ? .38 : .5);
+  let kS = Math.min(devicePixelRatio || 1, 2) * (innerWidth < 700 ? .36 : .48) * QUAL; const gov = governor();
   const sizeS = () => { if (!sgl) return; sm.width = Math.ceil(innerWidth * kS); sm.height = Math.ceil(innerHeight * kS); sgl.viewport(0, 0, sm.width, sm.height); };
   sizeS();
   let smokeA = 0, mu = [0, .05], mStr = 0;
@@ -865,10 +874,11 @@ function runPrize(P){
       if (c.dim) c.dim.style.opacity = Math.min(.84, ad * .34 + (landed && i !== WIN ? .7 : 0)).toFixed(3);
     }
   }
-  // ---- arrival ----
-  el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: "ease-out", fill: "forwards" });
+  // ---- arrival (when started) ----
+  function arrive(){
   kick.animate([{ opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 900, delay: 700, easing: "ease-out", fill: "forwards" });
   drum.animate([{ opacity: 0, transform: "translateY(30px) scale(.86)" }, { opacity: 1, transform: "none" }], { duration: 1300, delay: 250, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+  }
   // ---- motion: a real flywheel. Your flick sets the speed; friction brings it down along one smooth curve to the chosen card ----
   const START = 30.3, OVER = .34, AUTO = 2600, K = 2.6;
   let pos = START, phase = "wait", lastTile = Math.round(START), lastSnd = 0, tBorn = performance.now();
@@ -895,6 +905,7 @@ function runPrize(P){
   function frame(now){
     if (!el.isConnected) return;
     requestAnimationFrame(frame);
+    gov(now - prevNow, () => { kS *= .8; sizeS(); });
     smokeA = Math.min(1, (now - tBorn) / 900); mStr *= .95;
     if (phase === "wait") {
       pos += Math.min(50, now - prevNow) / 1000 * .22;
@@ -929,7 +940,6 @@ function runPrize(P){
       if (gloss) gloss.style.transform = `translate3d(${(a * 9).toFixed(1)}%,0,0)`; }
     drawSmoke(now); drawFx(now);
   }
-  requestAnimationFrame(frame);
   // ---- the reveal ----
   function reveal(){
     if (landed || !el.isConnected) return; landed = true; el.classList.add("won"); WC.classList.add("lit");
@@ -992,7 +1002,10 @@ function runPrize(P){
   el.addEventListener("pointerup", letGo); el.addEventListener("pointercancel", letGo);
   addEventListener("keydown", function k(e){ if ((e.key === "Escape" || e.key === "Enter") && landed) { take(); removeEventListener("keydown", k); } });
   addEventListener("resize", () => { sizeS(); sizeF(); });
-  setTimeout(() => { if (!landed && el.isConnected) { if (!gift) gift = pickGift(G); if (WIN < 0) decide(Math.round(pos)); phase = "won"; pos = WIN; reveal(); } }, 20000);   // safety net: it always lands
+  return { start(){
+    el.style.visibility = "visible"; tBorn = prevNow = performance.now(); hint.style.animation = "none"; void hint.offsetWidth; hint.style.animation = ""; arrive(); requestAnimationFrame(frame);
+    setTimeout(() => { if (!landed && el.isConnected) { if (!gift) gift = pickGift(G); if (WIN < 0) decide(Math.round(pos)); phase = "won"; pos = WIN; reveal(); } }, 20000);   // safety net: it always lands
+  } };
 }
 window.DropIntro = {
   /** Plays the intro over the page. Returns false (and calls done at once) when it can't or shouldn't run. */
@@ -1003,6 +1016,6 @@ window.DropIntro = {
   },
   skip(){ finishIntro(); },
   /** Only the welcome-gift reel, without the pack (previews and returning visitors who skipped it). */
-  prize(opts){ O = Object.assign({}, O, opts || {}); if (reduce) { if (O.prize) try { O.prize.claim(true, pickGift(O.prize.gifts && O.prize.gifts.length ? O.prize.gifts : GIFTS)); } catch {} return false; } const old = $("prize"); if (old) old.remove(); prizeShown = false; showPrize(); return true; }
+  prize(opts){ O = Object.assign({}, O, opts || {}); if (reduce) { if (O.prize) try { O.prize.claim(true, pickGift(O.prize.gifts && O.prize.gifts.length ? O.prize.gifts : GIFTS)); } catch {} return false; } const old = $("prize"); if (old) old.remove(); prizeShown = false; PZ = null; showPrize(); return true; }
 };
 })();

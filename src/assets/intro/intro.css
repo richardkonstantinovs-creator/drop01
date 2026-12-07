@@ -101,7 +101,7 @@ html.booting{overflow:hidden}
 
 /* ================= the welcome gift: sealed foil cards turning in the smoke; the light picks one, it flips to the prize =================
    Same language as the pack: the smoke shader, the holographic foil, dark ink print, warm light, glow sparks. No frames, no icons. */
-#prize{position:fixed;inset:0;z-index:59;overflow:hidden;background:var(--bg);color:#F3F1EC;font-family:Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;opacity:0}
+#prize{position:fixed;inset:0;z-index:59;overflow:hidden;background:var(--bg);color:#F3F1EC;font-family:Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #prize canvas.pz-smoke,#prize canvas.pz-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #prize canvas.pz-fx{z-index:4}
 #prize .pz-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 70% at 50% 42%,transparent 40%,rgba(0,0,0,.55))}
