@@ -565,9 +565,10 @@ html.smoky .buybar{background:#07070A;border-top-color:rgba(255,255,255,.06)}
 .ann::before{inset:auto 0 0 0;height:1px;filter:none;opacity:.55;z-index:0}
 .ann span{padding-right:48px}
 /* the headline: champagne gold with one slow sheen, instead of the rainbow */
-.hero .holo-t{background:linear-gradient(100deg,#B8925A 0%,#E9D3A6 22%,#FFF6E2 34%,#E2C48E 46%,#B38A4F 62%,#E6CC98 80%,#C9A465 100%);background-size:260% 100%;
-  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(233,205,150,.14));animation:goldSheen 7s cubic-bezier(.45,0,.25,1) infinite}
-@keyframes goldSheen{0%{background-position:100% 0}55%,100%{background-position:0% 0}}
+/* the headline: the intro's holo foil, softened to pearl (all its colours, about half their strength, lifted toward white) */
+.hero .holo-t{background:linear-gradient(rgba(255,252,246,.34),rgba(255,252,246,.34)),var(--foilW,var(--holo));background-size:100% 100%,170% 280%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:saturate(.72) drop-shadow(0 0 22px rgba(225,215,255,.12));animation:pearl 9s ease-in-out infinite alternate}
+@keyframes pearl{0%{background-position:0 0,0% 40%}100%{background-position:0 0,100% 60%}}
 .hero h1{text-shadow:none;letter-spacing:-.01em}
 .hero h1 > :first-child,.hero h1{color:#F3EEE4}
 /* a softer pool of light behind the cards */
@@ -576,17 +577,17 @@ html.smoky .buybar{background:#07070A;border-top-color:rgba(255,255,255,.06)}
 /* delivery promise: one quiet line, no box */
 .hero .promise{background:none!important;border:0!important;padding:4px 2px 0;margin:2px 0 16px;justify-content:center;text-align:center;font-size:13px;color:rgba(243,236,220,.62)}
 .hero .promise b{color:#F3EEE4;font-weight:700}
-.hero .promise .ic{width:18px;height:18px;color:#E2C48E}
+.hero .promise .ic{width:18px;height:18px;color:#EDE6DA}
 /* the three promises: one line of small caps, no tiles */
 .hero .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:20px 0 6px}
 .hero .trust div{background:none!important;border:0!important;padding:2px 8px;flex-direction:column;gap:7px;font-size:9.5px;line-height:1.45;font-family:var(--f-m);font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,236,220,.5)}
 .hero .trust div + div{border-left:1px solid rgba(243,236,220,.12)!important}
-.hero .trust .ic{width:15px;height:15px;color:#E2C48E;opacity:.85}
+.hero .trust .ic{width:15px;height:15px;color:#EDE6DA;opacity:.75}
 .hero .promise .ic{display:none}
 /* the button: cream, quieter shadow */
 .hero .cta{box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.06)}
 /* carousel dots: thin and quiet */
-.hero .dots i{opacity:.35}.hero .dots i.on{opacity:1;background:#E2C48E}
+.hero .dots i{opacity:.35}.hero .dots i.on{opacity:1;background:#EDE6DA;box-shadow:0 0 10px rgba(237,230,218,.45)}
 </style>
 <link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612081530">
 </head>
