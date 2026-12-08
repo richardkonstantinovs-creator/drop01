@@ -145,6 +145,45 @@ section{margin-top:14px}
 .o-done{display:grid;justify-items:center;gap:6px;text-align:center;padding:50px 20px}
 .o-done b{font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;text-transform:uppercase;font-size:30px}
 .o-done .btn{margin-top:12px}
+/* notifications sheet */
+.nt-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 14px}
+.nt-top h2{margin:0;font-family:var(--f-d)!important;font-variation-settings:"wdth" 76;font-weight:800!important;text-transform:uppercase;font-size:30px;line-height:.9}
+.nt-list{display:grid;gap:8px}
+.nt{position:relative;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid var(--line);overflow:hidden;transition:border-color .25s,background .25s}
+.nt::before{content:"";position:absolute;left:0;top:16px;height:30px;width:2px;border-radius:0 2px 2px 0;background:currentColor}
+.nt.w{color:#FFE7A3}.nt.b{color:#FF9AA2}.nt.n{color:#A8DCFF}
+.nt.open{background:rgba(255,255,255,.05);border-color:var(--line2)}
+.nt-h{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:0;background:none;text-align:left;color:var(--ink)}
+.nt-h .ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
+.nt-h .t{flex:1;min-width:0;font-size:14.5px;font-weight:600}
+.nt-h .t small{display:block;font-weight:500;font-size:12px;color:var(--ink3);margin-top:2px}
+.nt-h .chev{transition:transform .25s}
+.nt-h .ico.w{background:rgba(255,231,163,.09);color:#FFE7A3}.nt-h .ico.b{background:rgba(255,154,162,.1);color:#FF9AA2}.nt-h .ico.n{background:rgba(168,220,255,.09);color:#A8DCFF}
+.nt.open .nt-h .chev{transform:rotate(90deg)}
+.nt-d{display:none;padding:0 14px 14px 62px;color:var(--ink)}
+.nt.open .nt-d{display:block;animation:scrIn .25s ease}
+.nt.done{opacity:.6}.nt.done::before{opacity:.3}.nt.done .nt-h .t{text-decoration:line-through;text-decoration-color:var(--ink3)}
+.nt.done.open{opacity:1}
+.nt-p{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--ink2)}
+.nt-o{padding:10px 0;border-top:1px solid var(--line)}
+.nt-o:first-of-type{margin-top:10px}
+.nt-o b{display:block;font-size:14px}.nt-o small{display:block;font-size:12px;color:var(--ink3);margin-top:2px}
+.nt-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.nt-a .btn{text-decoration:none;text-align:center}
+.nt-f{display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.nt-f .btn{flex:1;padding:11px 8px}
+.nt-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:4px 0 0;font-size:13px}
+.nt-kv dt{color:var(--ink3)}.nt-kv dd{margin:0}
+.nt-pr{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;width:100%;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--ink)}
+.nt-pr:first-child{border-top:0}
+.nt-pr .thumb{width:40px;height:48px;border-radius:10px}
+.nt-pr b{display:block;font-size:13.5px}.nt-pr small{display:block;font-size:11.5px;color:var(--ink3)}
+.nt-pr em{font-style:normal;font-size:12px;font-weight:700}
+.nt-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:6px}
+.nt-bar i{display:block;height:100%;background:var(--foilW,var(--holo));background-size:cover}
+.nt-dh{margin:22px 2px 8px}
+.nt-empty{display:grid;justify-items:center;gap:6px;padding:40px 10px 30px;text-align:center}
+.nt-empty b{font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;text-transform:uppercase;font-size:30px}
 /* quick settings in the same light */
 .toast{width:max-content;max-width:calc(100vw - 32px);text-align:center}
 .icon-btn.paused::after{content:"";position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#FF9AA2;box-shadow:0 0 0 3px #07070A,0 0 10px rgba(255,154,162,.8)}
@@ -516,7 +555,7 @@ section{margin-top:12px}
   <header class="top"><div class="bar">
     <div class="mark">DROP/<span>01</span></div><span class="title" id="scrTitle">Today</span>
     <button class="icon-btn" id="qkBtn" aria-label="Quick settings" title="Quick settings" onclick="openQuick()"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
-    <button class="icon-btn" aria-label="Notifications" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg><b>4</b></button>
+    <button class="icon-btn" id="bellBtn" aria-label="Notifications" onclick="openNotes()"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg><b id="bellN" hidden>0</b></button>
   </div></header>
 
   <!-- ============ HOME ============ -->
@@ -538,10 +577,6 @@ section{margin-top:12px}
     </section>
 
 
-    <section class="blk">
-      <div class="blk-h"><h2>Needs you</h2><span class="cnt num" id="attN">4</span></div>
-      <div class="list att-list" id="attention"></div>
-    </section>
 
     <section class="blk">
       <div class="blk-h"><h2>On the road</h2><button class="lnk2" onclick="go('delivery')">Open route ›</button></div>
@@ -771,7 +806,7 @@ function nextDays(st){
       return { key: date + "|" + w.start, start: w.start, end: w.end, cap: w.cap, booked, closed: !!st.closed[date + "|" + w.start], late: Date.now() > start - st.cutoff * 6e4 }; }) }; });
 }
 function drawStrip(){ const st = getSet(), b = $("qkBtn");   // the settings button in the header shows a red dot while the shop is paused
-  b.classList.toggle("paused", !!st.paused); b.title = b.ariaLabel = st.paused ? "Quick settings · shop paused" : "Quick settings"; }
+  b.classList.toggle("paused", !!st.paused); b.title = b.ariaLabel = st.paused ? "Quick settings · shop paused" : "Quick settings"; try { updateBell(); } catch {} }   // (not ready yet on the first draw)
 function openQuick(){
   const st = getSet(), days = nextDays(st), cuts = CUTS.includes(st.cutoff) ? CUTS : [...CUTS, st.cutoff].sort((a, b) => a - b);
   const wr = w => `<div class="qk-wr"><input class="in" type="time" value="${w.start}" aria-label="Start"><input class="in" type="time" value="${w.end}" aria-label="End"><input class="in" inputmode="numeric" value="${w.cap}" aria-label="Orders per window"><button type="button" data-rm aria-label="Remove window">×</button></div>`;
@@ -822,15 +857,62 @@ drawStrip();
   $("monthH").textContent = d.toLocaleDateString("en-GB", { timeZone: "UTC", month: "long" }) + " so far";
   $("monthR").textContent = `1–${d.getUTCDate()} ${d.toLocaleDateString("en-GB", { timeZone: "UTC", month: "short" })}`; })();
 function openMoney(){ $("monthH").scrollIntoView({ behavior: "smooth", block: "center" }); }
-const ATT = [
-  ["w", ICON.card, "2 orders not paid yet", "#1061, #1060 · Tikkie sent 40 min ago", () => { go("orders"); setFilter("new"); }],
-  ["b", ICON.home, "Nobody home at #1053", "Yara Kok, Vinkhuizen · reschedule", () => openOrder(1053)],
-  ["w", ICON.box, "3 products running low", "Ivory Backpack sold out · Cognac Hobo · Noir Satchel", () => go("stock")],
-  ["n", ICON.warn, "Evening window almost full", "11 of 12 booked · 18:00–21:00", () => go("delivery")],
-];
-$("attN").textContent = ATT.length;
-$("attention").innerHTML = ATT.map(([k, ic, t, s], i) => `<div class="att ${k}" data-i="${i}" role="button" tabindex="0"><div class="ico ${k}">${ic}</div><div class="t">${t}<small>${s}</small></div>${ICON.chev}</div>`).join("");
-$("attention").querySelectorAll(".att").forEach(a => a.onclick = () => ATT[a.dataset.i][4]());
+/* ---------- notifications (the bell): built from the live data; "done" ones are remembered on this phone ---------- */
+const DONE_KEY = "d01.notesDone";
+const doneIds = () => { try { return JSON.parse(localStorage.getItem(DONE_KEY)) || []; } catch { return []; } };
+const setDone = ids => { try { localStorage.setItem(DONE_KEY, JSON.stringify(ids.slice(-200))); } catch {} };
+const first = c => c[0].split(" ")[0];
+const ago = at => { const n = amsParts(Date.now()), [h, m] = at.split(":").map(Number), d = (+n.hour * 60 + +n.minute) - (h * 60 + m); return d < 1 ? "just now" : d < 60 ? d + " min ago" : d < 1440 ? Math.floor(d / 60) + " h ago" : "earlier"; };
+function buildNotes(){
+  const out = [], today = isoDay(amsDate(0));
+  const unpaid = ORDERS.filter(o => !o.paid && o.st === "new");
+  if (unpaid.length) out.push({ id: "unpaid:" + unpaid.map(o => o.id).join(","), k: "w", ic: ICON.card,
+    t: unpaid.length === 1 ? "1 order not paid yet" : unpaid.length + " orders not paid yet", s: unpaid.map(o => "#" + o.id).join(", ") + " · " + unpaid[0].method + " sent " + ago(unpaid[unpaid.length - 1].at),
+    body: () => `<p class="nt-p">Waiting for the payment. Send a friendly reminder, or mark it paid once the money is in.</p>` + unpaid.map(o => `<div class="nt-o"><div><b>#${o.id} · ${esc(o.c[0])}</b><small>${eur(o.total)} · ${esc(o.method)} · ${esc(o.win)} · ordered ${ago(o.at)}</small></div>
+      <div class="nt-a"><a class="btn sm ghost" target="_blank" rel="noopener" href="${waLink(o.c, `Hi ${first(o.c)}! A small reminder about the ${o.method} for your order #${o.id} (${eur(o.total)}). Once it’s paid, we’ll bring it ${/tomorrow/i.test(o.win) ? "tomorrow" : "tonight"}.`)}">Remind</a><button class="btn sm ghost" data-paid="${o.id}">Paid ✓</button><button class="btn sm ghost" data-ord="${o.id}">Open</button></div></div>`).join(""),
+    act: ["Show in Orders", () => { closeSheet(); go("orders"); setFilter("new"); }] });
+  ORDERS.filter(o => o.st === "fail").forEach(o => out.push({ id: "fail:" + o.id, k: "b", ic: ICON.home, t: "Nobody home at #" + o.id, s: `${o.c[0]}, ${o.c[3]} · needs a new time`,
+    body: () => `<dl class="nt-kv"><dt>Customer</dt><dd>${esc(o.c[0])}</dd><dt>Address</dt><dd>${esc(o.c[1])}, ${esc(o.c[2])}</dd><dt>Was due</dt><dd>${esc(o.win)}</dd><dt>Items</dt><dd>${o.items.map(([p, q]) => `${q}× ${esc(p.name)}`).join(", ")}</dd></dl>
+      <p class="nt-p">The customer got a message with a link to pick a new time. Call if you’d rather sort it now.</p>
+      <div class="nt-a"><button class="btn sm ghost" data-resched="${o.id}">Pick new time</button><a class="btn sm ghost" href="tel:${phoneOf(o.c).replace(/\s/g, "")}">Call</a><a class="btn sm ghost" target="_blank" rel="noopener" href="${waLink(o.c, `Hi ${first(o.c)}, we just missed you with order #${o.id}. When suits you?`)}">WhatsApp</a></div>`,
+    act: ["Open order", () => openOrder(o.id)] }));
+  const low = PRODUCTS.filter(p => p.stock <= p.low).sort((a, b) => a.stock - b.stock);
+  if (low.length) out.push({ id: "low:" + low.map(p => p.id + "=" + p.stock).join(","), k: "w", ic: ICON.box,
+    t: low.length === 1 ? "1 product running low" : low.length + " products running low", s: low.map(p => p.stock ? p.name : p.name + " sold out").join(" · "),
+    body: () => low.map(p => `<button class="nt-pr" data-prod="${PRODUCTS.indexOf(p)}"><span class="thumb">${p.imgs[0] ? `<img src="${p.imgs[0]}" alt="">` : ""}</span><span><b>${esc(p.name)}</b><small>${p.sold} sold this week · alert at ${p.low}</small></span><em class="${p.stock ? "low" : "out0"}">${p.stock ? p.stock + " left" : "Sold out"}</em></button>`).join("") + `<p class="nt-p">Tap a product to add stock. Sold-out items show “Notify me” in the shop.</p>`,
+    act: ["Open Stock", () => { closeSheet(); go("stock"); }] });
+  const st = getSet(), key = today + "|18:00";
+  if (!st.closed[key]) out.push({ id: "win:" + key, k: "n", ic: ICON.warn, t: "Evening window almost full", s: "11 of 12 booked · 18:00–21:00",
+    body: () => `<div class="nt-bar"><i style="width:${11 / 12 * 100}%"></i></div><p class="nt-p">One place left tonight. Close the window to stop new orders landing in it, or leave it to fill up. Orders already in it stay.</p>
+      <div class="nt-a"><button class="btn sm ghost" data-closewin="${key}">Close for new orders</button></div>`,
+    act: ["Open route", () => { closeSheet(); go("delivery"); }] });
+  return out;
+}
+function updateBell(){ const done = doneIds(), n = buildNotes().filter(x => !done.includes(x.id)).length;
+  $("bellN").textContent = n; $("bellN").hidden = !n; $("bellBtn").ariaLabel = n ? `Notifications · ${n} new` : "Notifications"; }
+let NOTE_OPEN = null;
+function openNotes(){
+  const list = buildNotes(), done = doneIds(), act = list.filter(x => !done.includes(x.id)), old = list.filter(x => done.includes(x.id));
+  const row = (x, isDone) => `<div class="nt ${x.k} ${isDone ? "done" : ""} ${NOTE_OPEN === x.id ? "open" : ""}" data-id="${esc(x.id)}">
+      <button class="nt-h" aria-expanded="${NOTE_OPEN === x.id}"><span class="ico ${x.k}">${x.ic}</span><span class="t">${esc(x.t)}<small>${esc(x.s)}</small></span>${ICON.chev}</button>
+      <div class="nt-d">${x.body()}<div class="nt-f"><button class="btn sm nt-go">${x.act[0]}</button>${isDone ? `<button class="btn sm ghost nt-undo">Undo</button>` : `<button class="btn sm ghost nt-ok">✓ Mark as done</button>`}</div></div></div>`;
+  sheet(`<div class="nt-top"><h2 class="t">Notifications</h2>${act.length > 1 ? `<button class="lnk2" id="ntAll">Mark all as done</button>` : ""}</div>
+    ${act.length ? `<div class="nt-list">${act.map(x => row(x, false)).join("")}</div>` : `<div class="nt-empty"><b>All clear</b><span class="sub">Nothing needs you right now.</span></div>`}
+    ${old.length ? `<div class="mono nt-dh">Done</div><div class="nt-list">${old.map(x => row(x, true)).join("")}</div>` : ""}`);
+  const body = $("sheetBody"), find = el => list.find(x => x.id === el.closest(".nt").dataset.id);
+  const mark = (ids, on) => { let d = doneIds().filter(i => !ids.includes(i)); if (on) d = d.concat(ids); setDone(d); NOTE_OPEN = null; updateBell(); openNotes(); };
+  body.querySelectorAll(".nt-h").forEach(h => h.onclick = () => { const id = h.closest(".nt").dataset.id; NOTE_OPEN = NOTE_OPEN === id ? null : id;
+    body.querySelectorAll(".nt").forEach(n => { const on = n.dataset.id === NOTE_OPEN; n.classList.toggle("open", on); n.querySelector(".nt-h").setAttribute("aria-expanded", on); }); });
+  body.querySelectorAll(".nt-ok").forEach(b => b.onclick = () => { mark([find(b).id], true); toast("Marked as done"); });
+  body.querySelectorAll(".nt-undo").forEach(b => b.onclick = () => mark([find(b).id], false));
+  body.querySelectorAll(".nt-go").forEach(b => b.onclick = () => find(b).act[1]());
+  if ($("ntAll")) $("ntAll").onclick = () => { mark(act.map(x => x.id), true); toast("All marked as done"); };
+  body.querySelectorAll("[data-ord]").forEach(b => b.onclick = () => openOrder(+b.dataset.ord));
+  body.querySelectorAll("[data-paid]").forEach(b => b.onclick = () => { const o = ORDERS.find(x => x.id === +b.dataset.paid); o.paid = true; o.st = "paid"; refresh(); toast(`#${o.id} marked as paid ✓`); openNotes(); });
+  body.querySelectorAll("[data-resched]").forEach(b => b.onclick = () => reschedule(+b.dataset.resched));
+  body.querySelectorAll("[data-prod]").forEach(b => b.onclick = () => editProduct(+b.dataset.prod));
+  body.querySelectorAll("[data-closewin]").forEach(b => b.onclick = () => { const s2 = getSet(); s2.closed[b.dataset.closewin] = 1; putSet(s2); drawStrip(); updateBell(); toast("Window closed for new orders"); NOTE_OPEN = null; openNotes(); });
+}
 /* last 7 days ending today, as one soft foil line */
 const SALES = [512, 288, 301, 344, 421, 562, 486].map((v, i) => [amsDate(i - 6).toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short" }).slice(0, 3), v]);
 (() => { const W = 320, H = 64, mx = Math.max(...SALES.map(s => s[1])), mn = Math.min(...SALES.map(s => s[1])) * .7;
@@ -1051,7 +1133,7 @@ function openRouteMaps(){
 const ZONE_OF = { "9711": "Centrum", "9712": "Centrum", "9724": "Oosterpoort", "9726": "Helpman", "9742": "Paddepoel", "9741": "Selwerd", "9715": "De Hoogte", "9743": "Vinkhuizen", "9737": "Beijum", "9728": "Corpus den Hoorn", "9751": "Haren", "9752": "Haren" };
 const zoneOf = pc => ZONE_OF[pc.replace(/\s/g, "").slice(0, 4)] || "Groningen";
 const feeFor = (sub, zone) => sub >= 35 ? 0 : zone === "Haren" ? 5.95 : 3.95;
-function refresh(){ saveCatalog(); renderOrders(); renderStock(); renderCustomers(); renderRoute(); }
+function refresh(){ saveCatalog(); renderOrders(); renderStock(); renderCustomers(); renderRoute(); updateBell(); }
 
 /* ---------- order: move it along ---------- */
 function orderNext(id){
@@ -1368,7 +1450,7 @@ function sendDiscount(i){
   draw(); wire();
 }
 
-renderOrders(); renderRoute(); renderStock(); renderCustomers(); go("home"); bikeRoute();
+renderOrders(); renderRoute(); renderStock(); renderCustomers(); updateBell(); go("home"); bikeRoute();
 </script>
 <script src="../src/assets/intro/intro.js?v=202612081940"></script>
 <script>
