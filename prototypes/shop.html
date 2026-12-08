@@ -1210,9 +1210,6 @@ function openCheckout(){
   <div class="co"><div class="mono">Secure checkout · about 40 seconds</div><h1 class="display">Almost yours.</h1>
     <button class="sumtoggle" id="sumT"><span>Show order · ${(n => n + (n === 1 ? " item" : " items"))(cart.reduce((s, l) => s + l.qty, 0))}</span><span class="num" id="sumTop"></span></button>
     <div class="card summary" id="sum" hidden style="margin-top:8px"></div>
-    <div class="exp-h">Express checkout</div>
-    <div class="express" style="margin-top:0"><button class="apple" onclick="paid()">Apple Pay</button><button class="ideal" onclick="paid()">iDEAL</button></div>
-    <div class="exp-h">or fill in</div>
     <div class="box card" id="b1"><h3><em>1</em>Your details<span class="chk">✓</span></h3><div class="fgrid">
       <div><label class="f">Email — for your receipt</label><input class="field" type="email" id="em" placeholder="you@example.com" autocomplete="email"></div>
       <div><label class="f">Phone — so the courier can reach you</label><input class="field" type="tel" id="ph" placeholder="+31 6 …" autocomplete="tel"></div></div></div>
