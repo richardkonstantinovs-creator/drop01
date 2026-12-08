@@ -680,6 +680,12 @@ body.mapping .proof{opacity:0!important;transform:translate(-50%,14px)!important
 .gm-next.now{transition:none}
 .gm-next .field{height:52px;text-align:center;font-weight:700;letter-spacing:.02em}
 .gm-next .cta{height:52px;margin:0;font-size:15px}
+
+/* the line over the headline: an editorial italic serif, warm and quiet */
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-italic.woff2) format("woff2")}
+.hero .live{font-family:"Instrument Serif",Georgia,serif!important;font-style:italic;font-size:21px!important;font-weight:400;letter-spacing:.005em!important;text-transform:none!important;
+  color:rgba(243,236,220,.82)!important;gap:10px;line-height:1}
+.hero .live i{width:7px;height:7px;box-shadow:0 0 0 3px rgba(91,201,140,.16),0 0 12px rgba(91,201,140,.6)}
 </style>
 <link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612081940">
 </head>
@@ -696,7 +702,7 @@ body.mapping .proof{opacity:0!important;transform:translate(-50%,14px)!important
   <!-- ================= HOME ================= -->
   <main class="view on" id="v-home">
     <div class="hero">
-      <span class="mono live"><i></i>Open now · <span id="leftAll"></span> pieces in stock</span>
+      <span class="live"><i></i><span id="liveTx">Open now</span></span>
       <h1 class="display">Order now.<br><span class="holo-t">Have it tonight.</span></h1>
       <div class="stage" id="stage"><div class="fan" id="fan"></div><div class="dots" id="dots"></div></div>
       <div class="promise"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>
@@ -837,7 +843,11 @@ function refreshSlots(){ const was = SLOTS[co.slot] && SLOTS[co.slot][4] + SLOTS
   const k = SLOTS.findIndex(x => x[4] + x[1] === was && x[2] > 0); co.slot = k >= 0 ? k : Math.max(0, SLOTS.findIndex(x => x[2] > 0));
   if (view === "checkout" && typeof renderSlotsNow === "function") renderSlotsNow(); }
 let renderSlotsNow = null;
-function tickPromise(){ refreshSlots(); $("promise").innerHTML = promiseText(); const e = $("eta"); if (e) e.innerHTML = promiseText(); }
+function liveLine(){ const e = $("liveTx"); if (!e) return; const first = SLOTS.find(x => x[2] > 0);
+  if (!first) { e.textContent = "Open now"; return; }
+  const day = DAYS[first[0]], t = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(first[3]);
+  e.textContent = day === "Today" ? `Open now — order by ${t}` : `Open now — delivering ${day === "Tomorrow" ? "tomorrow" : day}`; }
+function tickPromise(){ refreshSlots(); liveLine(); $("promise").innerHTML = promiseText(); const e = $("eta"); if (e) e.innerHTML = promiseText(); }
 
 /* ---------- hero: holographic card fan ---------- */
 const FAN = [P[2], P[0], P[1], P[4], P[5]].filter(p => p && p.cat !== "hidden");
@@ -1339,7 +1349,7 @@ addEventListener("scroll", () => { if (sxPending) return; sxPending = true; requ
 if (QS.paused) { document.querySelector(".hero .live").hidden = true;
   document.querySelector("header.top").insertAdjacentHTML("afterend", `<div id="pausedBar" role="status"><b>Closed for orders</b><span>${esc(QS.note || "We’re not taking orders right now. Back soon!")}</span></div>`); }
 if (FREE !== 35) document.querySelectorAll(".ann span, details.faq p").forEach(el => { el.textContent = el.textContent.replace(/€35/g, "€" + String(FREE).replace(".", ",")); });
-$("leftAll").textContent = SHOWN().reduce((s, p) => s + p.stock, 0);
+
 try { const pc = localStorage.getItem("d01-pc"); if (pc) { $("pcIn").value = pc; checkPc(true); $("pcRes").hidden = true; } } catch {}
 renderFan(); renderGrid(); renderBundle(); tickPromise(); updBag();
 /* the opening intro (from the waitlist): plays on every load in this prototype; the real shop plays it once per visit */
