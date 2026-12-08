@@ -51,7 +51,7 @@ button{cursor:pointer}
 .nomatch{grid-column:1/-1;text-align:center;padding:30px 10px;color:var(--ink3)}
 .nomatch button{margin-top:12px}
 .ib{width:40px;height:40px;border-radius:13px;border:1px solid var(--line2);background:var(--card);display:grid;place-items:center;position:relative;flex:none}
-.ib.first{margin-left:auto}
+.ib.first,#bagBtn{margin-left:auto}
 .ib svg,.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ib b{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;border-radius:10px;background:var(--holo);color:#121216;font-size:11px;display:grid;place-items:center;padding:0 5px}
 .ib.bump{animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
@@ -598,7 +598,6 @@ html.smoky .buybar{background:#07070A;border-top-color:rgba(255,255,255,.06)}
     <button class="mark" onclick="go('home')">DROP/<span>01</span></button>
     <span class="where" id="where"></span>
     <label class="sbox" for="q"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="Search products" autocomplete="off" enterkeyhint="search" aria-label="Search products"><button type="button" id="qx">Cancel</button></label>
-    <button class="ib first" aria-label="Search" onclick="openSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
     <button class="ib" id="bagBtn" aria-label="Bag" onclick="openCart()"><svg viewBox="0 0 24 24"><path d="M2.5 4h2.4l2.3 10.4a1.6 1.6 0 0 0 1.6 1.3h8.5a1.6 1.6 0 0 0 1.5-1.2L20.8 8H5.8"/><circle cx="9.6" cy="19.6" r="1.4"/><circle cx="17" cy="19.6" r="1.4"/></svg><b id="cartN">0</b></button>
   </header>
 
