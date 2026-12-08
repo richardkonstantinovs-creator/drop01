@@ -494,6 +494,12 @@ details.faq summary::after{color:#FFE7A3}
 /* the strip: the foil's glitter, shrunk this small, read as tiny letters between the words, so the strip shows the foil softened (colour, no glitter) */
 .ann{position:relative;isolation:isolate;background:none}
 .ann::before{content:"";position:absolute;inset:-6px;z-index:-1;background:var(--foilW,var(--holo));background-size:cover;background-position:50% 50%;filter:blur(3px) saturate(1.1)}
+
+/* iPhone Safari enlarges text in very wide blocks on its own ("text autosizing"), unevenly: in the running strip some words came out big
+   and some small. Turned off, and the strip's text is one larger size everywhere. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.ann{font-size:12px;padding:8px 0;font-weight:600}
+.ann span{padding-right:44px}
 </style>
 <link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612081530">
 </head>
