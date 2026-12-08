@@ -1058,16 +1058,69 @@ function* runPrize(P){                                // a generator: it is buil
     const fly = WF.cloneNode(true); fly.classList.add("pz-fly");
     Object.assign(fly.style, { position: "fixed", inset: "auto", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", transform: "none", margin: 0, zIndex: 6, visibility: "visible", boxShadow: "0 0 34px rgba(255,231,163,.45),0 18px 40px rgba(0,0,0,.5)" });
     el.appendChild(fly); WC.style.opacity = 0;
-    const dx = tr.left + tr.width / 2 - (r.left + r.width / 2), dy = tr.top + tr.height / 2 - (r.top + r.height / 2), sc = 26 / r.width;
+    const sc = 26 / r.width;
     q(".pz-stage").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: "ease-in", fill: "forwards" });
     el.style.background = "transparent";
     for (const n of [sm, q(".pz-vig"), fx]) n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, delay: 250, easing: "ease-out", fill: "forwards" });
     liftCurtain(150);
-    fly.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx * .4}px,${dy * .3 - 70}px) scale(.62) rotate(-10deg)`, opacity: 1, offset: .5 },
-      { transform: `translate(${dx}px,${dy}px) scale(${sc}) rotate(-22deg)`, opacity: .4 }], { duration: 900, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" })
-      .finished.then(() => { fly.remove(); el.style.visibility = "hidden"; try { two ? P.arrived(gift) : P.claim(false, gift); } catch (e) { console.error(e); }
+    // the flight, in three beats: the card charges up (lifts, glows, light gathers into it), swoops in one spinning arc into the bag
+    // trailing light, and hits it: a flash, two rings and a spray of sparks around the bag, which kicks
+    const LIFT = 340, FLY = 780, x0 = r.left + r.width / 2, y0 = r.top + r.height / 2, x1 = tr.left + tr.width / 2, y1 = tr.top + tr.height / 2;
+    const kx = x0 - r.width * .7, ky = y1 + (y0 - y1) * .18;           // the arc's pull: out to the left and up, then across into the bag
+    const dpr = Math.min(2, devicePixelRatio || 1), tc = document.createElement("canvas"), tg = tc.getContext("2d");
+    tc.width = innerWidth * dpr; tc.height = innerHeight * dpr;
+    Object.assign(tc.style, { position: "fixed", inset: 0, width: "100%", height: "100%", zIndex: 2147483000, pointerEvents: "none" });
+    document.body.appendChild(tc);
+    const spr = PCOLS.map(glowSprite), gold = glowSprite("#FFE7A3"), pts = [], rings = [];
+    let flash = 0, hit = false, lx = x0, ly = y0;
+    const emit = (x, y, vx, vy, life, size, img) => pts.push({ x, y, vx, vy, life, max: life, size, img: img || spr[Math.random() * spr.length | 0] });
+    const T0 = performance.now();
+    fly.style.transition = "none";
+    const step = now => {
+      const t = now - T0;
+      if (t < LIFT) {                                                   // charge
+        const u = t / LIFT, e = 1 - Math.pow(1 - u, 3);
+        fly.style.transform = `translate3d(0,${-14 * e}px,0) scale(${1 + .1 * e}) rotate(${-5 * e}deg)`;
+        fly.style.boxShadow = `0 0 ${34 + 50 * e}px rgba(255,231,163,${.45 + .4 * e}),0 18px 40px rgba(0,0,0,.5)`;
+        for (let k = 0; k < 3; k++) { const a = Math.random() * 6.283, d = r.width * (.8 + Math.random() * .5);
+          emit(x0 + Math.cos(a) * d, y0 + Math.sin(a) * d, -Math.cos(a) * d / 300, -Math.sin(a) * d / 300, 300, 10 + Math.random() * 10); }
+      } else if (t < LIFT + FLY) {                                      // swoop
+        const u = (t - LIFT) / FLY, e = u * u * (1.6 - .6 * u), m = 1 - e;   // accelerates into the bag
+        const x = m * m * x0 + 2 * m * e * kx + e * e * x1, y = m * m * (y0 - 14) + 2 * m * e * ky + e * e * y1;
+        const s = (1.1 + (sc - 1.1) * Math.pow(u, 1.4)), rot = -5 - 355 * e;
+        fly.style.transform = `translate3d(${x - x0}px,${y - y0}px,0) scale(${s}) rotate(${rot}deg)`;
+        fly.style.opacity = u > .9 ? (1 - u) * 10 : 1;
+        const n = 6 + (u * 8 | 0);
+        for (let k = 0; k < n; k++) { const f = k / n, px = lx + (x - lx) * f, py = ly + (y - ly) * f;
+          emit(px + (Math.random() - .5) * 10, py + (Math.random() - .5) * 10, (Math.random() - .5) * .06, (Math.random() - .5) * .06 + .02, 380 + Math.random() * 300, 4 + 8 * (1 - u) + Math.random() * 6); }
+        lx = x; ly = y;
+      } else if (!hit) {                                                // impact
+        hit = true; fly.style.opacity = 0; flash = 1;
+        rings.push({ t: 0, d: 0, w: 5, max: 90 }, { t: 0, d: 120, w: 3, max: 150 });
+        for (let k = 0; k < 70; k++) { const a = Math.random() * 6.283, v = .15 + Math.random() * .55;
+          emit(x1, y1, Math.cos(a) * v, Math.sin(a) * v, 500 + Math.random() * 500, 8 + Math.random() * 14, k % 3 ? null : gold); }
+        try { sfx.sparkle(); } catch {} vib([18, 24, 40]);
+        if (tgt && tgt.animate) tgt.animate([{ transform: "scale(1)", boxShadow: "0 0 0 rgba(255,231,163,0)" },
+          { transform: "scale(1.5) rotate(-8deg)", boxShadow: "0 0 40px rgba(255,231,163,.9)", offset: .25 }, { transform: "scale(.88) rotate(4deg)", offset: .55 },
+          { transform: "scale(1.06)", offset: .78 }, { transform: "scale(1)", boxShadow: "0 0 0 rgba(255,231,163,0)" }], { duration: 750, easing: "ease-out" });
+        el.style.visibility = "hidden"; try { two ? P.arrived(gift) : P.claim(false, gift); } catch (e) { console.error(e); }
         // the scene is taken down a moment later, in pieces, so the shop's first frames stay smooth
-        setTimeout(() => { try { const x = sgl && sgl.getExtension("WEBGL_lose_context"); x && x.loseContext(); } catch {} reel.textContent = ""; setTimeout(() => el.remove(), 250); }, 700); });
+        setTimeout(() => { try { const x = sgl && sgl.getExtension("WEBGL_lose_context"); x && x.loseContext(); } catch {} reel.textContent = ""; setTimeout(() => el.remove(), 250); }, 700);
+      }
+      // draw the light
+      tg.setTransform(dpr, 0, 0, dpr, 0, 0); tg.clearRect(0, 0, innerWidth, innerHeight); tg.globalCompositeOperation = "lighter";
+      for (let k = pts.length - 1; k >= 0; k--) { const p = pts[k]; p.life -= 16; if (p.life <= 0) { pts.splice(k, 1); continue; }
+        p.x += p.vx * 16; p.y += p.vy * 16; p.vx *= .97; p.vy *= .97; const a = p.life / p.max;
+        tg.globalAlpha = a; const z = p.size * (.5 + .5 * a); tg.drawImage(p.img, p.x - z / 2, p.y - z / 2, z, z); }
+      for (const g of rings) { g.t += 16; const u = (g.t - g.d) / 520; if (u <= 0 || u >= 1) continue;
+        tg.globalAlpha = (1 - u) * .9; tg.strokeStyle = "#FFE7A3"; tg.lineWidth = g.w * (1 - u) + .5;
+        tg.beginPath(); tg.arc(x1, y1, 10 + g.max * (1 - Math.pow(1 - u, 3)), 0, 6.283); tg.stroke(); }
+      if (flash > 0) { tg.globalAlpha = flash; const z = 220 * (1.4 - flash * .4); tg.drawImage(gold, x1 - z / 2, y1 - z / 2, z, z); flash -= .06; }
+      tg.globalAlpha = 1;
+      if (!hit || pts.length || flash > 0 || rings.some(g => g.t - g.d < 520)) requestAnimationFrame(step); else tc.remove();
+    };
+    try { sfx.whoosh(); } catch {}
+    requestAnimationFrame(step);
   }
   cta.addEventListener("click", take);
   // ---- the finger ----
