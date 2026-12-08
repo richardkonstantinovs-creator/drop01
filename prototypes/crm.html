@@ -276,6 +276,24 @@ html.locked,html.locked body{overflow:hidden}
 .qk-wr{margin-bottom:8px}
 .qk-wr button{height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);color:var(--ink2);font-size:18px}
 .qk-save{display:block;width:100%;margin-top:18px;padding:14px;font-size:15px;border-radius:14px}
+
+/* categories, description and details in the product editor */
+.chip.add{border-style:dashed;opacity:.85}
+.catnew{display:flex;gap:8px;margin-top:8px}.catnew .in{flex:1}
+.catman{margin-top:8px;display:grid;gap:6px}
+.crow,.srow{display:flex;gap:6px;align-items:center}
+.crow .in{flex:1}.crow .sub{min-width:18px;text-align:center}
+.srow .in:first-child{flex:0 0 38%}.srow .in:nth-child(2){flex:1}
+.srow .x,.crow .x{flex:none}
+.lnk{display:inline-block;margin-top:8px;padding:0;border:0;background:none;color:var(--ink2);font:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.in.ta{min-height:84px;resize:vertical;line-height:1.45;padding-top:10px}
+
+.crow .x.sure{width:auto;padding:0 10px;background:rgba(229,96,106,.16);color:#F08A92;border-color:rgba(229,96,106,.4);font-size:12px;font-weight:700}
+
+.crow .x,.srow .x{width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);background:none;color:var(--ink3);font-size:18px;flex:none;cursor:pointer}
+.crow .x:disabled{opacity:.3}
+.crow .in,.srow .in{padding:10px}
+.catnew[hidden],.catman[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -408,19 +426,32 @@ const ICON = {
 
 /* ---------- fake data ---------- */
 const PRODUCTS = [
-  { id: "P1", name: "Item 01", cat: "best", price: 34.95, cost: 19.5, low: 10, sold: 31, vars: [{ n: "S", s: 12 }, { n: "M", s: 15 }, { n: "L", s: 15 }, { n: "XL", s: 0 }] },
-  { id: "P2", name: "Item 02", cat: "new", price: 24.95, cost: 11.2, low: 10, sold: 27, vars: [{ n: "One size", s: 6 }] },
-  { id: "P3", name: "Item 03", cat: "best", price: 49.0, cost: 28.0, low: 8, sold: 19, vars: [{ n: "Holo edition", s: 18 }] },
-  { id: "P4", name: "Item 04", cat: "new", price: 19.95, cost: 8.9, low: 6, sold: 22, vars: [{ n: "S", s: 0 }, { n: "M", s: 0 }, { n: "L", s: 0 }] },
-  { id: "P5", name: "Item 05", cat: "gift", price: 12.5, cost: 4.1, low: 12, sold: 14, vars: [{ n: "Gift box", s: 4 }] },
-  { id: "P6", name: "Item 06", cat: "gift", price: 9.95, cost: 3.6, low: 20, sold: 9, vars: [{ n: "Mini", s: 77 }] },
+  { id: "P1", name: "Navy Tote", cat: "best", price: 59.95, cost: 27.5, low: 10, sold: 31, vars: [{ n: "One size", s: 42 }], imgs: ["img/bag1-1.webp", "img/bag1-2.webp", "img/bag1-3.webp"],
+    desc: "A structured everyday tote in smooth navy leather. Roomy enough for a laptop, neat enough for dinner after.", spec: [["Material", "Smooth leather"], ["Size", "38 × 28 × 14 cm"], ["Handles", "Double, 24 cm drop"], ["Inside", "Zip pocket + 2 slip pockets"]] },
+  { id: "P2", name: "Cognac Hobo", cat: "new", price: 49.95, cost: 21.0, low: 10, sold: 27, vars: [{ n: "One size", s: 6 }], imgs: ["img/bag2-1.webp", "img/bag2-2.webp", "img/bag2-3.webp"],
+    desc: "Soft, slouchy and warm-toned. Grain leather that gets softer with every wear, finished with gold-tone hardware.", spec: [["Material", "Grain leather"], ["Size", "34 × 30 × 12 cm"], ["Handles", "Shoulder, 26 cm drop"], ["Closure", "Zip"]] },
+  { id: "P3", name: "Sky Top-Handle", cat: "best", price: 69.0, cost: 32.0, low: 8, sold: 19, vars: [{ n: "One size", s: 18 }], imgs: ["img/bag3-1.webp", "img/bag3-2.webp", "img/bag3-3.webp"],
+    desc: "A crisp top-handle bag in pale sky blue. Saffiano-texture leather that keeps its shape and shrugs off scratches.", spec: [["Material", "Saffiano-texture leather"], ["Size", "32 × 24 × 15 cm"], ["Extras", "Removable strap + tag"], ["Closure", "Zip"]] },
+  { id: "P4", name: "Ivory Backpack", cat: "new", price: 44.95, cost: 18.5, low: 6, sold: 22, vars: [{ n: "One size", s: 0 }], imgs: ["img/bag4-1.webp", "img/bag4-2.webp", "img/bag4-3.webp"],
+    desc: "A minimal backpack in ivory vegan leather, with a drawstring top under a flap that clips shut.", spec: [["Material", "Vegan leather"], ["Size", "26 × 32 × 12 cm"], ["Straps", "Adjustable"], ["Closure", "Drawstring + flap"]] },
+  { id: "P5", name: "Noir Satchel", cat: "gift", price: 54.95, cost: 24.0, low: 12, sold: 14, vars: [{ n: "One size", s: 4 }], imgs: ["img/bag5-1.webp", "img/bag5-2.webp", "img/bag5-3.webp"],
+    desc: "A clean black satchel with a belted front and a firm base that stands on its own. Goes with everything.", spec: [["Material", "Smooth leather"], ["Size", "30 × 24 × 16 cm"], ["Carry", "Top handles + strap"], ["Closure", "Zip"]] },
+  { id: "P6", name: "Bordeaux Tote", cat: "gift", price: 39.95, cost: 17.0, low: 20, sold: 9, vars: [{ n: "One size", s: 77 }], imgs: ["img/bag6-1.png", "img/bag6-2.png", "img/bag6-3.png"],
+    desc: "Our everyday tote in deep bordeaux. The same roomy shape as the Navy Tote, in a richer colour.", spec: [["Material", "Smooth leather"], ["Size", "38 × 28 × 14 cm"], ["Handles", "Double, 24 cm drop"], ["Inside", "Zip pocket + 2 slip pockets"]] }
 ];
-/* the shop preview reads the same catalogue (names, prices, variants, photos) from this browser's storage */
+/* shop categories: the owner's own list (key + label); the shop preview reads it from this browser's storage */
+const CATS_KEY = "d01.cats";
+let CATS = (() => { try { const c = JSON.parse(localStorage.getItem(CATS_KEY) || "null"); if (Array.isArray(c) && c.length) return c; } catch {}
+  return [{ k: "new", l: "New" }, { k: "best", l: "Bestsellers" }, { k: "gift", l: "Gifts" }]; })();
+const saveCats = () => { try { localStorage.setItem(CATS_KEY, JSON.stringify(CATS)); } catch {} };
+const catLabel = k => (CATS.find(c => c.k === k) || {}).l || k;
+const catKey = l => { const base = String(l).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cat"; let k = base, i = 2; while (CATS.some(c => c.k === k)) k = base + "-" + i++; return k; };
+/* the shop preview reads the same catalogue (names, prices, variants, photos, description, specs) from this browser's storage */
 const CAT_KEY = "d01.catalog";
 try { const saved = JSON.parse(localStorage.getItem(CAT_KEY) || "null");
   if (Array.isArray(saved)) saved.forEach(c => { const p = PRODUCTS.find(x => x.id === c.id); if (p) Object.assign(p, c); else if (/^P\d+$/.test(c.id)) PRODUCTS.push(c); });
 } catch {}
-PRODUCTS.forEach(p => { p.imgs = p.imgs || []; p.cat = p.cat || "new"; p.stock = p.vars.reduce((t, v) => t + v.s, 0); });
+PRODUCTS.forEach(p => { p.imgs = p.imgs || []; p.cat = p.cat || CATS[0].k; p.desc = p.desc || ""; p.spec = p.spec || []; p.stock = p.vars.reduce((t, v) => t + v.s, 0); });
 const varText = p => p.vars.map(v => v.n).join(" · ");
 /* orders change p.stock; spread that change over the variants (sales take from the first ones that have stock) */
 function fitVars(p){
@@ -430,7 +461,7 @@ function fitVars(p){
 }
 function saveCatalog(){
   PRODUCTS.forEach(fitVars);
-  try { localStorage.setItem(CAT_KEY, JSON.stringify(PRODUCTS.map(({ id, name, cat, price, cost, low, sold, vars, imgs }) => ({ id, name, cat, price, cost, low, sold, vars, imgs })))); return true; }
+  try { localStorage.setItem(CAT_KEY, JSON.stringify(PRODUCTS.map(({ id, name, cat, price, cost, low, sold, vars, imgs, desc, spec }) => ({ id, name, cat, price, cost, low, sold, vars, imgs, desc, spec })))); return true; }
   catch { toast("Not enough room for these photos on this phone. Remove one or use smaller photos."); return false; }
 }
 const CUSTOMERS = [
@@ -571,7 +602,7 @@ $("dateLine").textContent = new Date().toLocaleDateString("en-GB", { weekday: "l
 const ATT = [
   ["w", ICON.card, "2 orders not paid yet", "#1061, #1060 · Tikkie sent 40 min ago", () => { go("orders"); setFilter("new"); }],
   ["b", ICON.home, "1 delivery failed — nobody home", "#1053 · Yara Kok, Vinkhuizen", () => openOrder(1053)],
-  ["w", ICON.box, "3 products running low", "Item 02 · Item 05 · Item 04 sold out", () => go("stock")],
+  ["w", ICON.box, "3 products running low", "Cognac Hobo · Noir Satchel · Ivory Backpack sold out", () => go("stock")],
   ["n", ICON.warn, "Evening window almost full", "11 of 12 slots booked · 18:00–21:00", () => go("delivery")],
 ];
 $("attention").innerHTML = ATT.map(([k, ic, t, s], i) => `<div class="att" data-i="${i}" role="button"><div class="ico ${k}">${ic}</div><div class="t">${t}<small>${s}</small></div>${ICON.chev}</div>`).join("");
@@ -724,7 +755,7 @@ function renderStock(){
   $("prods").querySelectorAll(".prod").forEach(r => r.onclick = () => editProduct(+r.dataset.i));
 }
 $("pq").oninput = renderStock;
-$("pos").innerHTML = [["Item 04 × 40", "Supplier A · Rotterdam", "arrives Tue 13 Oct", "€356"], ["Item 02 × 60", "Supplier B · Antwerp", "ordered · awaiting date", "€672"]]
+$("pos").innerHTML = [["Ivory Backpack × 40", "Supplier A · Rotterdam", "arrives Tue 13 Oct", "€356"], ["Cognac Hobo × 60", "Supplier B · Antwerp", "ordered · awaiting date", "€672"]]
   .map(([a, b, c, d]) => `<div class="att"><div class="ico n">${ICON.box}</div><div class="t">${a}<small>${b} · ${c}</small></div><span class="num" style="font-weight:700">${d}</span></div>`).join("");
 
 /* ---------- customers ---------- */
@@ -865,11 +896,17 @@ function shrinkPhoto(file){
 }
 function editProduct(i){
   const p = i == null ? null : PRODUCTS[i];
-  const ed = { imgs: p ? [...p.imgs] : [], vars: p ? p.vars.map(v => ({ ...v })) : [{ n: "One size", s: 0 }], cat: p ? p.cat : "new" };
+  const ed = { imgs: p ? [...p.imgs] : [], vars: p ? p.vars.map(v => ({ ...v })) : [{ n: "One size", s: 0 }], cat: p ? p.cat : CATS[0].k, spec: p ? (p.spec || []).map(r => [...r]) : [["Material", ""], ["Size", ""]] };
   sheet(`<h2 style="margin:0 0 2px;font-size:22px">${p ? esc(p.name) : "New product"}</h2><div class="sub">${p ? "Change photos, price, variants or stock." : "It shows in the shop as soon as you save."}</div>
-    <label class="fl"><span>Name</span><input class="in" id="epN" value="${p ? esc(p.name) : ""}" placeholder="e.g. Item 07"></label>
+    <label class="fl"><span>Name</span><input class="in" id="epN" value="${p ? esc(p.name) : ""}" placeholder="e.g. Olive Crossbody"></label>
     <div class="fl"><span>Photos <small class="sub" style="font-weight:500">· the first one is the main photo in the shop</small></span><div class="photos" id="epPh"></div></div>
-    <div class="fl"><span>Shop section</span><div class="chips in-sheet" id="epCat">${[["new", "New"], ["best", "Bestseller"], ["gift", "Gift"]].map(([k, l]) => `<button class="chip" data-c="${k}" aria-pressed="${k === ed.cat}">${l}</button>`).join("")}</div></div>
+    <div class="fl"><span>Category <small class="sub" style="font-weight:500">· where it shows in the shop</small></span><div class="chips in-sheet" id="epCat"></div>
+      <div class="catnew" id="epCatNew" hidden><input class="in" id="epCatIn" placeholder="e.g. Backpacks" maxlength="24"><button class="btn" id="epCatAdd">Add</button></div>
+      <div class="catman" id="epCatMan" hidden></div>
+      <button class="lnk" id="epCatEdit">Rename or remove categories</button></div>
+    <label class="fl"><span>Description <small class="sub" style="font-weight:500">· shown under Details</small></span><textarea class="in ta" id="epD" rows="3" maxlength="600" placeholder="What it is, what it’s made of, why it’s nice.">${p ? esc(p.desc || "") : ""}</textarea></label>
+    <div class="fl"><span>Details <small class="sub" style="font-weight:500">· e.g. Material, Size, Closure</small></span><div id="epSpec"></div>
+      <button class="btn ghost" id="epAddS" style="margin-top:8px">+ Add detail</button></div>
     <div class="two"><label class="fl"><span>Price (incl. BTW)</span><input class="in" id="epP" inputmode="decimal" value="${p ? p.price.toFixed(2).replace(".", ",") : ""}" placeholder="29,95"></label>
       <label class="fl"><span>Your cost</span><input class="in" id="epC" inputmode="decimal" value="${p ? p.cost.toFixed(2).replace(".", ",") : ""}" placeholder="12,00"></label></div>
     <div class="sub" id="epM" style="margin-top:6px"></div>
@@ -904,7 +941,39 @@ function editProduct(i){
     upd();
   };
   $("epAddV").onclick = () => { ed.vars.push({ n: "", s: 0 }); drawVars(); $("epVars").lastElementChild.querySelector("input").focus(); };
-  $("epCat").querySelectorAll(".chip").forEach(b => b.onclick = () => { ed.cat = b.dataset.c; $("epCat").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  // categories: pick one, add a new one, rename or remove (products in a removed category move to the first one left)
+  const drawCats = () => {
+    $("epCat").innerHTML = CATS.map(c => `<button class="chip" data-c="${esc(c.k)}" aria-pressed="${c.k === ed.cat}">${esc(c.l)}</button>`).join("") + `<button class="chip add" id="epCatPlus">+ New category</button>`;
+    $("epCat").querySelectorAll("[data-c]").forEach(b => b.onclick = () => { ed.cat = b.dataset.c; drawCats(); });
+    $("epCatPlus").onclick = () => { $("epCatNew").hidden = false; $("epCatIn").focus(); };
+    if (!$("epCatMan").hidden) drawCatMan();
+  };
+  const drawCatMan = () => {
+    $("epCatMan").innerHTML = CATS.map((c, k) => `<div class="crow"><input class="in" data-cl="${k}" value="${esc(c.l)}" maxlength="24"><span class="sub">${PRODUCTS.filter(x => x.cat === c.k).length}</span><button class="x" data-cx="${k}" ${CATS.length > 1 ? "" : "disabled"} aria-label="Remove category">×</button></div>`).join("");
+    $("epCatMan").querySelectorAll("[data-cl]").forEach(x => x.onchange = () => { const v = x.value.trim(); if (!v) { x.value = CATS[x.dataset.cl].l; return; } CATS[x.dataset.cl].l = v; saveCats(); drawCats(); refresh(); toast("Category renamed"); });
+    $("epCatMan").querySelectorAll("[data-cx]").forEach(x => x.onclick = () => { const c = CATS[x.dataset.cx], n = PRODUCTS.filter(q => q.cat === c.k).length;
+      // two taps: the first turns × into "Remove?", the second removes; it turns back after 3 s
+      if (!x.classList.contains("sure")) { x.classList.add("sure"); x.textContent = "Remove?"; clearTimeout(x._t);
+        x._t = setTimeout(() => { x.classList.remove("sure"); x.textContent = "×"; }, 3000);
+        if (n) toast(`${n} product${n > 1 ? "s" : ""} will move to “${CATS.find(q => q !== c).l}”`); return; }
+      CATS = CATS.filter(q => q !== c); const to = CATS[0].k; PRODUCTS.forEach(q => { if (q.cat === c.k) q.cat = to; }); if (ed.cat === c.k) ed.cat = to;
+      saveCats(); saveCatalog(); drawCats(); refresh(); toast("Category removed"); });
+  };
+  $("epCatEdit").onclick = () => { const m = $("epCatMan"); m.hidden = !m.hidden; if (!m.hidden) drawCatMan(); };
+  const addCat = () => { const l = $("epCatIn").value.trim(); if (!l) return toast("Type a name for the category");
+    if (CATS.some(c => c.l.toLowerCase() === l.toLowerCase())) return toast("That category already exists");
+    const k = catKey(l); CATS.push({ k, l }); saveCats(); ed.cat = k; $("epCatIn").value = ""; $("epCatNew").hidden = true; drawCats(); toast(`“${l}” added`); };
+  $("epCatAdd").onclick = addCat; $("epCatIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addCat(); } };
+  drawCats();
+  // details: label + value rows
+  const drawSpec = () => {
+    $("epSpec").innerHTML = ed.spec.map((r, k) => `<div class="srow"><input class="in" data-sk="${k}" value="${esc(r[0])}" placeholder="Material"><input class="in" data-sv="${k}" value="${esc(r[1])}" placeholder="Smooth leather"><button class="x" data-sx="${k}" aria-label="Remove detail">×</button></div>`).join("");
+    $("epSpec").querySelectorAll("[data-sk]").forEach(x => x.oninput = () => { ed.spec[x.dataset.sk][0] = x.value; });
+    $("epSpec").querySelectorAll("[data-sv]").forEach(x => x.oninput = () => { ed.spec[x.dataset.sv][1] = x.value; });
+    $("epSpec").querySelectorAll("[data-sx]").forEach(x => x.onclick = () => { ed.spec.splice(+x.dataset.sx, 1); drawSpec(); });
+  };
+  $("epAddS").onclick = () => { ed.spec.push(["", ""]); drawSpec(); $("epSpec").lastElementChild.querySelector("input").focus(); };
+  drawSpec();
   $("epP").oninput = upd; $("epC").oninput = upd; drawPh(); drawVars();
   $("epGo").onclick = () => {
     const n = $("epN").value.trim(), pr = num("epP");
@@ -912,7 +981,8 @@ function editProduct(i){
     const vars = ed.vars.map(v => ({ n: v.n.trim(), s: v.s })).filter(v => v.n);
     if (!vars.length) return toast("Give the variant a name, e.g. One size");
     if (new Set(vars.map(v => v.n.toLowerCase())).size < vars.length) return toast("Two variants have the same name");
-    const data = { name: n, cat: ed.cat, price: pr, cost: num("epC"), vars, imgs: ed.imgs, stock: vars.reduce((t, v) => t + v.s, 0) };
+    const data = { name: n, cat: ed.cat, price: pr, cost: num("epC"), vars, imgs: ed.imgs, stock: vars.reduce((t, v) => t + v.s, 0),
+      desc: $("epD").value.trim(), spec: ed.spec.map(([k, v]) => [k.trim(), v.trim()]).filter(([k, v]) => k && v) };
     const before = p ? { ...p } : null;
     if (p) Object.assign(p, data); else PRODUCTS.push({ id: "P" + (PRODUCTS.length + 1), low: 5, sold: 0, ...data });
     if (!saveCatalog()) { if (p) Object.assign(p, before); else PRODUCTS.pop(); return; }
@@ -1016,8 +1086,11 @@ function importPreview(file, plan){
     <button class="btn ghost" style="width:100%;margin-top:8px;padding:13px" id="impBack">Choose another file</button>`);
   $("impBack").onclick = importSheet;
   if (good.length) $("impGo").onclick = () => {
-    const cats = { new: "new", bestseller: "best", bestsellers: "best", best: "best", gift: "gift", gifts: "gift" };
-    good.forEach(g => { const cat = cats[g.section.toLowerCase()] || null;
+    const alias = { bestseller: "best", bestsellers: "best", gifts: "gift" };
+    const catFor = sec => { const t = String(sec || "").trim(); if (!t) return null; const lo = t.toLowerCase();
+      const hit = CATS.find(c => c.l.toLowerCase() === lo || c.k === lo || c.k === alias[lo]); if (hit) return hit.k;
+      const k = catKey(t); CATS.push({ k, l: t }); saveCats(); return k; };          // a section we don't have yet becomes a new category
+    good.forEach(g => { const cat = catFor(g.section);
       if (g.old) { const p = g.old;
         if (p.vars.length === 1 && g.variants[0].n && /^(one size|default)$/i.test(p.vars[0].n)) p.vars[0].n = g.variants[0].n;
         g.variants.forEach(v => { const n = v.n || p.vars[0].n, hit = p.vars.find(x => x.n.toLowerCase() === n.toLowerCase()) || (!v.n && p.vars.length === 1 ? p.vars[0] : null);
@@ -1026,7 +1099,7 @@ function importPreview(file, plan){
         if (!p.imgs.length) p.imgs = g.photos.map(photoUrl);
         p.stock = p.vars.reduce((t, v) => t + v.s, 0); }
       else { const vars = g.variants.map(v => ({ n: v.n || "One size", s: v.s || 0 }));
-        PRODUCTS.push({ id: "P" + (PRODUCTS.length + 1), name: g.name, cat: cat || "new", price: g.price, cost: g.cost || 0, low: 5, sold: 0, vars, imgs: g.photos.map(photoUrl), stock: vars.reduce((t, v) => t + v.s, 0) }); } });
+        PRODUCTS.push({ id: "P" + (PRODUCTS.length + 1), name: g.name, cat: cat || CATS[0].k, price: g.price, cost: g.cost || 0, low: 5, sold: 0, vars, imgs: g.photos.map(photoUrl), stock: vars.reduce((t, v) => t + v.s, 0) }); } });
     if (!saveCatalog()) return;
     refresh(); closeSheet(); toast(`${nNew ? nNew + " added" : ""}${nNew && nUpd ? " · " : ""}${nUpd ? nUpd + " updated" : ""} ✓ · in the shop now`);
   };

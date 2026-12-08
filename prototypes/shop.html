@@ -865,7 +865,7 @@ try { const C = JSON.parse(catRaw || "null");
   if (Array.isArray(C)) C.forEach(c => { const id = +String(c.id).replace(/\D/g, ""); if (!id || !Array.isArray(c.vars)) return;
     let p = P[id - 1]; if (!p) p = P[id - 1] = { id, run: 0, likes: 0, colors: ["#16161B"], sh: "50%", rot: 0 };
     const vars = c.vars.filter(v => v.n);
-    Object.assign(p, { name: c.name, price: c.price, cat: c.cat || p.cat || "new", imgs: c.imgs && c.imgs.length ? c.imgs : (p.imgs || []),
+    Object.assign(p, { name: c.name, price: c.price, cat: c.cat || p.cat || "new", imgs: c.imgs && c.imgs.length ? c.imgs : (p.imgs || []), desc: c.desc != null ? c.desc : p.desc, spec: Array.isArray(c.spec) ? c.spec : p.spec,
       sizes: vars.length ? vars.map(v => v.n) : ["One size"], out: vars.filter(v => !v.s).map(v => v.n), stock: vars.reduce((t, v) => t + v.s, 0) });
     p.run = Math.max(p.run, p.stock + (c.sold || 0), 1);
     if (p.imgs.length) p.colors = [null]; });
@@ -873,7 +873,8 @@ try { const C = JSON.parse(catRaw || "null");
 for (let k = 0; k < P.length; k++) if (!P[k]) P[k] = { id: k + 1, name: "", price: 0, stock: 0, run: 1, likes: 0, sizes: ["One size"], out: [], colors: [null], sh: "50%", rot: 0, cat: "hidden" };
 const SHOWN = () => P.filter(p => p.cat !== "hidden");
 /* came back to this tab after changing products in the CRM: show the new catalogue (only while the bag is empty) */
-const catCheck = () => { try { if ((localStorage.getItem(CAT_KEY) || "") !== catRaw && !cart.length) location.reload(); } catch {} };
+const catsRaw = (() => { try { return localStorage.getItem("d01.cats") || ""; } catch { return ""; } })();
+const catCheck = () => { try { if (((localStorage.getItem(CAT_KEY) || "") !== catRaw || (localStorage.getItem("d01.cats") || "") !== catsRaw) && !cart.length) location.reload(); } catch {} };
 addEventListener("pageshow", e => { if (e.persisted) catCheck(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) catCheck(); });
 const BUNDLE = { ids: [1, 3, 6], off: .15 };
@@ -934,6 +935,9 @@ function setFan(i){
   st.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) setFan(fanI + (dx < 0 ? 1 : -1)); x0 = null; }); })();
 
 /* ---------- home ---------- */
+/* the owner's categories from the dashboard preview (same browser); the defaults otherwise */
+const SHOP_CATS = () => { try { const c = JSON.parse(localStorage.getItem("d01.cats") || "null"); if (Array.isArray(c) && c.length) return c; } catch {}
+  return [{ k: "new", l: "New" }, { k: "best", l: "Bestsellers" }, { k: "gift", l: "Gifts" }]; };
 let cat = "all", Q = "";
 /* search: filters the products as you type and keeps them in view */
 function openSearch(){ document.querySelector(".top").classList.add("searching"); $("q").focus(); }
@@ -984,7 +988,7 @@ $("fGo").onclick = () => { closeFilters(); const y = $("shop").getBoundingClient
 $("fClear").onclick = () => { clearFilters(); drawFilters(); renderGrid(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("fSheet").classList.contains("on")) closeFilters(); });
 function renderGrid(){
-  const cats = [["all", "All"], ["new", "New"], ["best", "Bestsellers"], ["gift", "Gifts"]], fc = fCount();
+  const cats = [["all", "All"], ...SHOP_CATS().filter(c => SHOWN().some(p => p.cat === c.k)).map(c => [c.k, c.l])], fc = fCount();
   $("cats").innerHTML = `<button class="chip fbtn" id="fBtn" aria-label="Sort and filter"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${fc ? (F.sort !== "pop" ? { low: "Price ↑", high: "Price ↓", new: "Newest", az: "A–Z" }[F.sort] : "Filter") + ` <i>${fc}</i>` : "Sort & filter"}</button><span class="vsep"></span>`
     + cats.map(([k, l]) => `<button class="chip" aria-pressed="${k === cat}" data-c="${k}">${l}</button>`).join("");
   $("fBtn").onclick = openFilters;
