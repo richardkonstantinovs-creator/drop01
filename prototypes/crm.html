@@ -612,7 +612,7 @@ section{margin-top:12px}
   <p class="foot mono">Demo data · Groningen</p>
 </div>
 
-<button class="fab" id="fab" onclick="newOrder()">+ New order</button>
+<button class="fab" id="fab" hidden onclick="newOrder()">+ New order</button>
 
 <nav class="nav"><div>
   <button data-s="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Today</button>
@@ -715,7 +715,7 @@ function go(s){
   document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("on", b.dataset.s === s));
   if (s === "delivery" && LMAP) setTimeout(() => { LMAP.invalidateSize(); if (!LMAP._shown) { LMAP._shown = true; LMAP._fitted = false; renderRoute(); } }, 30);
   if (s === "orders") { ofilter = "today"; $("oq").value = ""; renderOrders(); }
-  $("scrTitle").textContent = TITLES[s]; $("fab").hidden = !["home", "orders", "customers"].includes(s); scrollTo(0, 0);
+  $("scrTitle").textContent = TITLES[s]; $("fab").hidden = !["orders", "customers"].includes(s); scrollTo(0, 0);
 }
 document.querySelectorAll(".nav button").forEach(b => b.onclick = () => go(b.dataset.s));
 function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1800); }
