@@ -681,7 +681,7 @@ body.mapping .proof{opacity:0!important;transform:translate(-50%,14px)!important
 .gm-next .field{height:52px;text-align:center;font-weight:700;letter-spacing:.02em}
 .gm-next .cta{height:52px;margin:0;font-size:15px}
 </style>
-<link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612081530">
+<link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612081845">
 </head>
 <body>
 <div class="app">
@@ -771,7 +771,7 @@ body.mapping .proof{opacity:0!important;transform:translate(-50%,14px)!important
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 
-<script src="../src/assets/intro/intro.js?v=202612081530"></script>
+<script src="../src/assets/intro/intro.js?v=202612081845"></script>
 <script>
 const $ = id => document.getElementById(id);
 const eur = n => "€" + n.toFixed(2).replace(".", ",");
@@ -1344,7 +1344,7 @@ try { const pc = localStorage.getItem("d01-pc"); if (pc) { $("pcIn").value = pc;
 renderFan(); renderGrid(); renderBundle(); tickPromise(); updBag();
 /* the opening intro (from the waitlist): plays on every load in this prototype; the real shop plays it once per visit */
 const INTRO_T = { "shop.intro.kicker": "Sealed · Welcome pack", "shop.intro.gift": "1 gift inside", "shop.intro.no": "Groningen · Nº 001", "shop.intro.tear": "✂ Tear here",
-  "shop.intro.sub": "Open it. Your gift is inside.", "shop.intro.swipe": "Swipe to open", "shop.intro.skip": "Swipe to open · sound on", "shop.intro.unsealing": "Opening your gift",
+  "shop.intro.sub": "Open it. Your gift is inside.", "shop.intro.swipe": "Swipe to open", "shop.intro.swipe_sub": "Along the dotted line", "shop.intro.skip": "Swipe to open · sound on", "shop.intro.unsealing": "Opening your gift",
   "shop.intro.w1": "Your", "shop.intro.w2": "welcome", "shop.intro.w3": "gift.",
   "shop.prize.spinning": "Choosing your welcome gift", "shop.prize.won": "Your welcome gift", "shop.prize.kicker": "Unlocked for you", "shop.prize.back": "Sealed gift",
   "shop.prize.card_k": "Welcome gift", "shop.prize.tile": "Free<br>delivery", "shop.prize.card_f": "Your first order",

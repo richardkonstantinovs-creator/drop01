@@ -139,11 +139,12 @@ function startIntro(){
         <div class="pk-perf"></div>
       </div>
       <div class="pk-guide"></div>
+      <div class="pk-ghost" id="pk-ghost"><span class="gh-t"></span><span class="gh-d"></span></div>
       <div class="pk-sb"><canvas class="pk-cb"></canvas><div class="pk-crinkle"></div><div class="pk-shade"></div><div class="pk-strip-print"><span>${th("shop.intro.tear")}</span><span>${esc(STORE_NAME)}</span></div></div>
       <div class="pk-sa"><canvas class="pk-ca"></canvas><div class="pk-crinkle"></div><div class="pk-shade"></div><div class="pk-strip-print"><span>${th("shop.intro.tear")}</span><span>${esc(STORE_NAME)}</span></div></div>
     </div></div>
     <small class="intro-sub intro-chrome" id="intro-sub">${th("shop.intro.sub", { store: STORE_NAME })}</small>
-    <div class="tear-hint" id="tear-hint"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.6 8.6 20 18M8.6 15.4 20 6"/></svg><span>${th("shop.intro.swipe")}</span><i></i></div>
+    <div class="tear-hint" id="tear-hint"><div class="gc"><span class="gc-g"><span class="gc-t"></span><span class="gc-d"></span></span><span class="gc-x"><b>${th("shop.intro.swipe") || "Swipe to open"}</b><small>${th("shop.intro.swipe_sub") || "Along the dotted line"}</small></span></div></div>
     <span class="intro-skip intro-chrome">${th("shop.intro.skip")}</span>
     <div class="intro-meta intro-chrome"><div><span>${th("shop.intro.unsealing", { store: STORE_NAME })}</span><span id="intro-pct">000</span></div><div class="track"><i></i></div></div>`;
   document.body.appendChild(el);
@@ -198,6 +199,7 @@ function startIntro(){
     sa.style.height = sb.style.height = SH + "px";
     sub.style.top = (innerHeight / 2 - H / 2 - 52) + "px";
     hintEl.style.top = (innerHeight / 2 + H / 2 + 46) + "px";
+    { const g = pk.querySelector("#pk-ghost"); g.style.top = SH + "px"; g.style.setProperty("--gw", (W * .84) + "px"); }   // the ghost finger runs along the perforation
     clipFor(0);
   }
   // body: crimped bottom, top edge = perforation (straight) where untorn, rip where torn
@@ -872,7 +874,7 @@ function* runPrize(P){                                // a generator: it is buil
     <div class="pz-stage">
       <div class="pz-kick" id="pzKick">${tx("shop.prize.spinning", "Choosing your welcome gift")}</div>
       <div class="pz-drum"><div class="pz-spot"></div><div class="pz-floor"></div><div class="pz-reel">${cards}</div>
-        <div class="pz-hint"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.7-2.3L4 15.2a1.6 1.6 0 0 1 2.4-2.1L9 15"/></svg><span>${tx("shop.prize.swipe", "Swipe to spin")}</span><i></i></div></div>
+        <div class="pz-hint"><div class="pz-ghost"><span class="gh-t"></span><span class="gh-d"></span></div><div class="gc gc-flick"><span class="gc-g"><span class="gc-t"></span><span class="gc-d"></span></span><span class="gc-x"><b>${tx("shop.prize.swipe", "Swipe to spin")}</b><small>${tx("shop.prize.swipe_sub", "A faster flick spins it harder")}</small></span></div></div></div>
       <div class="pz-res" aria-live="polite">
         <div class="pz-k">${tx("shop.prize.kicker", "Unlocked for you")}</div>
         <h2 class="pz-t"></h2>
@@ -938,7 +940,7 @@ function* runPrize(P){                                // a generator: it is buil
   drum.animate([{ opacity: 0, transform: "translateY(30px) scale(.86)" }, { opacity: 1, transform: "none" }], { duration: 1300, delay: 250, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
   }
   // ---- motion: a real flywheel. Your flick sets the speed; friction brings it down along one smooth curve to the chosen card ----
-  const START = 30.3, OVER = .34, AUTO = 2600, K = 2.6;
+  const START = 30.3, OVER = .34, AUTO = 6600, K = 2.6;   // AUTO: spins by itself if no swipe comes (time to read the hint and watch the ghost flick)
   let pos = START, phase = "wait", lastTile = Math.round(START), lastSnd = 0, tBorn = performance.now();
   let p0 = 0, D = 0, T = 1, t0 = 0, dir = 1, end = 0, tHold = 0, tSet = 0, prevPos = START, prevNow = tBorn, drag = null, vel = 0;
   function launch(v){

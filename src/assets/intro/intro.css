@@ -220,3 +220,63 @@ html.booting{overflow:hidden}
 #prize .pz-card::before{transition:opacity .35s ease}
 #prize .pz-card.flipping::before{opacity:0;transition:none}
 #prize .pz-t{color:#FFF1D2;text-shadow:0 0 22px rgba(255,200,110,.35),0 2px 0 rgba(0,0,0,.35)}
+
+/* ================= gesture coach: how to open the pack and spin the reel =================
+   One look for both: a ghost finger shows the move on the thing itself (along the pack's perforation, across the reel's cards),
+   and a glass pill under it says it in words, with the same move in miniature. */
+.gc{display:inline-flex;align-items:center;gap:13px;padding:11px 20px 11px 13px;border-radius:999px;background:rgba(10,10,14,.58);
+  border:1px solid rgba(255,240,214,.16);box-shadow:0 12px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07),0 0 40px rgba(255,231,163,.06);
+  font-family:Manrope,system-ui,sans-serif;text-transform:none;letter-spacing:normal;text-shadow:none;white-space:nowrap}
+.gc-g{position:relative;width:50px;height:26px;flex:none}
+.gc-t{position:absolute;left:5px;right:5px;top:50%;border-top:1.5px dashed rgba(255,240,214,.32)}
+.gc-d{position:absolute;left:0;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#FFF8EA;
+  box-shadow:0 0 0 4px rgba(255,248,234,.14),0 0 16px rgba(255,231,163,.85);animation:gcMove 2.4s cubic-bezier(.65,0,.3,1) .6s infinite backwards}
+@keyframes gcMove{0%{transform:translateX(0) scale(.4);opacity:0}10%{transform:translateX(0) scale(1.2);opacity:1}18%{transform:translateX(0) scale(1)}
+  68%{transform:translateX(36px) scale(1);opacity:1}80%{transform:translateX(36px) scale(.6);opacity:0}100%{transform:translateX(36px);opacity:0}}
+.gc-x b{display:block;font-size:15.5px;font-weight:800;color:#FFF3DE;letter-spacing:.005em;line-height:1.15}
+.gc-x small{display:block;margin-top:3px;font-family:var(--f-mono,"JetBrains Mono",monospace);font-size:9.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,240,214,.55)}
+/* the pack: the old hint's look and nudge are replaced by the pill */
+.tear-hint{font:inherit;letter-spacing:normal;text-transform:none;color:inherit}
+#intro.ready .tear-hint{animation:gcIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gcIn{from{opacity:0;transform:translateY(calc(-50% + 10px))}to{opacity:1;transform:translateY(-50%)}}
+/* ghost finger along the perforation: touch down at the left, draw a line of light to the right, lift */
+.pk-ghost{position:absolute;left:8%;height:0;width:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .3s}
+#intro.ready .pk-ghost{opacity:1}
+#intro.tearing .pk-ghost,#intro.opened .pk-ghost,#intro.clear .pk-ghost{opacity:0;transition:opacity .15s}
+.gh-d{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#FFFDF6 0 34%,rgba(255,248,234,.55) 35% 52%,rgba(255,231,163,0) 70%);
+  box-shadow:0 0 22px 6px rgba(255,231,163,.45);animation:ghMove 2.4s cubic-bezier(.65,0,.3,1) .6s infinite backwards}
+.gh-d::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid rgba(255,248,234,.7);animation:ghPress 2.4s ease-out .6s infinite backwards}
+@keyframes ghMove{0%{transform:translateX(0) scale(.4);opacity:0}10%{transform:translateX(0) scale(1.15);opacity:1}18%{transform:translateX(0) scale(1)}
+  68%{transform:translateX(var(--gw,200px)) scale(1);opacity:1}80%{transform:translateX(var(--gw,200px)) scale(.5);opacity:0}100%{transform:translateX(var(--gw,200px));opacity:0}}
+@keyframes ghPress{0%,8%{transform:scale(.6);opacity:0}12%{opacity:.9}26%{transform:scale(1.9);opacity:0}100%{opacity:0}}
+.gh-t{position:absolute;left:0;top:-1px;height:2px;width:var(--gw,200px);border-radius:2px;transform-origin:0 50%;
+  background:linear-gradient(90deg,rgba(255,231,163,0),rgba(255,248,234,.95));box-shadow:0 0 10px rgba(255,231,163,.7);animation:ghTrail 2.4s cubic-bezier(.65,0,.3,1) .6s infinite backwards}
+@keyframes ghTrail{0%,18%{transform:scaleX(0);opacity:1}68%{transform:scaleX(1);opacity:1}92%,100%{transform:scaleX(1);opacity:0}}
+/* the reel: a quick flick across the cards, right to left, faster at the end */
+#prize .pz-hint{gap:0;font:inherit;text-transform:none;letter-spacing:normal;text-shadow:none}
+#prize .pz-hint .gc{animation:gcIn2 .8s cubic-bezier(.2,.8,.2,1) 1.5s both}
+@keyframes gcIn2{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.gc-flick .gc-d{left:auto;right:0;animation-name:gcFlick;animation-duration:1.9s;animation-timing-function:cubic-bezier(.5,0,.75,0);animation-delay:1.8s}
+@keyframes gcFlick{0%{transform:translateX(0) scale(.4);opacity:0}12%{transform:translateX(0) scale(1.15);opacity:1}22%{transform:translateX(0) scale(1)}
+  55%{transform:translateX(-36px) scale(1);opacity:1}64%{transform:translateX(-40px) scale(.5);opacity:0}100%{opacity:0;transform:translateX(-40px)}}
+#prize .pz-ghost{position:absolute;left:50%;top:calc(var(--ch) * -.5 - 30px);width:0;height:0;pointer-events:none;--gw:-120px}
+#prize .pz-ghost .gh-d{left:30px;animation-name:ghFlick;animation-duration:1.9s;animation-timing-function:cubic-bezier(.5,0,.75,0);animation-delay:1.8s}
+#prize .pz-ghost .gh-d::after{animation-duration:1.9s;animation-delay:1.8s}
+@keyframes ghFlick{0%{transform:translateX(0) scale(.4);opacity:0}12%{transform:translateX(0) scale(1.15);opacity:1}22%{transform:translateX(0) scale(1)}
+  55%{transform:translateX(-120px) scale(1);opacity:1}64%{transform:translateX(-136px) scale(.5);opacity:0}100%{opacity:0;transform:translateX(-136px)}}
+#prize .pz-ghost .gh-t{left:auto;right:-30px;width:150px;transform-origin:100% 50%;background:linear-gradient(270deg,rgba(255,231,163,0),rgba(255,248,234,.9));
+  animation-name:ghTrailF;animation-duration:1.9s;animation-timing-function:cubic-bezier(.5,0,.75,0);animation-delay:1.8s}
+@keyframes ghTrailF{0%,22%{transform:scaleX(0);opacity:1}55%{transform:scaleX(1);opacity:.9}75%,100%{transform:scaleX(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gc-d,.gh-d,.gh-t{animation:none!important}.gh-d,.gh-t{opacity:0}}
+
+/* a bigger, clearer pill */
+.gc{gap:15px;padding:13px 24px 13px 15px}
+.gc-g{width:58px;height:28px}
+.gc-d{width:16px;height:16px;margin-top:-8px}
+.gc-x b{font-size:17px}
+.gc-x small{font-size:10px;margin-top:4px}
+@keyframes gcMove{0%{transform:translateX(0) scale(.4);opacity:0}10%{transform:translateX(0) scale(1.2);opacity:1}18%{transform:translateX(0) scale(1)}
+  68%{transform:translateX(42px) scale(1);opacity:1}80%{transform:translateX(42px) scale(.6);opacity:0}100%{transform:translateX(42px);opacity:0}}
+@keyframes gcFlick{0%{transform:translateX(0) scale(.4);opacity:0}12%{transform:translateX(0) scale(1.15);opacity:1}22%{transform:translateX(0) scale(1)}
+  55%{transform:translateX(-42px) scale(1);opacity:1}64%{transform:translateX(-46px) scale(.5);opacity:0}100%{opacity:0;transform:translateX(-46px)}}
+.gh-d{width:26px;height:26px;left:-13px;top:-13px}
