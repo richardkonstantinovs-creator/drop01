@@ -470,6 +470,18 @@ details.faq summary::after{color:#FFE7A3}
 .flyer{background:var(--a);box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 30px rgba(255,231,163,.4)}
 @media (prefers-reduced-motion:reduce){.pcard{filter:none;transform:none;opacity:1}}
 .pcard .art .ptop,.pp .hero-art .art .ptop{display:none}
+
+/* product photos: one studio set for every product (same backdrop, floor and light), the foil glare still sweeps on scroll */
+.art.ph{background:linear-gradient(180deg,rgba(60,45,30,0) 62%,rgba(60,45,30,.16)),radial-gradient(90% 70% at 50% 34%,#F6F2EA 0%,#E6E0D5 48%,#CFC7BA 100%)}
+.art.ph::before{display:none}
+.art.ph::after{background:radial-gradient(130% 100% at 50% 45%,transparent 58%,rgba(40,30,20,.22))}
+.art.ph img{position:absolute;inset:7% 7% 5%;width:86%;height:88%;object-fit:contain;object-position:50% 70%;z-index:1;filter:drop-shadow(0 14px 14px rgba(40,30,20,.22));
+  transform:translate3d(0,calc((var(--sx) - 50) * -.06%),0) scale(1.0);will-change:transform}
+.art.ph .gl{background:linear-gradient(105deg,transparent 34%,rgba(255,255,255,.30) 47%,rgba(255,255,255,0) 56%)}
+.art.ph .sold{color:#fff}
+.thumbs button{background:radial-gradient(90% 70% at 50% 34%,#F6F2EA,#D9D2C6)}
+.thumbs button img{object-fit:contain;padding:4px}
+.ci .art.ph img,.up .art.ph img,.bundle .art.ph img{inset:6%;width:88%;height:88%;filter:none}
 </style>
 <link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612071720">
 </head>
@@ -516,7 +528,7 @@ details.faq summary::after{color:#FFE7A3}
       <h3>The bundle</h3>
       <div class="arts" id="bArts"></div>
       <div class="pr"><b class="num" id="bPrice"></b><s class="num" id="bWas"></s><span class="save">Save 15%</span></div>
-      <p class="sub" style="margin:0 0 14px">Item 01 + Item 03 + Item 06 · free delivery</p>
+      <p class="sub" style="margin:0 0 14px"><span id="bNames">Item 01 + Item 03 + Item 06</span> · free delivery</p>
       <button class="cta" id="bAdd">Add the bundle</button>
     </div>
 
@@ -572,12 +584,12 @@ const ARTS = [
   "linear-gradient(200deg,#FFE7A3,#FFB3D9 50%,#D4B8FF)", "linear-gradient(140deg,#D4B8FF,#B8FFD9 60%,#FFE7A3)", "linear-gradient(110deg,#FFB3D9,#A8DCFF)",
 ];
 const P = [
-  { id: 1, name: "Item 01", cat: "best", price: 34.95, stock: 42, run: 120, likes: 505, sizes: ["S", "M", "L", "XL"], out: ["XL"], colors: ["#16161B", "#E9E2D3", "#9FB4C7"], sh: "50%", rot: 0 },
-  { id: 2, name: "Item 02", cat: "new", price: 24.95, stock: 6, run: 80, likes: 342, sizes: ["One size"], out: [], colors: ["#D8C3A5", "#16161B"], sh: "18px", rot: 12 },
-  { id: 3, name: "Item 03", cat: "best", price: 49.0, stock: 18, run: 200, likes: 611, sizes: ["Holo edition"], out: [], colors: ["#C9C9D6"], sh: "50% 50% 12px 12px", rot: 0 },
-  { id: 4, name: "Item 04", cat: "new", price: 19.95, stock: 0, run: 60, likes: 197, sizes: ["S", "M", "L"], out: ["S", "M", "L"], colors: ["#F3F1EC"], sh: "8px", rot: 45 },
-  { id: 5, name: "Item 05", cat: "gift", price: 12.5, stock: 4, run: 100, likes: 158, sizes: ["Gift box"], out: [], colors: ["#16161B", "#E3B7C8"], sh: "50%", rot: 0 },
-  { id: 6, name: "Item 06", cat: "gift", price: 9.95, stock: 77, run: 150, likes: 96, sizes: ["Mini"], out: [], colors: ["#B8FFD9", "#A8DCFF", "#FFB3D9"], sh: "30% 70% 70% 30% / 30% 30% 70% 70%", rot: 20 },
+  { id: 1, name: "Navy Tote", cat: "best", price: 59.95, stock: 42, run: 120, likes: 505, sizes: ["One size"], out: [], colors: [null], imgs: ["img/bag1-1.webp", "img/bag1-2.webp", "img/bag1-3.webp"], sh: "50%", rot: 0 },
+  { id: 2, name: "Cognac Hobo", cat: "new", price: 49.95, stock: 6, run: 80, likes: 342, sizes: ["One size"], out: [], colors: [null], imgs: ["img/bag2-1.webp", "img/bag2-2.webp", "img/bag2-3.webp"], sh: "18px", rot: 12 },
+  { id: 3, name: "Sky Top-Handle", cat: "best", price: 69.0, stock: 18, run: 200, likes: 611, sizes: ["One size"], out: [], colors: [null], imgs: ["img/bag3-1.webp", "img/bag3-2.webp", "img/bag3-3.webp"], sh: "50% 50% 12px 12px", rot: 0 },
+  { id: 4, name: "Ivory Backpack", cat: "new", price: 44.95, stock: 0, run: 60, likes: 197, sizes: ["One size"], out: ["One size"], colors: [null], imgs: ["img/bag4-1.webp", "img/bag4-2.webp", "img/bag4-3.webp"], sh: "8px", rot: 45 },
+  { id: 5, name: "Noir Satchel", cat: "gift", price: 54.95, stock: 4, run: 100, likes: 158, sizes: ["One size"], out: [], colors: [null], imgs: ["img/bag5-1.webp", "img/bag5-2.webp", "img/bag5-3.webp"], sh: "50%", rot: 0 },
+  { id: 6, name: "Bordeaux Tote", cat: "gift", price: 39.95, stock: 77, run: 150, likes: 96, sizes: ["One size"], out: [], colors: [null], imgs: ["img/bag6-1.png", "img/bag6-2.png", "img/bag6-3.png"], sh: "30% 70% 70% 30% / 30% 30% 70% 70%", rot: 20 },
 ];
 /* the CRM preview saves the catalogue (names, prices, variants with stock, photos) in this browser; use it when it is there */
 const CAT_KEY = "d01.catalog";
@@ -586,7 +598,7 @@ try { const C = JSON.parse(catRaw || "null");
   if (Array.isArray(C)) C.forEach(c => { const id = +String(c.id).replace(/\D/g, ""); if (!id || !Array.isArray(c.vars)) return;
     let p = P[id - 1]; if (!p) p = P[id - 1] = { id, run: 0, likes: 0, colors: ["#16161B"], sh: "50%", rot: 0 };
     const vars = c.vars.filter(v => v.n);
-    Object.assign(p, { name: c.name, price: c.price, cat: c.cat || p.cat || "new", imgs: c.imgs || [],
+    Object.assign(p, { name: c.name, price: c.price, cat: c.cat || p.cat || "new", imgs: c.imgs && c.imgs.length ? c.imgs : (p.imgs || []),
       sizes: vars.length ? vars.map(v => v.n) : ["One size"], out: vars.filter(v => !v.s).map(v => v.n), stock: vars.reduce((t, v) => t + v.s, 0) });
     p.run = Math.max(p.run, p.stock + (c.sold || 0), 1);
     if (p.imgs.length) p.colors = [null]; });
@@ -718,6 +730,7 @@ function renderGrid(){
 }
 function renderBundle(){
   const ps = BUNDLE.ids.map(id => P[id - 1]), was = ps.reduce((s, p) => s + p.price, 0);
+  if ($("bNames")) $("bNames").textContent = ps.map(p => p.name).join(" + ");
   $("bArts").innerHTML = ps.map((p, i) => art(p, true).replace('style="', `style="--r:${(i - 1) * 7}deg;`)).join("");
   $("bPrice").textContent = eur(was * (1 - BUNDLE.off)); $("bWas").textContent = eur(was);
   $("bAdd").onclick = () => { ps.forEach((p, i) => setTimeout(() => addToCart(p, firstSize(p), p.colors[0], 1, $("bArts").children[i], true), i * 160)); setTimeout(() => { toast("Bundle added · 15% off"); openCart(); }, 900); };
