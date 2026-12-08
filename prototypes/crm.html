@@ -507,15 +507,20 @@ const SET_KEY = "d01.settings";
 const SET_DEF = { paused: false, note: "", windows: [{ start: "12:00", end: "15:00", cap: 10 }, { start: "15:00", end: "18:00", cap: 10 }, { start: "18:00", end: "21:00", cap: 12 }], days: [1, 2, 3, 4, 5, 6, 7], cutoff: 120, free: 35, closed: {}, off: [] };
 const getSet = () => { try { return Object.assign({}, SET_DEF, JSON.parse(localStorage.getItem(SET_KEY)) || {}); } catch { return { ...SET_DEF }; } };
 const putSet = s => { try { localStorage.setItem(SET_KEY, JSON.stringify(s)); } catch {} };
-const isoDay = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-const demoBooked = (date, w) => { let h = 0; for (const c of date + w.start) h = (h * 31 + c.charCodeAt(0)) % 997; return Math.min(w.cap, h % (w.cap + 1) >> (date === isoDay(new Date()) ? 0 : 1)); };
+/* store time is Amsterdam, whatever the phone's clock zone is (same maths as the shop preview) */
+const AMS_F = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const amsParts = ms => Object.fromEntries(AMS_F.formatToParts(ms).map(x => [x.type, x.value]));
+const amsDate = i => { const n = amsParts(Date.now()); return new Date(Date.UTC(+n.year, n.month - 1, +n.day + i)); };
+const amsAt = (date, hm) => { const g = Date.parse(date + "T" + hm + ":00Z"), n = amsParts(g); return g - (Date.UTC(+n.year, n.month - 1, +n.day, +n.hour, +n.minute) - g); };
+const isoDay = d => d.toISOString().slice(0, 10);
+const demoBooked = (date, w) => { let h = 0; for (const c of date + w.start) h = (h * 31 + c.charCodeAt(0)) % 997; return Math.min(w.cap, h % (w.cap + 1) >> (date === isoDay(amsDate(0)) ? 0 : 1)); };
 const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], CUTS = [30, 60, 120, 180, 240];
 const cutLabel = m => m < 60 ? m + " min" : m % 60 ? (m / 60).toFixed(1).replace(".", ",") + " h" : m / 60 + " h";
 function nextDays(st){
-  return [0, 1, 2].map(i => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); const date = isoDay(d), wd = (d.getDay() + 6) % 7 + 1;
+  return [0, 1, 2].map(i => { const d = amsDate(i), date = isoDay(d), wd = (d.getUTCDay() + 6) % 7 + 1;
     const off = !st.days.includes(wd) ? "day" : st.off.includes(date) ? "off" : "";
-    const label = i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-    return { date, label, wd, off, slots: off ? [] : st.windows.map(w => { const booked = demoBooked(date, w), start = new Date(date + "T" + w.start);
+    const label = i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+    return { date, label, wd, off, slots: off ? [] : st.windows.map(w => { const booked = demoBooked(date, w), start = amsAt(date, w.start);
       return { key: date + "|" + w.start, start: w.start, end: w.end, cap: w.cap, booked, closed: !!st.closed[date + "|" + w.start], late: Date.now() > start - st.cutoff * 6e4 }; }) }; });
 }
 function drawStrip(){ const st = getSet(), t = nextDays(st)[0], open = t.slots.filter(s => !s.closed && !s.late).length;
@@ -544,7 +549,7 @@ function openQuick(){
   $("sheetBody").querySelectorAll("[data-key]").forEach(b => b.onclick = () => { const k = b.dataset.key, close = b.getAttribute("aria-pressed") === "true";
     save(s => { if (close) s.closed[k] = 1; else delete s.closed[k]; }, close ? "Window closed for new orders" : "Window open again"); });
   $("sheetBody").querySelectorAll("[data-qday]").forEach(b => b.onclick = () => { const date = b.closest("[data-date]").dataset.date, off = b.dataset.qday === "1";
-    save(s => { s.off = s.off.filter(x => x !== date && x >= isoDay(new Date())); if (off) s.off.push(date); }, off ? "Day off · no deliveries" : "Deliveries back on"); });
+    save(s => { s.off = s.off.filter(x => x !== date && x >= isoDay(amsDate(0))); if (off) s.off.push(date); }, off ? "Day off · no deliveries" : "Deliveries back on"); });
   $("qkAdd").onclick = () => { const rows = $("qkWins").children, end = rows.length ? rows[rows.length - 1].querySelectorAll("input")[1].value : "12:00";
     $("qkWins").insertAdjacentHTML("beforeend", wr({ start: end, end: String(Math.min(23, +end.slice(0, 2) + 3)).padStart(2, "0") + ":00", cap: 10 })); };
   $("qkWins").onclick = e => { if (e.target.closest("[data-rm]")) e.target.closest(".qk-wr").remove(); };

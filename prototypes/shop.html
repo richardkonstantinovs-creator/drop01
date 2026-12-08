@@ -632,7 +632,11 @@ function promiseText(){   // the next open window from the Quick settings
   return day === "Today" ? `Order within <b class="num">${s / 3600 | 0}h ${String(s % 3600 / 60 | 0).padStart(2, "0")}m</b> → at your door <b>today ${hrs}</b>${where}`
                          : `Order now → delivered <b>${day === "Tomorrow" ? "tomorrow" : day} ${hrs}</b>${where}`;
 }
-function tickPromise(){ $("promise").innerHTML = promiseText(); const e = $("eta"); if (e) e.innerHTML = promiseText(); }
+function refreshSlots(){ const was = SLOTS[co.slot] && SLOTS[co.slot][4] + SLOTS[co.slot][1]; readQS(); buildSlots();
+  const k = SLOTS.findIndex(x => x[4] + x[1] === was && x[2] > 0); co.slot = k >= 0 ? k : Math.max(0, SLOTS.findIndex(x => x[2] > 0));
+  if (view === "checkout" && typeof renderSlotsNow === "function") renderSlotsNow(); }
+let renderSlotsNow = null;
+function tickPromise(){ refreshSlots(); $("promise").innerHTML = promiseText(); const e = $("eta"); if (e) e.innerHTML = promiseText(); }
 
 /* ---------- hero: holographic card fan ---------- */
 const FAN = [P[2], P[0], P[1], P[4], P[5]].filter(p => p && p.cat !== "hidden");
@@ -865,15 +869,25 @@ function openCart(){ renderCart(); $("scrim").classList.add("on"); $("drawer").c
 function closeCart(){ $("scrim").classList.remove("on"); $("drawer").classList.remove("on"); }
 
 /* ---------- checkout ---------- */
-const isoDay = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-const demoBooked = (date, w) => { let h = 0; for (const c of date + w.start) h = (h * 31 + c.charCodeAt(0)) % 997; return Math.min(w.cap, h % (w.cap + 1) >> (date === isoDay(new Date()) ? 0 : 1)); };
-const DAYS = [], SLOTS = [];   // [day index, "12:00–15:00", places left], from the Quick settings
-[0, 1, 2].forEach(i => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); const date = isoDay(d), wd = (d.getDay() + 6) % 7 + 1;
-  if (!QS.days.includes(wd) || QS.off.includes(date)) return;
-  const ws = QS.windows.filter(w => !QS.closed[date + "|" + w.start] && Date.now() < new Date(date + "T" + w.start) - QS.cutoff * 6e4);
-  if (!ws.length) return;
-  DAYS.push(i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }));
-  ws.forEach(w => SLOTS.push([DAYS.length - 1, w.start + "–" + w.end, w.cap - demoBooked(date, w), new Date(date + "T" + w.start) - QS.cutoff * 6e4])); });
+/* store time is Amsterdam, whatever the phone's clock zone is */
+const TZ = "Europe/Amsterdam";
+const amsParts = ms => Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(ms).map(x => [x.type, x.value]));
+const amsDate = i => { const n = amsParts(Date.now()); return new Date(Date.UTC(+n.year, n.month - 1, +n.day + i)); };   // a UTC-midnight Date for Amsterdam's today + i
+const isoDay = d => d.toISOString().slice(0, 10);
+const amsAt = (date, hm) => { const g = Date.parse(date + "T" + hm + ":00Z"), n = amsParts(g); return g - (Date.UTC(+n.year, n.month - 1, +n.day, +n.hour, +n.minute) - g); };
+const demoBooked = (date, w) => { let h = 0; for (const c of date + w.start) h = (h * 31 + c.charCodeAt(0)) % 997; return Math.min(w.cap, h % (w.cap + 1) >> (date === isoDay(amsDate(0)) ? 0 : 1)); };
+const DAYS = [], SLOTS = [];   // [day index, "12:00–15:00", places left, cut-off ms], from the Quick settings; rebuilt as time passes and when the settings change
+const readQS = () => { try { Object.assign(QS, JSON.parse(localStorage.getItem("d01.settings")) || {}); } catch {} };
+function buildSlots(){
+  DAYS.length = 0; SLOTS.length = 0;
+  [0, 1, 2].forEach(i => { const d = amsDate(i), date = isoDay(d), wd = (d.getUTCDay() + 6) % 7 + 1;
+    if (!QS.days.includes(wd) || QS.off.includes(date)) return;
+    const ws = QS.windows.filter(w => !QS.closed[date + "|" + w.start] && Date.now() < amsAt(date, w.start) - QS.cutoff * 6e4);
+    if (!ws.length) return;
+    DAYS.push(i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }));
+    ws.forEach(w => SLOTS.push([DAYS.length - 1, w.start + "–" + w.end, w.cap - demoBooked(date, w), amsAt(date, w.start) - QS.cutoff * 6e4, date])); });
+}
+buildSlots();
 let co = { slot: Math.max(0, SLOTS.findIndex(s => s[2] > 0)), pay: "ideal", zone: null };
 function openCheckout(){
   if (!cart.length) return;
@@ -948,7 +962,7 @@ function openCheckout(){
     $("sumTop").textContent = eur(tot);
     $("payBtn").textContent = (co.pay === "tikkie" ? "Send me a Tikkie · " : co.pay === "card" ? "Pay securely · " : "Pay with iDEAL · ") + eur(tot);
     $("payBtn").disabled = !co.zone || !SLOTS[co.slot] || !(SLOTS[co.slot][2] > 0); };
-  renderSlots(); addr();
+  renderSlots(); addr(); renderSlotsNow = () => { renderSlots(); renderSum(); };
   $("payBtn").onclick = () => {
     if (!$("b1").classList.contains("valid") || !$("b2").classList.contains("valid")) {
       const bad = !$("b1").classList.contains("valid") ? $("b1") : $("b2"); bad.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1032,6 +1046,8 @@ if (window.DropIntro) DropIntro.play({ store: "Drop 01", logo: "DROP/01", th: k 
   prize: { target: () => $("bagBtn"), claim: (quiet, gift) => { setWelcome("won", gift); if (quiet) toast(`${wGift().title} on your first order`); },
     arrived: () => { bumpBag(); toast(`${wGift().title} is in your bag`); } } });
 setInterval(tickPromise, 30000);
+addEventListener("storage", e => { if (e.key === "d01.settings") tickPromise(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tickPromise(); });
 
 /* ---------- the intro's world behind the shop: live smoke, holographic foil, a glare that follows the scroll ---------- */
 (function(){
