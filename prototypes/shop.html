@@ -1171,8 +1171,7 @@ function renderCart(){
     ${wd ? `<div class="tot" style="color:var(--good)"><span>Welcome gift · ${esc(wGift().title)}</span><span class="num">−${eur(wd)}</span></div>` : ""}
     <div class="tot"><span>Delivery${welcomeShip() ? " · welcome gift" : ""}</span><span${welcomeShip() ? ' style="color:var(--good)"' : ""}>${left ? "from €3,95" : "Free"}</span></div>
     <div class="tot big"><span>Total</span><span class="num">${eur(total)}</span></div>
-    <button class="cta" onclick="closeCart();openCheckout()">Checkout →</button>
-    <div class="express"><button class="apple" onclick="closeCart();openCheckout(1)">Apple Pay</button><button class="ideal" onclick="closeCart();openCheckout(1)">iDEAL</button></div>`
+    <button class="cta" onclick="closeCart();openCheckout()">Checkout →</button>`
     : `<button class="cta dark" onclick="closeCart();go('home')">Shop now</button>`;
   $("cartBody").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const l = cart[b.dataset.m]; l.qty--; if (!l.qty) cart.splice(b.dataset.m, 1); updBag(); renderCart(); });
   $("cartBody").querySelectorAll("[data-p]").forEach(b => b.onclick = () => { const l = cart[b.dataset.p]; if (l.qty >= l.p.stock) return toast(`Only ${l.p.stock} left`); l.qty++; updBag(); renderCart(); });
