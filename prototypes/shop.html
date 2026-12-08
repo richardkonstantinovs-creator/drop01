@@ -714,6 +714,21 @@ body.mapping .proof{opacity:0!important;transform:translate(-50%,14px)!important
 
 .sup-sheet{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .sup-sheet .sup-on,.sup-sheet .sup-row,.sup-sheet .sup-note{margin-left:18px;margin-right:18px}
+
+/* the end of the page: a hairline, the mark at full width in soft foil, one line, the small links */
+.foot{position:relative;margin:64px 0 0;padding:28px 16px 30px;text-align:center;overflow:hidden}
+.foot::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(243,236,220,.28),transparent)}
+.foot-mark{font-family:var(--f-d);font-variation-settings:"wdth" 75;font-weight:800;font-size:clamp(90px,31vw,160px);line-height:.82;letter-spacing:-.03em;margin:8px -8px 0;
+  color:transparent;-webkit-background-clip:text;background-clip:text;
+  background-image:linear-gradient(180deg,rgba(255,252,246,.5),rgba(255,252,246,.18) 60%,rgba(5,5,7,.55)),var(--foilW,var(--holo));background-size:100% 100%,180% 260%;
+  filter:saturate(.6);opacity:.9;animation:footFoil 14s ease-in-out infinite alternate;user-select:none}
+@keyframes footFoil{from{background-position:0 0,0% 30%}to{background-position:0 0,100% 70%}}
+.foot-line{display:inline-flex;align-items:center;gap:8px;margin:18px 0 0;font-family:Syne,var(--f-b);font-weight:600;font-size:14px;color:rgba(243,236,220,.72)}
+.foot-line i{width:6px;height:6px;border-radius:50%;background:#5BC98C;box-shadow:0 0 10px rgba(91,201,140,.7)}
+.foot-nav{display:flex;justify-content:center;gap:0;margin:18px 0 0}
+.foot-nav a{padding:6px 12px;font-family:var(--f-m);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(243,236,220,.5);text-decoration:none}
+.foot-nav a + a{border-left:1px solid rgba(243,236,220,.14)}
+.foot-c{margin:16px 0 0;font-size:11px;color:rgba(243,236,220,.3)}
 </style>
 <link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612081940">
 </head>
@@ -780,7 +795,12 @@ body.mapping .proof{opacity:0!important;transform:translate(-50%,14px)!important
     <details class="faq"><summary>Can I return something?</summary><p>Yes — 14 days, no questions asked. Message us and we pick it up on our next route, for free.</p></details>
     <details class="faq"><summary>Will a sold-out item come back?</summary><p>Often, yes. Tap <b>Notify</b> on a sold-out product and we tell you the moment it’s back.</p></details>
 
-    <div style="height:40px" aria-hidden="true"></div>
+    <footer class="foot">
+      <div class="foot-mark" aria-hidden="true">DROP/01</div>
+      <p class="foot-line"><i></i>Groningen · Same-evening delivery</p>
+      <nav class="foot-nav"><a href="#" onclick="toast('Terms open here');return false">Terms</a><a href="#" onclick="toast('Privacy opens here');return false">Privacy</a><a href="#" onclick="toast('Returns open here');return false">Returns</a><a href="#" onclick="openSupport();return false">Contact</a></nav>
+      <p class="foot-c">© 2026 Drop 01 · Groningen, NL</p>
+    </footer>
   </main>
 
   <main class="view pp" id="v-product"></main>
