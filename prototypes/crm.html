@@ -128,6 +128,23 @@ section{margin-top:14px}
 .zone{font-size:12px;padding:6px 10px;border-radius:10px;background:var(--card2);border:1px solid var(--line)}
 .zone b{margin-left:4px}
 
+/* orders: today's list, grouped by window */
+.chip.tday[aria-pressed="false"]{border-color:rgba(255,231,163,.35);color:#FFE7A3}
+.o-sum{display:flex;align-items:baseline;gap:10px;margin:18px 2px 0}
+.o-sum b{font-family:var(--f-d);font-variation-settings:"wdth" 75;font-weight:800;font-size:44px;line-height:.85}
+.o-sum span{font-family:var(--f-s);font-weight:600;font-size:14px;color:var(--ink2)}
+.o-sum em{font-style:normal;color:#FFE7A3}
+.og{display:flex;align-items:center;gap:10px;margin:24px 2px 0}
+.og b{font-family:var(--f-d);font-variation-settings:"wdth" 78;font-weight:800;font-size:22px;line-height:1}
+.og span{font-family:var(--f-m);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.og.now span{color:#B8FFD9}.og.late span{color:#FF9AA2}
+.og i{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--ink3)}
+.og::after{content:"";order:2;flex:1;height:1px;background:var(--line)}
+.og i{order:3;margin-left:0}
+.order.fail{border-color:rgba(255,154,162,.3)}
+.o-done{display:grid;justify-items:center;gap:6px;text-align:center;padding:50px 20px}
+.o-done b{font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;text-transform:uppercase;font-size:30px}
+.o-done .btn{margin-top:12px}
 /* quick settings in the same light */
 .qk-win[aria-pressed="true"]{border-color:rgba(255,231,163,.32);background:rgba(255,231,163,.05)}
 .qk-shop{background:rgba(255,255,255,.03)}
@@ -599,7 +616,7 @@ section{margin-top:12px}
 
 <nav class="nav"><div>
   <button data-s="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Today</button>
-  <button data-s="orders"><svg viewBox="0 0 24 24"><path d="M6 3h12l1 18H5zM9 7a3 3 0 0 0 6 0"/></svg>Orders<em>3</em></button>
+  <button data-s="orders"><svg viewBox="0 0 24 24"><path d="M6 3h12l1 18H5zM9 7a3 3 0 0 0 6 0"/></svg>Orders<em id="navO">3</em></button>
   <button data-s="delivery"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>Delivery</button>
   <button data-s="stock"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Stock</button>
   <button data-s="customers"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg>Customers</button>
@@ -697,6 +714,7 @@ function go(s){
   document.querySelectorAll(".screen").forEach(x => x.classList.toggle("on", x.id === "s-" + s));
   document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("on", b.dataset.s === s));
   if (s === "delivery" && LMAP) setTimeout(() => { LMAP.invalidateSize(); if (!LMAP._shown) { LMAP._shown = true; LMAP._fitted = false; renderRoute(); } }, 30);
+  if (s === "orders") { ofilter = "today"; $("oq").value = ""; renderOrders(); }
   $("scrTitle").textContent = TITLES[s]; $("fab").hidden = !["home", "orders", "customers"].includes(s); scrollTo(0, 0);
 }
 document.querySelectorAll(".nav button").forEach(b => b.onclick = () => go(b.dataset.s));
@@ -829,18 +847,38 @@ $("best").innerHTML = [...PRODUCTS].sort((a, b) => b.sold - a.sold).slice(0, 4).
   `<button class="bs" onclick="editProduct(${PRODUCTS.indexOf(p)})"><span class="bs-i">${p.imgs[0] ? `<img src="${p.imgs[0]}" alt="" loading="lazy">` : ""}<em>${i + 1}</em></span><b>${esc(p.name)}</b><span class="num">${p.sold} sold</span></button>`).join("");
 
 /* ---------- orders ---------- */
-let ofilter = "all";
+/* orders open on "Today": only what still has to be handled or delivered today, grouped by delivery window */
+let ofilter = "today";
 function setFilter(f){ ofilter = f; renderOrders(); }
-function renderOrders(){
-  const counts = { all: ORDERS.length }; ORDERS.forEach(o => counts[o.st] = (counts[o.st] || 0) + 1);
-  $("ofilters").innerHTML = [["all", "All"], ...Object.entries(STATUS)].filter(([k]) => counts[k]).map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${k === ofilter}">${l}<i>${counts[k]}</i></button>`).join("");
-  $("ofilters").querySelectorAll(".chip").forEach(b => b.onclick = () => setFilter(b.dataset.f));
-  const q = $("oq").value.toLowerCase();
-  const rows = ORDERS.filter(o => (ofilter === "all" || o.st === ofilter) && (!q || ("#" + o.id + o.c[0] + o.c[1] + o.c[3]).toLowerCase().includes(q)));
-  $("orders").innerHTML = rows.map(o => `<button class="order" data-id="${o.id}">
+const ACTIVE = ["new", "paid", "packing", "out", "fail"];
+const isTodayWin = o => !/^tomorrow|^(mon|tue|wed|thu|fri|sat|sun)/i.test(o.win);
+const isToDo = o => ACTIVE.includes(o.st) && isTodayWin(o);
+const winOf = o => o.win.replace(/^today\s*/i, "");
+const winMin = w => { const m = w.match(/(\d{1,2})(?::(\d{2}))?\D+(\d{1,2})(?::(\d{2}))?/); return m ? [m[1] * 60 + +(m[2] || 0), m[3] * 60 + +(m[4] || 0)] : [0, 0]; };
+const orderCard = o => `<button class="order ${o.st}" data-id="${o.id}">
     <div class="row"><span class="id">#${o.id} · ${o.at}</span><span class="st ${o.st}">${STATUS[o.st]}</span></div>
-    <div class="row"><div><div class="who">${o.c[0]}</div><div class="meta">${o.c[3]} · ${o.win}</div></div><div style="text-align:right"><div class="sum num">${eur(o.total)}</div><div class="pay ${o.paid ? "" : "unpaid"}">${o.paid ? "Paid · " + o.method : "Awaiting " + o.method}</div></div></div>
-    <div class="items">${o.items.map(([p, q]) => `${q}× ${p.name}`).join(" · ")}</div></button>`).join("") || `<p class="sub" style="padding:20px 4px">No orders here.</p>`;
+    <div class="row"><div><div class="who">${esc(o.c[0])}</div><div class="meta">${esc(o.c[3])} · ${esc(o.win)}</div></div><div style="text-align:right"><div class="sum num">${eur(o.total)}</div><div class="pay ${o.paid ? "" : "unpaid"}">${o.paid ? "Paid · " + o.method : "Awaiting " + o.method}</div></div></div>
+    <div class="items">${o.items.map(([p, q]) => `${q}× ${esc(p.name)}`).join(" · ")}</div></button>`;
+function renderOrders(){
+  const counts = { today: ORDERS.filter(isToDo).length, all: ORDERS.length }; ORDERS.forEach(o => counts[o.st] = (counts[o.st] || 0) + 1);
+  $("ofilters").innerHTML = [["today", "Today"], ["all", "All"], ...Object.entries(STATUS)].filter(([k]) => counts[k] || k === "today").map(([k, l]) => `<button class="chip ${k === "today" ? "tday" : ""}" data-f="${k}" aria-pressed="${k === ofilter}">${l}<i>${counts[k] || 0}</i></button>`).join("");
+  $("ofilters").querySelectorAll(".chip").forEach(b => b.onclick = () => setFilter(b.dataset.f));
+  $("navO").textContent = counts.today; $("navO").hidden = !counts.today;
+  const q = $("oq").value.toLowerCase(), hit = o => !q || ("#" + o.id + o.c[0] + o.c[1] + o.c[3]).toLowerCase().includes(q);
+  // a search always looks through every order
+  if (ofilter === "today" && !q) {
+    const todo = ORDERS.filter(isToDo), n = amsParts(Date.now()), now = +n.hour * 60 + +n.minute, groups = {};
+    todo.forEach(o => (groups[winOf(o)] = groups[winOf(o)] || []).push(o));
+    const rank = o => ({ fail: 0, new: 1, paid: 2, packing: 3, out: 4 })[o.st];
+    const left = todo.length, pay = todo.filter(o => !o.paid).length, pack = todo.filter(o => o.st === "paid" || o.st === "packing" || o.st === "new").length;
+    $("orders").innerHTML = left ? `<div class="o-sum"><b class="num">${left}</b><span>to handle today${pack ? ` · ${pack} to pack` : ""}${pay ? ` · <em>${pay} not paid</em>` : ""}</span></div>` +
+      Object.entries(groups).sort((x, y) => winMin(x[0])[0] - winMin(y[0])[0]).map(([w, os]) => { const [a, b] = winMin(w), tag = now >= b ? ["late", "Window over"] : now >= a ? ["now", "Now"] : ["next", "Starts " + w.slice(0, 5)];
+        return `<div class="og ${tag[0]}"><b class="num">${esc(w)}</b><span>${tag[1]}</span><i class="num">${os.length}</i></div>` + os.sort((x, y) => rank(x) - rank(y)).map(orderCard).join(""); }).join("")
+      : `<div class="o-done"><b>All done for today</b><span class="sub">Nothing left to pack or deliver.</span><button class="btn ghost sm" onclick="setFilter('all')">Show all orders</button></div>`;
+  } else {
+    const rows = ORDERS.filter(o => (ofilter === "all" || ofilter === "today" || o.st === ofilter) && hit(o));
+    $("orders").innerHTML = rows.map(orderCard).join("") || `<p class="sub" style="padding:20px 4px">No orders here.</p>`;
+  }
   $("orders").querySelectorAll(".order").forEach(b => b.onclick = () => openOrder(+b.dataset.id));
 }
 $("oq").oninput = renderOrders;
@@ -1090,7 +1128,7 @@ function newOrder(ci){
       const id = Math.max(...ORDERS.map(o => o.id)) + 1, paid = N.pay === "Paid", now = new Date();
       ORDERS.unshift({ id, c, st: paid ? "paid" : "new", paid, method: N.pay === "Paid" ? "Bank transfer" : N.pay, win: WINDOWS[N.win], items, sub, del: fee, total: sub + fee, at: now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0") });
       c[4]++; c[5] += sub + fee; c[6] = "today";
-      ofilter = "all"; refresh(); go("orders");
+      refresh(); go("orders"); if (!/^today/i.test(WINDOWS[N.win])) setFilter("all");
       toast(`Order #${id} created` + (N.pay === "Tikkie" ? " · send the Tikkie link" : "")); openOrder(id);
     };
   };
