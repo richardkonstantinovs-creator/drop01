@@ -686,6 +686,34 @@ body.mapping .proof{opacity:0!important;transform:translate(-50%,14px)!important
 .hero .live{font-family:Syne,Manrope,system-ui,sans-serif!important;font-style:normal;font-size:16px!important;font-weight:600;letter-spacing:.01em!important;text-transform:none!important;
   color:rgba(243,236,220,.82)!important;gap:10px;line-height:1}
 .hero .live i{width:7px;height:7px;box-shadow:0 0 0 3px rgba(91,201,140,.16),0 0 12px rgba(91,201,140,.6)}
+
+/* "Contact support": a glass pill with a foil hairline and a live dot, next to the Questions title */
+.sup{display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 16px 0 14px;border-radius:999px;border:1px solid transparent;cursor:pointer;flex:none;
+  background:linear-gradient(rgba(12,12,16,.88),rgba(12,12,16,.88)) padding-box,var(--foilW,var(--holo)) border-box;background-size:auto,cover;
+  color:#F3EEE4;font:700 13.5px Manrope,system-ui,sans-serif;letter-spacing:.005em;box-shadow:0 10px 26px rgba(0,0,0,.4),0 0 24px rgba(225,215,255,.08);transition:transform .15s,box-shadow .3s}
+.sup:active{transform:scale(.96)}
+.sup i{width:7px;height:7px;border-radius:50%;background:#5BC98C;box-shadow:0 0 0 3px rgba(91,201,140,.16),0 0 10px rgba(91,201,140,.7);animation:pulse 1.8s ease-in-out infinite}
+.sup svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+@media (hover:hover){.sup:hover{box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 30px rgba(225,215,255,.18)}}
+/* the sheet */
+.sup-sheet .hd h3{font-family:var(--f-d);font-variation-settings:"wdth" 78;font-weight:800;font-size:26px;text-transform:uppercase;letter-spacing:.005em}
+.sup-on{display:flex;align-items:center;gap:8px;margin:2px 0 16px;font-size:12.5px;color:var(--ink2)}
+.sup-on i{width:7px;height:7px;border-radius:50%;background:#5BC98C;box-shadow:0 0 10px rgba(91,201,140,.7);flex:none}
+.sup-row{display:flex;align-items:center;gap:14px;padding:14px;margin-bottom:10px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);color:inherit;text-decoration:none;transition:transform .15s,background .2s}
+.sup-row:active{transform:scale(.98);background:rgba(255,255,255,.06)}
+.sup-row .si{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;color:#0B0B0F}
+.sup-row .si svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sup-row .wa{background:linear-gradient(140deg,#7CE6A8,#3FBF7F)}
+.sup-row .tg{background:linear-gradient(140deg,#9FD8FF,#4FA9E8)}
+.sup-row .em{background:var(--foilW,var(--holo));background-size:cover}
+.sup-row .st{flex:1;min-width:0}
+.sup-row .st b{display:block;font-size:15px}
+.sup-row .st small{display:block;margin-top:2px;font-size:12px;color:var(--ink3)}
+.sup-row .go{width:18px;height:18px;fill:none;stroke:var(--ink3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sup-note{margin:6px 2px 4px;font-size:12px;color:var(--ink3)}
+
+.sup-sheet{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.sup-sheet .sup-on,.sup-sheet .sup-row,.sup-sheet .sup-note{margin-left:18px;margin-right:18px}
 </style>
 <link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612081940">
 </head>
@@ -746,7 +774,7 @@ body.mapping .proof{opacity:0!important;transform:translate(-50%,14px)!important
       <div class="card"><div class="k">3</div><div><b>We bring it over</b><span class="sub">WhatsApp heads-up when we’re 10 minutes away.</span></div></div>
     </div>
 
-    <div class="sec"><div><span class="mono kick">Good to know</span><h2>Questions</h2></div></div>
+    <div class="sec"><div><span class="mono kick">Good to know</span><h2>Questions</h2></div><button class="sup" onclick="openSupport()"><i></i><span>Contact support</span><svg viewBox="0 0 24 24"><path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z"/><path d="M9 9.5h6M9 12.5h4"/></svg></button></div>
     <details class="faq"><summary>How fast is delivery?</summary><p>Order before 16:00 and pick tonight’s 18:00–21:00 window. Otherwise choose any window in the next 3 days.</p></details>
     <details class="faq"><summary>How much is delivery?</summary><p>Free from €35 inside the city. €3.95 below that. Haren and nearby villages: €5.95.</p></details>
     <details class="faq"><summary>Can I return something?</summary><p>Yes — 14 days, no questions asked. Message us and we pick it up on our next route, for free.</p></details>
@@ -764,6 +792,15 @@ body.mapping .proof{opacity:0!important;transform:translate(-50%,14px)!important
 <div class="proof" id="proof"></div>
 <div class="scrim" id="scrim" onclick="closeCart()"></div>
 <div class="scrim" id="fScrim" onclick="closeFilters()"></div>
+<div class="scrim" id="sScrim" onclick="closeSupport()"></div>
+<aside class="drawer sup-sheet" id="sSheet" aria-label="Contact support">
+  <div class="hd"><h3>We're here</h3><button class="ib" onclick="closeSupport()" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="sup-on"><i></i>Online now · we reply within minutes, 10:00–21:00</p>
+  <a class="sup-row" href="https://wa.me/31600000000" target="_blank" rel="noopener"><span class="si wa"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8.2 19z"/><path d="M9 9.2c0 2.9 2.7 5.6 5.8 5.8l1.2-1.3-1.9-1-.9.8c-1-.4-2.1-1.5-2.5-2.5l.8-.9-1-1.9z"/></svg></span><span class="st"><b>WhatsApp</b><small>Fastest — chat with us right away</small></span><svg class="go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+  <a class="sup-row" href="https://t.me/drop01" target="_blank" rel="noopener"><span class="si tg"><svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/></svg></span><span class="st"><b>Telegram</b><small>Message us anytime</small></span><svg class="go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+  <a class="sup-row" href="mailto:hello@drop01.nl"><span class="si em"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><span class="st"><b>Email</b><small>hello@drop01.nl · within a few hours</small></span><svg class="go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+  <p class="sup-note">Have your order number handy if it's about an order.</p>
+</aside>
 <aside class="drawer fs" id="fSheet" aria-label="Sort and filter">
   <div class="hd"><h3>Sort &amp; filter</h3><button class="ib" onclick="closeFilters()" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="bd" id="fBody"></div>
@@ -898,6 +935,10 @@ function listFor(c){
   // sold-out items go last unless the shopper sorts by price or name
   return list.sort((a, b) => (F.sort === "pop" || F.sort === "new" ? (!a.stock) - (!b.stock) : 0) || by(a, b));
 }
+/* ---------- support sheet ---------- */
+function openSupport(){ $("sScrim").classList.add("on"); $("sSheet").classList.add("on"); vib(6); }
+function closeSupport(){ $("sScrim").classList.remove("on"); $("sSheet").classList.remove("on"); }
+addEventListener("keydown", e => { if (e.key === "Escape") closeSupport(); });
 function openFilters(){ drawFilters(); $("fScrim").classList.add("on"); $("fSheet").classList.add("on"); }
 function closeFilters(){ $("fScrim").classList.remove("on"); $("fSheet").classList.remove("on"); }
 function clearFilters(){ Object.assign(F, { sort: "pop", price: "any", sizes: [], inStock: false }); }
