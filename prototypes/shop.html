@@ -490,6 +490,10 @@ details.faq summary::after{color:#FFE7A3}
 .add.done .al{opacity:0;transform:translateY(-60%)}
 .add.done .ad{opacity:1;transform:none}
 .add{transition:transform .15s,background-color .25s,box-shadow .25s}
+
+/* the strip: the foil's glitter, shrunk this small, read as tiny letters between the words, so the strip shows the foil softened (colour, no glitter) */
+.ann{position:relative;isolation:isolate;background:none}
+.ann::before{content:"";position:absolute;inset:-6px;z-index:-1;background:var(--foilW,var(--holo));background-size:cover;background-position:50% 50%;filter:blur(3px) saturate(1.1)}
 </style>
 <link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612081530">
 </head>
