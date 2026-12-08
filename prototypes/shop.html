@@ -733,6 +733,7 @@ body.mapping .proof{opacity:0!important;transform:translate(-50%,14px)!important
 /* the checkout ends the same way as the shop, a little smaller */
 .foot-co{margin:46px -16px 0;padding-bottom:10px}
 .foot-co .foot-mark{font-size:clamp(70px,24vw,120px)}
+html.introlock,html.introlock body{overflow:hidden;overscroll-behavior:none}
 </style>
 <link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612081940">
 </head>
@@ -1431,8 +1432,13 @@ const INTRO_T = { "shop.intro.kicker": "Sealed · Welcome pack", "shop.intro.gif
   "shop.prize.title": "Free delivery", "shop.prize.sub": "on your <b>first order</b>. It’s already in your bag, nothing to type.", "shop.prize.cta": "Claim & start shopping" };
 drawGiftBar();
 /* in this prototype the intro and the gift play on every load; the real shop plays them on a visitor's first visit only */
+/* the shop always opens at the top after the intro: no restored scroll from the last visit, and swipes on the intro and the gift
+   scene don't move the page underneath (it is locked until the gift is taken; a fail-safe unlocks it anyway) */
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+const toTop = () => { document.documentElement.classList.remove("introlock"); scrollTo(0, 0); };
+if (window.DropIntro) { document.documentElement.classList.add("introlock"); scrollTo(0, 0); setTimeout(() => document.documentElement.classList.remove("introlock"), 90000); }
 if (window.DropIntro) DropIntro.play({ store: "Drop 01", logo: "DROP/01", th: k => INTRO_T[k] || "",
-  prize: { target: () => $("bagBtn"), claim: (quiet, gift) => { setWelcome("won", gift); if (quiet) toast(`${wGift().title} on your first order`); },
+  prize: { target: () => $("bagBtn"), claim: (quiet, gift) => { setWelcome("won", gift); toTop(); if (quiet) toast(`${wGift().title} on your first order`); },
     arrived: () => { bumpBag(); toast(`${wGift().title} is in your bag`); } } });
 setInterval(tickPromise, 30000);
 addEventListener("storage", e => { if (e.key === "d01.settings") tickPromise(); });
