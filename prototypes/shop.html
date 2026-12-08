@@ -558,6 +558,35 @@ html.smoky .buybar{background:#07070A;border-top-color:rgba(255,255,255,.06)}
 
 /* the product page ends on its own buy bar: no empty strip under it */
 .app:has(#v-product.on){padding-bottom:0}
+
+/* ================= first screen: calm, expensive, not loud ================= */
+/* the running strip: dark, cream type, gold stars, the foil only as a hairline */
+.ann{background:#09090C!important;color:rgba(243,236,220,.72);font-weight:500;letter-spacing:.24em;font-size:11px;padding:9px 0;box-shadow:none}
+.ann::before{inset:auto 0 0 0;height:1px;filter:none;opacity:.55;z-index:0}
+.ann span{padding-right:48px}
+/* the headline: champagne gold with one slow sheen, instead of the rainbow */
+.hero .holo-t{background:linear-gradient(100deg,#B8925A 0%,#E9D3A6 22%,#FFF6E2 34%,#E2C48E 46%,#B38A4F 62%,#E6CC98 80%,#C9A465 100%);background-size:260% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(233,205,150,.14));animation:goldSheen 7s cubic-bezier(.45,0,.25,1) infinite}
+@keyframes goldSheen{0%{background-position:100% 0}55%,100%{background-position:0% 0}}
+.hero h1{text-shadow:none;letter-spacing:-.01em}
+.hero h1 > :first-child,.hero h1{color:#F3EEE4}
+/* a softer pool of light behind the cards */
+.hero::before{background:radial-gradient(closest-side,rgba(255,240,214,.13),rgba(255,231,163,.04) 50%,transparent 78%)!important}
+.live{color:rgba(243,236,220,.6)!important;text-shadow:none!important;letter-spacing:.2em}
+/* delivery promise: one quiet line, no box */
+.hero .promise{background:none!important;border:0!important;padding:4px 2px 0;margin:2px 0 16px;justify-content:center;text-align:center;font-size:13px;color:rgba(243,236,220,.62)}
+.hero .promise b{color:#F3EEE4;font-weight:700}
+.hero .promise .ic{width:18px;height:18px;color:#E2C48E}
+/* the three promises: one line of small caps, no tiles */
+.hero .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:20px 0 6px}
+.hero .trust div{background:none!important;border:0!important;padding:2px 8px;flex-direction:column;gap:7px;font-size:9.5px;line-height:1.45;font-family:var(--f-m);font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,236,220,.5)}
+.hero .trust div + div{border-left:1px solid rgba(243,236,220,.12)!important}
+.hero .trust .ic{width:15px;height:15px;color:#E2C48E;opacity:.85}
+.hero .promise .ic{display:none}
+/* the button: cream, quieter shadow */
+.hero .cta{box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.06)}
+/* carousel dots: thin and quiet */
+.hero .dots i{opacity:.35}.hero .dots i.on{opacity:1;background:#E2C48E}
 </style>
 <link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612081530">
 </head>
@@ -729,7 +758,7 @@ function setFan(i){
     let d = k - fanI; if (d > 2) d -= FAN.length; if (d < -2) d += FAN.length;
     const a = Math.abs(d);
     c.style.transform = `translateX(${d * 92}px) translateZ(${-a * 120}px) rotateY(${-d * 24}deg) rotateZ(${d * 3}deg)`;
-    c.style.zIndex = 10 - a; c.style.filter = a ? `brightness(${a > 1 ? .3 : .48}) saturate(.9)` : "none"; c.style.opacity = a > 2 ? 0 : 1; c.classList.toggle("side", a > 0);
+    c.style.zIndex = 10 - a; c.style.filter = a ? `brightness(${a > 1 ? .16 : .3}) saturate(.85)` : "none"; c.style.opacity = a > 2 ? 0 : 1; c.classList.toggle("side", a > 0);
   });
   $("dots").querySelectorAll("i").forEach((d, k) => d.classList.toggle("on", k === fanI));
   clearTimeout(fanTimer); fanTimer = setTimeout(() => setFan(fanI + 1), 3600);
@@ -1150,7 +1179,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) tick
       // full speed while the hero is on screen; further down the smoke is a slow backdrop (every third frame)
       const deep = scrollY > innerHeight * 1.2 || view !== "home"; if (deep && frame++ % 3) return;
       ms *= .96;
-      S.draw(now, 1 - Math.min(.5, scrollY / 1600), mx, my, ms); }
+      S.draw(now, .68 - Math.min(.3, scrollY / 2400), mx, my, ms); }
     requestAnimationFrame(loop); }
   let started = false;
   const start = () => { if (started) return; started = true; smoke(); setTimeout(bakeAll, 120); };
