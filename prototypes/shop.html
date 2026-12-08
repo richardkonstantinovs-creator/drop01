@@ -482,6 +482,14 @@ details.faq summary::after{color:#FFE7A3}
 .thumbs button{background:radial-gradient(90% 70% at 50% 34%,#F6F2EA,#D9D2C6)}
 .thumbs button img{object-fit:contain;padding:4px}
 .ci .art.ph img,.up .art.ph img,.bundle .art.ph img{inset:6%;width:88%;height:88%;filter:none}
+
+/* "+ Add" ↔ "✓ Added": both labels sit in the same cell, so the button keeps one width and nothing beside it moves; the swap is a cross-fade */
+.add{display:inline-grid;place-items:center;overflow:hidden}
+.add .al,.add .ad{grid-area:1/1;white-space:nowrap;transition:opacity .22s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
+.add .ad{opacity:0;transform:translateY(60%)}
+.add.done .al{opacity:0;transform:translateY(-60%)}
+.add.done .ad{opacity:1;transform:none}
+.add{transition:transform .15s,background-color .25s,box-shadow .25s}
 </style>
 <link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612081420">
 </head>
@@ -724,10 +732,10 @@ function renderGrid(){
     <div class="n">${p.name}</div>
     <div class="meta sub">${p.stock ? (p.stock <= 10 ? `<span class="stk low warn">Only ${p.stock} left</span>` : `<span class="stk">In stock</span>`) : `<span class="stk out">Sold out · we’ll tell you when it’s back</span>`}</div>
     <div class="mini-track"><i style="width:${cl}%"></i></div>
-    <div class="p"><b class="num">${eur(p.price)}</b>${p.stock ? `<button class="add" data-add="${p.id}" aria-label="Add ${p.name}">+ Add</button>` : `<button class="add notify" data-notify="${p.id}">Notify</button>`}</div></div>`; }).join("");
+    <div class="p"><b class="num">${eur(p.price)}</b>${p.stock ? `<button class="add" data-add="${p.id}" aria-label="Add ${p.name}"><span class="al">+ Add</span><span class="ad">✓ Added</span></button>` : `<button class="add notify" data-notify="${p.id}">Notify</button>`}</div></div>`; }).join("");
   $("grid").querySelectorAll(".pcard .art, .pcard .n").forEach(c => c.onclick = () => openProduct(+c.closest(".pcard").dataset.id));
   $("grid").querySelectorAll("[data-add]").forEach(b => b.onclick = () => { const p = P[b.dataset.add - 1]; addToCart(p, firstSize(p), p.colors[0], 1, b.closest(".pcard").querySelector(".art"));
-    b.classList.add("done"); b.textContent = "✓ Added"; setTimeout(() => { b.classList.remove("done"); b.textContent = "+ Add"; }, 1400); });
+    b.classList.add("done"); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("done"), 1400); });
   $("grid").querySelectorAll("[data-notify]").forEach(b => b.onclick = () => { b.textContent = "✓ We’ll tell you"; toast("We’ll WhatsApp you when it’s back"); });
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
   $("grid").querySelectorAll(".pcard").forEach((c, i) => { c.style.transitionDelay = (i % 2) * 70 + "ms"; io.observe(c); });
@@ -772,7 +780,7 @@ function openProduct(id){
       <details class="faq"><summary>Delivery & returns</summary><p>Same-evening delivery in Groningen when you order before 16:00. 14-day returns — we pick it up for free.</p></details>
     </div>
     <div class="sec" style="margin-top:26px"><h2 style="font-size:26px">Pairs well with</h2></div>
-    <div class="pairs">${pairs.map(x => `<div class="pair" data-id="${x.id}">${art(x)}<div class="r"><span>${x.name}<br><b class="num">${eur(x.price)}</b></span><button class="add" data-add="${x.id}">+ Add</button></div></div>`).join("")}</div>
+    <div class="pairs">${pairs.map(x => `<div class="pair" data-id="${x.id}">${art(x)}<div class="r"><span>${x.name}<br><b class="num">${eur(x.price)}</b></span><button class="add" data-add="${x.id}" aria-label="Add ${x.name}"><span class="al">+ Add</span><span class="ad">✓ Added</span></button></div></div>`).join("")}</div>
     <div class="buybar"><div class="qty"><button id="qm" aria-label="Less">−</button><span id="qv">1</span><button id="qp" aria-label="More">+</button></div>
       <button class="cta" id="buy" ${p.stock ? "" : "disabled"}>${p.stock ? "Add to bag · " + eur(p.price) : "Sold out"}</button></div>`;
   go("product");
@@ -782,7 +790,7 @@ function openProduct(id){
   document.querySelectorAll("#sw button").forEach((b, i) => b.onclick = () => { color = p.colors[i]; document.querySelectorAll("#sw button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
   $("buy").onclick = () => { addToCart(p, size, color, qty, document.querySelector("#tilt .art")); setTimeout(openCart, 650); };
   document.querySelectorAll("#v-product .pair .art").forEach(a => a.onclick = () => openProduct(+a.closest(".pair").dataset.id));
-  document.querySelectorAll("#v-product .pair [data-add]").forEach(b => b.onclick = () => { const x = P[b.dataset.add - 1]; addToCart(x, firstSize(x), x.colors[0], 1, b.closest(".pair").querySelector(".art")); b.textContent = "✓"; });
+  document.querySelectorAll("#v-product .pair [data-add]").forEach(b => b.onclick = () => { const x = P[b.dataset.add - 1]; addToCart(x, firstSize(x), x.colors[0], 1, b.closest(".pair").querySelector(".art")); b.classList.add("done"); });
   document.querySelectorAll("#phs button").forEach((b, i) => b.onclick = () => { $("tilt").querySelector(".art img").src = p.imgs[i]; document.querySelectorAll("#phs button").forEach(x => x.classList.toggle("on", x === b)); });
   // the product art leans with your finger
   const tilt = $("tilt"), a = tilt.querySelector(".art");
