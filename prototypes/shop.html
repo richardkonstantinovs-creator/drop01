@@ -729,6 +729,10 @@ body.mapping .proof{opacity:0!important;transform:translate(-50%,14px)!important
 .foot-nav a{padding:6px 12px;font-family:var(--f-m);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(243,236,220,.5);text-decoration:none}
 .foot-nav a + a{border-left:1px solid rgba(243,236,220,.14)}
 .foot-c{margin:16px 0 0;font-size:11px;color:rgba(243,236,220,.3)}
+
+/* the checkout ends the same way as the shop, a little smaller */
+.foot-co{margin:46px -16px 0;padding-bottom:10px}
+.foot-co .foot-mark{font-size:clamp(70px,24vw,120px)}
 </style>
 <link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612081940">
 </head>
@@ -1291,8 +1295,10 @@ function openCheckout(){
         .map(([k, n, lg, s]) => `<button class="pay" data-k="${k}" aria-pressed="${k === co.pay}"><span class="lg">${lg}</span><span><b style="display:block;font-size:14px">${n}</b><span class="sub" style="font-size:12px">${s}</span></span><span class="rd"></span></button>`).join("")}</div></div>
     <button class="cta" style="margin-top:16px" id="payBtn"></button>
     <div class="secure"><span>SSL secured</span><span>14-day returns</span><span>Local delivery</span></div>
-    <label class="legal" style="display:flex;gap:8px;align-items:center"><input type="checkbox"> Email me offers and new arrivals (optional)</label>
-    <p class="legal">By paying you agree to the terms. 14-day right of withdrawal. We only use your phone for this delivery.</p>
+    <footer class="foot foot-co">
+      <div class="foot-mark" aria-hidden="true">DROP/01</div>
+      <p class="foot-line"><i></i>Groningen · Same-evening delivery</p>
+    </footer>
   </div>`;
   go("checkout");
   $("sumT").onclick = () => { $("sum").hidden = !$("sum").hidden; };
