@@ -139,12 +139,12 @@ function startIntro(){
         <div class="pk-perf"></div>
       </div>
       <div class="pk-guide"></div>
-      <div class="pk-ghost" id="pk-ghost"><span class="gh-t"></span><span class="gh-d"></span></div>
+      <div class="pk-glint" id="pk-glint"><i></i></div>
       <div class="pk-sb"><canvas class="pk-cb"></canvas><div class="pk-crinkle"></div><div class="pk-shade"></div><div class="pk-strip-print"><span>${th("shop.intro.tear")}</span><span>${esc(STORE_NAME)}</span></div></div>
       <div class="pk-sa"><canvas class="pk-ca"></canvas><div class="pk-crinkle"></div><div class="pk-shade"></div><div class="pk-strip-print"><span>${th("shop.intro.tear")}</span><span>${esc(STORE_NAME)}</span></div></div>
     </div></div>
     <small class="intro-sub intro-chrome" id="intro-sub">${th("shop.intro.sub", { store: STORE_NAME })}</small>
-    <div class="tear-hint" id="tear-hint"><div class="gc"><span class="gc-g"><span class="gc-t"></span><span class="gc-d"></span></span><span class="gc-x"><b>${th("shop.intro.swipe") || "Swipe to open"}</b><small>${th("shop.intro.swipe_sub") || "Along the dotted line"}</small></span></div></div>
+    <div class="tear-hint" id="tear-hint"><div class="gx"><span class="gx-t" data-t="${esc(th("shop.intro.swipe") || "Swipe to open")}">${th("shop.intro.swipe") || "Swipe to open"}</span><span class="gx-l"><i></i></span></div></div>
     <span class="intro-skip intro-chrome">${th("shop.intro.skip")}</span>
     <div class="intro-meta intro-chrome"><div><span>${th("shop.intro.unsealing", { store: STORE_NAME })}</span><span id="intro-pct">000</span></div><div class="track"><i></i></div></div>`;
   document.body.appendChild(el);
@@ -199,7 +199,7 @@ function startIntro(){
     sa.style.height = sb.style.height = SH + "px";
     sub.style.top = (innerHeight / 2 - H / 2 - 52) + "px";
     hintEl.style.top = (innerHeight / 2 + H / 2 + 46) + "px";
-    { const g = pk.querySelector("#pk-ghost"); g.style.top = SH + "px"; g.style.setProperty("--gw", (W * .84) + "px"); }   // the ghost finger runs along the perforation
+    { const g = pk.querySelector("#pk-glint"); g.style.top = SH + "px"; }
     clipFor(0);
   }
   // body: crimped bottom, top edge = perforation (straight) where untorn, rip where torn
@@ -518,13 +518,31 @@ void main(){
     requestAnimationFrame(frame);
     try { step(now); } catch (err) { console.error(err); if (state === "open") finishIntro(); }
   })(t0);
+  let teased = false;
   function step(now){
     tick++;
     const dt = Math.min(64, now - lastNow); lastNow = now;
     const el_ms = now - t0;
     if (!flown) { calm = dt < 24 ? calm + 1 : 0; if (calm >= 3 || el_ms > 1200) flyIn(); }
     if (gl && ++frames > 6) gov(dt, size);
+    if (state === "ready" && !dragging) {
+      // a tease every few seconds: the strip starts to tear at the corner and lifts a little, a glint runs along the perforation,
+      // then it settles back. It shows what to do, on the pack itself.
+      const since = now - tReady - 900, per = 3600, ph = since > 0 ? (since % per) / 900 : 2;
+      const gl = pk.querySelector("#pk-glint");
+      if (ph < 1) {
+        const e = Math.pow(Math.sin(Math.PI * ph), 2) * .075;
+        clipFor(e); teased = true;
+        sa.style.transformOrigin = `${(e * W).toFixed(1)}px ${SH}px`;
+        sa.style.transform = `rotate(${(-e * 70).toFixed(2)}deg) translateY(${(-e * 34).toFixed(1)}px)`;
+        if (ph < .5 && pkRect && Math.random() < .55) { const r = pkRect, hx = (r.left + e * r.width) * kP, hy = (r.top + jagY(e * W) * (r.height / H)) * kP;
+          sparks.push({ x: hx, y: hy, vx: (Math.random() * 3 - .5) * kP, vy: (Math.random() - .8) * 4 * kP, l: 0, m: 18 + Math.random() * 14, c: (Math.random() * PCOLS.length) | 0, s: (1.2 + Math.random() * 1.6) * kP }); }
+        if (gl) { gl.style.opacity = Math.min(1, ph * 4, (1 - ph) * 3).toFixed(2); gl.firstChild.style.left = `${(ph * 108 - 18).toFixed(1)}%`; }
+        if (ph < .02 || !pkRect) pkRect = pk.getBoundingClientRect();
+      } else if (teased) { teased = false; clipFor(0); sa.style.transform = ""; if (gl) gl.style.opacity = 0; }
+    }
     if (state === "tearing") {
+      if (teased) { teased = false; const gl = pk.querySelector("#pk-glint"); if (gl) gl.style.opacity = 0; }
       pkRect = pk.getBoundingClientRect();                // read before any write this frame
       if (autoRun && !dragging) target = Math.min(1, Math.max(target, tx) + dt / TEAR_AUTO);
       if (springBack) { if (dragging) springBack = false; else { tx += (0 - tx) * .22; if (tx < .004) { tx = 0; target = 0; springBack = false; lastBuzz = 0; lastGrain = 0; state = "ready"; el.classList.remove("tearing"); clipFor(0); sa.style.transform = ""; } } }
@@ -874,7 +892,7 @@ function* runPrize(P){                                // a generator: it is buil
     <div class="pz-stage">
       <div class="pz-kick" id="pzKick">${tx("shop.prize.spinning", "Choosing your welcome gift")}</div>
       <div class="pz-drum"><div class="pz-spot"></div><div class="pz-floor"></div><div class="pz-reel">${cards}</div>
-        <div class="pz-hint"><div class="pz-ghost"><span class="gh-t"></span><span class="gh-d"></span></div><div class="gc gc-flick"><span class="gc-g"><span class="gc-t"></span><span class="gc-d"></span></span><span class="gc-x"><b>${tx("shop.prize.swipe", "Swipe to spin")}</b><small>${tx("shop.prize.swipe_sub", "A faster flick spins it harder")}</small></span></div></div></div>
+        <div class="pz-hint"><div class="gx gx-l2r"><span class="gx-t" data-t="${tx("shop.prize.swipe", "Swipe to spin")}">${tx("shop.prize.swipe", "Swipe to spin")}</span><span class="gx-l"><i></i></span></div></div></div>
       <div class="pz-res" aria-live="polite">
         <div class="pz-k">${tx("shop.prize.kicker", "Unlocked for you")}</div>
         <h2 class="pz-t"></h2>
@@ -970,6 +988,8 @@ function* runPrize(P){                                // a generator: it is buil
     smokeA = Math.min(1, (now - tBorn) / 900); mStr *= .95;
     if (phase === "wait") {
       pos += Math.min(50, now - prevNow) / 1000 * .22;
+      { const since = now - tBorn - 1700, ph = since > 0 ? (since % 3200) / 3200 : 1;   // a nudge: a quick little push forward, then the slow drift again
+        if (ph < .3) pos += Math.min(50, now - prevNow) / 1000 * 1.9 * Math.sin(Math.PI * ph / .3); }
       if (now - tBorn > AUTO + 900) launch(16);
     } else if (phase === "drag") {
       // the finger leads; the drum follows a hair behind, so it never jitters
