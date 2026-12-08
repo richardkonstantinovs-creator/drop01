@@ -1056,7 +1056,16 @@ function* runPrize(P){                                // a generator: it is buil
     const two = typeof P.arrived === "function"; if (two) { try { P.claim(false, gift); } catch (e) { console.error(e); } }
     const r = WC.getBoundingClientRect(), tgt = P.target && P.target(), tr = tgt ? tgt.getBoundingClientRect() : { left: innerWidth - 50, top: 20, width: 36, height: 36 };
     const fly = WF.cloneNode(true); fly.classList.add("pz-fly");
-    Object.assign(fly.style, { position: "fixed", inset: "auto", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", transform: "none", margin: 0, zIndex: 6, visibility: "visible", boxShadow: "0 0 34px rgba(255,231,163,.45),0 18px 40px rgba(0,0,0,.5)" });
+    // the copy keeps the card's own layout size and is scaled up the same way the card is, so its print doesn't reflow (no jump in the text)
+    // it also lives outside the card, so it takes along what the card's print inherits from it (centring, type), or the lines would jump left
+    { const ic = getComputedStyle(WF); for (const k of ["textAlign", "fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "color", "textTransform"]) fly.style[k] = ic[k]; }
+    // its real scale comes from the card's transform (the box on screen is wider than the card: the card sways in 3D), and it starts
+    // with the same sway tilt, which then eases out, so the hand-over from the card to its copy is invisible
+    const lw = WF.offsetWidth || r.width, lh = WF.offsetHeight || r.height;
+    let K = r.width / lw, TY = 0;
+    try { const m = new DOMMatrix(getComputedStyle(WC).transform); K = Math.hypot(m.a, m.b) || K;
+      const mi = new DOMMatrix(getComputedStyle(WIN_IN).transform); TY = Math.asin(Math.max(-1, Math.min(1, mi.m13))) * 180 / Math.PI; } catch {}
+    Object.assign(fly.style, { position: "fixed", inset: "auto", left: (r.left + (r.width - lw) / 2) + "px", top: (r.top + (r.height - lh) / 2) + "px", width: lw + "px", height: lh + "px", transform: `perspective(900px) rotateY(${TY}deg) scale(${K})`, margin: 0, zIndex: 6, visibility: "visible", boxShadow: "0 0 34px rgba(255,231,163,.45),0 18px 40px rgba(0,0,0,.5)" });
     el.appendChild(fly); WC.style.opacity = 0;
     const sc = 26 / r.width;
     q(".pz-stage").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: "ease-in", fill: "forwards" });
@@ -1068,7 +1077,7 @@ function* runPrize(P){                                // a generator: it is buil
     // 2. dissolve: a front sweeps across the card corner to corner; behind it the card comes apart into thousands of foil grains
     //    (cut from the card's own gold and print, so the dust is the card), which drift up, curl and then stream in a spiral into the bag.
     // 3. inhale: the bag glows brighter with every grain that lands; when the last lands it lets out one clean pulse.
-    const CHG = 280, SWEEP = 620, x1 = tr.left + tr.width / 2, y1 = tr.top + tr.height / 2, W = r.width, Hh = r.height;
+    const CHG = 280, SWEEP = 620, x1 = tr.left + tr.width / 2, y1 = tr.top + tr.height / 2, W = lw * K, Hh = lh * K, RL = r.left + (r.width - W) / 2, RT = r.top + (r.height - Hh) / 2;
     const dpr = Math.min(2, devicePixelRatio || 1), tc = document.createElement("canvas"), tg = tc.getContext("2d");
     tc.width = innerWidth * dpr; tc.height = innerHeight * dpr;
     Object.assign(tc.style, { position: "fixed", inset: 0, width: "100%", height: "100%", zIndex: 2147483000, pointerEvents: "none" });
@@ -1079,14 +1088,24 @@ function* runPrize(P){                                // a generator: it is buil
     if (gim && gim.complete && gim.naturalWidth) { const k = Math.max(W / gim.naturalWidth, Hh / gim.naturalHeight);
       sg.drawImage(gim, (W - gim.naturalWidth * k) / 2, (Hh - gim.naturalHeight * k) / 2, gim.naturalWidth * k, gim.naturalHeight * k); }
     else { const g = sg.createLinearGradient(0, 0, W, Hh); g.addColorStop(0, "#FFE7A3"); g.addColorStop(.5, "#C9962E"); g.addColorStop(1, "#FFF1C8"); sg.fillStyle = g; sg.fillRect(0, 0, W, Hh); }
-    const lines = String(gift.big).replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").toUpperCase().split("\n");
-    sg.fillStyle = "#3A2405"; sg.textAlign = "center"; sg.textBaseline = "middle"; const fs = W * .2;
-    sg.font = `800 ${fs}px "Bricolage Grotesque", system-ui, sans-serif`;
-    lines.forEach((l, i) => sg.fillText(l, W / 2, Hh * .47 + (i - (lines.length - 1) / 2) * fs * .92, W * .86));
+    // the print, letter by letter, exactly where the card shows it (same font, size, colour and position), so nothing shifts when it breaks up
+    const tf0 = fly.style.transform; fly.style.transform = `scale(${K})`;   // measured flat, then the tilt goes back on
+    const fr = fly.getBoundingClientRect(), kx2 = W / fr.width, ky2 = Hh / fr.height;
+    const walk = document.createTreeWalker(fly, NodeFilter.SHOW_TEXT), rg = document.createRange();
+    for (let nd; (nd = walk.nextNode());) { const pe = nd.parentElement, cs = getComputedStyle(pe), txt = nd.textContent;
+      if (!txt.trim() || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+      sg.fillStyle = cs.color; sg.font = `${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize) * K}px ${cs.fontFamily}`; sg.textAlign = "center"; sg.textBaseline = "middle";
+      const up = cs.textTransform === "uppercase";
+      for (let k = 0; k < txt.length; k++) { const ch = up ? txt[k].toUpperCase() : txt[k]; if (!ch.trim()) continue;
+        rg.setStart(nd, k); rg.setEnd(nd, k + 1); const q = rg.getBoundingClientRect(); if (!q.width) continue;
+        // canvas can't set the condensed width axis the card uses, so each glyph is squeezed to the width it really has on the card
+        const mw = sg.measureText(ch).width, ls = (parseFloat(cs.letterSpacing) || 0) * K, sx = mw ? Math.min(1, Math.max(.4, (q.width - ls) / mw)) : 1;
+        sg.save(); sg.translate((q.left + q.width / 2 - ls / 2 - fr.left) * kx2, (q.top + q.height / 2 - fr.top) * ky2); sg.scale(sx * kx2, ky2); sg.fillText(ch, 0, 0); sg.restore(); } }
+    fly.style.transform = tf0;
     // grains
     const TS = W > 240 ? 5 : 4, cols = Math.ceil(W / TS), rows = Math.ceil(Hh / TS), grains = [];
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-      const gx = r.left + i * TS + TS / 2, gy = r.top + j * TS + TS / 2, dg = (i / cols + j / rows) / 2;
+      const gx = RL + i * TS + TS / 2, gy = RT + j * TS + TS / 2, dg = (i / cols + j / rows) / 2;
       const up = 30 + Math.random() * 90, side = (Math.random() - .5) * 120;
       grains.push({ sx: i * TS, sy: j * TS, x0: gx, y0: gy, at: CHG + (dg + (Math.random() - .5) * .07) * SWEEP,
         cx: gx + side - W * .35, cy: Math.min(gy, y1) - up, dur: 620 + Math.random() * 520, sw: (Math.random() - .5) * 2, ph: Math.random() * 6.28, done: false });
@@ -1113,7 +1132,7 @@ function* runPrize(P){                                // a generator: it is buil
       const t = now - T0, dt = Math.min(40, now - (last || now)); last = now;
       if (!fin && t > 3200) { for (const g of grains) g.done = true; got = N; }   // safety net: it always lands
       // the card itself: a small lift while charging, then it is eaten by the dissolve front
-      if (t < CHG) { const e = 1 - Math.pow(1 - t / CHG, 3); fly.style.transform = `translate3d(0,${-10 * e}px,0) scale(${1 + .04 * e})`; }
+      if (t < CHG) { const e = 1 - Math.pow(1 - t / CHG, 3); fly.style.transform = `perspective(900px) translate3d(0,${-10 * e}px,0) rotateY(${TY * (1 - e)}deg) scale(${K * (1 + .04 * e)})`; }
       const f = Math.max(0, (t - CHG) / SWEEP) * 1.12 - .04;               // the front, 0 → 1 across the diagonal
       if (f > 0) { const m = `linear-gradient(135deg, transparent ${(f * 100 - 3).toFixed(1)}%, #000 ${(f * 100 + 3).toFixed(1)}%)`;
         fly.style.webkitMaskImage = m; fly.style.maskImage = m; }
@@ -1122,7 +1141,7 @@ function* runPrize(P){                                // a generator: it is buil
       if (f > 0 && f < 1.05) { tg.globalCompositeOperation = "lighter";
         for (let k = 0; k < 14; k++) { const v = Math.random(), d = f * (W + Hh);       // a point on the front line x+y = d (in card space)
           let px = Math.min(W, d) - v * Math.min(W, d, Hh, W + Hh - d), py = d - px;
-          if (py < 0 || py > Hh) continue; tg.globalAlpha = .6; const z = 10 + Math.random() * 16; tg.drawImage(k % 3 ? gold : white, r.left + px - z / 2, r.top + py - z / 2, z, z); } }
+          if (py < 0 || py > Hh) continue; tg.globalAlpha = .6; const z = 10 + Math.random() * 16; tg.drawImage(k % 3 ? gold : white, RL + px - z / 2, RT + py - z / 2, z, z); } }
       // grains
       tg.globalCompositeOperation = "source-over";
       const glints = [];
