@@ -500,6 +500,64 @@ details.faq summary::after{color:#FFE7A3}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ann{font-size:12px;padding:8px 0;font-weight:600}
 .ann span{padding-right:44px}
+
+/* ================= final polish ================= */
+/* header and filter bar: solid, so cards never show through text; a soft fade under the bar instead of a hard cut */
+html.smoky .top,.top{background:#07070A;border-bottom:1px solid rgba(255,255,255,.06)}
+html.smoky .chips,.chips{background:#07070A;padding-bottom:10px}
+.chips{box-shadow:0 14px 18px -6px #07070A}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,231,163,.35),transparent);opacity:.6}
+html.smoky .buybar{background:#07070A;border-top-color:rgba(255,255,255,.06)}
+/* numbers line up */
+.num,.price b,.tot,#sumTop{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+/* photos: fade in once decoded, never pop; a slow, gentle zoom on hover */
+.art.ph img{opacity:0;transition:opacity .6s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.art.ph img.in{opacity:1}
+@media (hover:hover){.pcard .art.ph:hover img{transform:scale(1.045)}.pair .art.ph:hover img{transform:scale(1.05)}}
+/* sold out: frosted, quiet */
+.art.ph .sold{background:rgba(236,232,224,.55);color:#2A2620;font-weight:600;letter-spacing:.32em;-webkit-backdrop-filter:grayscale(1);backdrop-filter:grayscale(1)}
+.art.ph .sold::before{content:"";position:absolute;width:112px;height:30px;border-radius:99px;border:1px solid rgba(42,38,32,.35)}
+/* product details: a calm spec table */
+.spec{margin:14px 0 4px;display:grid;gap:0;border-top:1px solid rgba(255,255,255,.07)}
+.spec div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}
+.spec dt{color:var(--ink3);font-family:var(--f-m);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;padding-top:2px}
+.spec dd{margin:0;color:var(--ink);font-weight:600;text-align:right}
+.faq p{line-height:1.6}
+/* trust tiles on the product page: icon + label, like the home page */
+.pp .trust div,.trust div{font-weight:600;letter-spacing:.01em}
+/* pairs well with: photo first, a round add on it, name and price below */
+.pair{width:148px}
+.pair .pw{position:relative}
+.pair .art{border-radius:16px}
+.padd.add{position:absolute;right:8px;bottom:8px;z-index:5;width:34px;height:34px;padding:0;border-radius:50%;font-size:18px;font-weight:600;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.padd.add .ad{font-size:15px}
+.pair .pn{margin-top:9px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pair > b{display:block;margin-top:2px;font-size:13px;color:var(--ink2);font-weight:600}
+/* bag upsell: one tidy size per tile */
+.up{width:214px;padding:8px}
+.up > div:not(.art){min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up > .art{width:44px;flex:none;border-radius:10px}
+.up .add{flex:none}
+/* live pill: smaller, glass, a foil hairline */
+.proof{background:rgba(10,10,14,.86);border:1px solid transparent;background-clip:padding-box;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08);font-size:12px;padding:6px 14px 6px 6px;color:var(--ink2)}
+.proof b{color:var(--ink)}
+.proof i{width:22px;height:22px}
+
+/* express pay: one calm family of two dark buttons; the brand shows in the label, not as a block of colour */
+.express button{position:relative;background:#0E0E13!important;color:#F3F1EC!important;border:1px solid rgba(255,255,255,.14)!important;font-weight:700;letter-spacing:.01em;transition:transform .15s,border-color .2s}
+.express button:active{transform:scale(.97)}
+.express .apple{color:#fff!important}
+.express .ideal{color:#FF4FA3!important}
+.express .ideal::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF4FA3;margin-right:8px;vertical-align:1px;box-shadow:0 0 10px rgba(255,79,163,.7)}
+
+/* hero fan: a spotlight on the card in front, the others fall back into the dark; only the front card carries its label */
+.fcard .tag{transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.fcard.side .tag{opacity:0;transform:translateY(6px)}
+.fcard:not(.side) .art{box-shadow:0 34px 70px rgba(0,0,0,.65),0 0 80px rgba(255,236,200,.12),inset 0 0 0 1px rgba(255,255,255,.5)}
+.nw{white-space:nowrap}
+
+/* the product page ends on its own buy bar: no empty strip under it */
+.app:has(#v-product.on){padding-bottom:0}
 </style>
 <link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612081530">
 </head>
@@ -602,12 +660,12 @@ const ARTS = [
   "linear-gradient(200deg,#FFE7A3,#FFB3D9 50%,#D4B8FF)", "linear-gradient(140deg,#D4B8FF,#B8FFD9 60%,#FFE7A3)", "linear-gradient(110deg,#FFB3D9,#A8DCFF)",
 ];
 const P = [
-  { id: 1, name: "Navy Tote", cat: "best", price: 59.95, stock: 42, run: 120, likes: 505, sizes: ["One size"], out: [], colors: [null], imgs: ["img/bag1-1.webp", "img/bag1-2.webp", "img/bag1-3.webp"], sh: "50%", rot: 0 },
-  { id: 2, name: "Cognac Hobo", cat: "new", price: 49.95, stock: 6, run: 80, likes: 342, sizes: ["One size"], out: [], colors: [null], imgs: ["img/bag2-1.webp", "img/bag2-2.webp", "img/bag2-3.webp"], sh: "18px", rot: 12 },
-  { id: 3, name: "Sky Top-Handle", cat: "best", price: 69.0, stock: 18, run: 200, likes: 611, sizes: ["One size"], out: [], colors: [null], imgs: ["img/bag3-1.webp", "img/bag3-2.webp", "img/bag3-3.webp"], sh: "50% 50% 12px 12px", rot: 0 },
-  { id: 4, name: "Ivory Backpack", cat: "new", price: 44.95, stock: 0, run: 60, likes: 197, sizes: ["One size"], out: ["One size"], colors: [null], imgs: ["img/bag4-1.webp", "img/bag4-2.webp", "img/bag4-3.webp"], sh: "8px", rot: 45 },
-  { id: 5, name: "Noir Satchel", cat: "gift", price: 54.95, stock: 4, run: 100, likes: 158, sizes: ["One size"], out: [], colors: [null], imgs: ["img/bag5-1.webp", "img/bag5-2.webp", "img/bag5-3.webp"], sh: "50%", rot: 0 },
-  { id: 6, name: "Bordeaux Tote", cat: "gift", price: 39.95, stock: 77, run: 150, likes: 96, sizes: ["One size"], out: [], colors: [null], imgs: ["img/bag6-1.png", "img/bag6-2.png", "img/bag6-3.png"], sh: "30% 70% 70% 30% / 30% 30% 70% 70%", rot: 20 },
+  { id: 1, name: "Navy Tote", desc: "A structured everyday tote in smooth navy leather. Roomy enough for a laptop, neat enough for dinner after.", spec: [["Material", "Smooth leather"], ["Size", "38 × 28 × 14 cm"], ["Handles", "Double, 24 cm drop"], ["Inside", "Zip pocket + 2 slip pockets"]], cat: "best", price: 59.95, stock: 42, run: 120, likes: 505, sizes: ["One size"], out: [], colors: [null], imgs: ["img/bag1-1.webp", "img/bag1-2.webp", "img/bag1-3.webp"], sh: "50%", rot: 0 },
+  { id: 2, name: "Cognac Hobo", desc: "Soft, slouchy and warm-toned. Grain leather that gets softer with every wear, finished with gold-tone hardware.", spec: [["Material", "Grain leather"], ["Size", "34 × 30 × 12 cm"], ["Handles", "Shoulder, 26 cm drop"], ["Closure", "Zip"]], cat: "new", price: 49.95, stock: 6, run: 80, likes: 342, sizes: ["One size"], out: [], colors: [null], imgs: ["img/bag2-1.webp", "img/bag2-2.webp", "img/bag2-3.webp"], sh: "18px", rot: 12 },
+  { id: 3, name: "Sky Top-Handle", desc: "A crisp top-handle bag in pale sky blue. Saffiano-texture leather that keeps its shape and shrugs off scratches.", spec: [["Material", "Saffiano-texture leather"], ["Size", "32 × 24 × 15 cm"], ["Extras", "Removable strap + tag"], ["Closure", "Zip"]], cat: "best", price: 69.0, stock: 18, run: 200, likes: 611, sizes: ["One size"], out: [], colors: [null], imgs: ["img/bag3-1.webp", "img/bag3-2.webp", "img/bag3-3.webp"], sh: "50% 50% 12px 12px", rot: 0 },
+  { id: 4, name: "Ivory Backpack", desc: "A minimal backpack in ivory vegan leather, with a drawstring top under a flap that clips shut.", spec: [["Material", "Vegan leather"], ["Size", "26 × 32 × 12 cm"], ["Straps", "Adjustable"], ["Closure", "Drawstring + flap"]], cat: "new", price: 44.95, stock: 0, run: 60, likes: 197, sizes: ["One size"], out: ["One size"], colors: [null], imgs: ["img/bag4-1.webp", "img/bag4-2.webp", "img/bag4-3.webp"], sh: "8px", rot: 45 },
+  { id: 5, name: "Noir Satchel", desc: "A clean black satchel with a belted front and a firm base that stands on its own. Goes with everything.", spec: [["Material", "Smooth leather"], ["Size", "30 × 24 × 16 cm"], ["Carry", "Top handles + strap"], ["Closure", "Zip"]], cat: "gift", price: 54.95, stock: 4, run: 100, likes: 158, sizes: ["One size"], out: [], colors: [null], imgs: ["img/bag5-1.webp", "img/bag5-2.webp", "img/bag5-3.webp"], sh: "50%", rot: 0 },
+  { id: 6, name: "Bordeaux Tote", desc: "Our everyday tote in deep bordeaux. The same roomy shape as the Navy Tote, in a richer colour.", spec: [["Material", "Smooth leather"], ["Size", "38 × 28 × 14 cm"], ["Handles", "Double, 24 cm drop"], ["Inside", "Zip pocket + 2 slip pockets"]], cat: "gift", price: 39.95, stock: 77, run: 150, likes: 96, sizes: ["One size"], out: [], colors: [null], imgs: ["img/bag6-1.png", "img/bag6-2.png", "img/bag6-3.png"], sh: "30% 70% 70% 30% / 30% 30% 70% 70%", rot: 20 },
 ];
 /* the CRM preview saves the catalogue (names, prices, variants with stock, photos) in this browser; use it when it is there */
 const CAT_KEY = "d01.catalog";
@@ -632,7 +690,7 @@ const BUNDLE = { ids: [1, 3, 6], off: .15 };
 const LOOKS = [{ tint: "#F06BAA", deep: "#7A1E4E", ink: "#3A0722" }, { tint: "#5C8FF2", deep: "#1C3A8C", ink: "#061536" }, { tint: "#2FC7A4", deep: "#0E5A4C", ink: "#04261F" },
   { tint: "#9B6BFF", deep: "#1A1030", ink: "#F3EAFF", dark: true }, { tint: "#E8A93A", deep: "#7A4A0E", ink: "#2E1A02" }, null];
 const lk = p => (p.id - 1) % LOOKS.length;
-const art = (p, big, k) => `<div class="art${p.imgs && p.imgs.length ? " ph" : ""}${LOOKS[lk(p)] && LOOKS[lk(p)].dark ? " dk" : ""}" style="--a:${ARTS[(p.id - 1) % ARTS.length]};--f:var(--foil${lk(p)});--ink:${LOOKS[lk(p)] ? LOOKS[lk(p)].ink : "#121216"}"><i class="fl"></i>${p.imgs && p.imgs.length ? `<img src="${p.imgs[k || 0] || p.imgs[0]}" alt="${esc(p.name)}">` : `<div class="perf"></div><span class="ptop">Drop/01 · Sealed</span><div class="shape" style="--sh:${p.sh};--rot:${p.rot}deg"></div><span class="no">${String(p.id).padStart(2, "0")}</span><span class="pno">Nº ${String(p.id).padStart(3, "0")}</span>`}<i class="gl"></i>${p.stock === 0 && !big ? `<div class="sold">Sold out</div>` : ""}</div>`;
+const art = (p, big, k) => `<div class="art${p.imgs && p.imgs.length ? " ph" : ""}${LOOKS[lk(p)] && LOOKS[lk(p)].dark ? " dk" : ""}" style="--a:${ARTS[(p.id - 1) % ARTS.length]};--f:var(--foil${lk(p)});--ink:${LOOKS[lk(p)] ? LOOKS[lk(p)].ink : "#121216"}"><i class="fl"></i>${p.imgs && p.imgs.length ? `<img src="${p.imgs[k || 0] || p.imgs[0]}" alt="${esc(p.name)}" decoding="async" onload="this.classList.add('in')">` : `<div class="perf"></div><span class="ptop">Drop/01 · Sealed</span><div class="shape" style="--sh:${p.sh};--rot:${p.rot}deg"></div><span class="no">${String(p.id).padStart(2, "0")}</span><span class="pno">Nº ${String(p.id).padStart(3, "0")}</span>`}<i class="gl"></i>${p.stock === 0 && !big ? `<div class="sold">Sold out</div>` : ""}</div>`;
 const stockBadge = p => p.stock === 0 ? "" : p.stock <= 10 ? `<span class="badge low">Only ${p.stock} left</span>` : p.cat === "new" ? `<span class="badge">New</span>` : p.cat === "best" ? `<span class="badge">Bestseller</span>` : "";
 const firstSize = p => p.sizes.find(s => !p.out.includes(s));
 
@@ -647,8 +705,8 @@ function promiseText(){   // the next open window from the Quick settings
   if (QS.paused) return `Closed for orders right now`;
   if (!first) return `No delivery windows open right now`;
   const hrs = first[1].replace(/:00/g, ""), day = DAYS[first[0]], s = (first[3] - Date.now()) / 1000;
-  return day === "Today" ? `Order within <b class="num">${s / 3600 | 0}h ${String(s % 3600 / 60 | 0).padStart(2, "0")}m</b> → at your door <b>today ${hrs}</b>${where}`
-                         : `Order now → delivered <b>${day === "Tomorrow" ? "tomorrow" : day} ${hrs}</b>${where}`;
+  return day === "Today" ? `Order within <b class="num">${s / 3600 | 0}h ${String(s % 3600 / 60 | 0).padStart(2, "0")}m</b> → at your door <b class="nw">today ${hrs}</b>${where}`
+                         : `Order now → delivered <b class="nw">${day === "Tomorrow" ? "tomorrow" : day} ${hrs}</b>${where}`;
 }
 function refreshSlots(){ const was = SLOTS[co.slot] && SLOTS[co.slot][4] + SLOTS[co.slot][1]; readQS(); buildSlots();
   const k = SLOTS.findIndex(x => x[4] + x[1] === was && x[2] > 0); co.slot = k >= 0 ? k : Math.max(0, SLOTS.findIndex(x => x[2] > 0));
@@ -671,7 +729,7 @@ function setFan(i){
     let d = k - fanI; if (d > 2) d -= FAN.length; if (d < -2) d += FAN.length;
     const a = Math.abs(d);
     c.style.transform = `translateX(${d * 92}px) translateZ(${-a * 120}px) rotateY(${-d * 24}deg) rotateZ(${d * 3}deg)`;
-    c.style.zIndex = 10 - a; c.style.filter = a ? `brightness(${1 - a * .25})` : "none"; c.style.opacity = a > 2 ? 0 : 1;
+    c.style.zIndex = 10 - a; c.style.filter = a ? `brightness(${a > 1 ? .3 : .48}) saturate(.9)` : "none"; c.style.opacity = a > 2 ? 0 : 1; c.classList.toggle("side", a > 0);
   });
   $("dots").querySelectorAll("i").forEach((d, k) => d.classList.toggle("on", k === fanI));
   clearTimeout(fanTimer); fanTimer = setTimeout(() => setFan(fanI + 1), 3600);
@@ -784,13 +842,13 @@ function openProduct(id){
     ${p.sizes.length > 1 || p.sizes[0] !== "One size" ? `<div class="opt"><div class="l">${p.sizes.every(s => s.length <= 4) ? `<span>Size</span><span class="sub" style="font-weight:500">Fits true to size</span>` : `<span>Choose</span>`}</div><div class="sizes" id="sizes">${p.sizes.map(s => `<button ${p.out.includes(s) ? "disabled" : ""} aria-pressed="${s === size}">${esc(s)}</button>`).join("")}</div></div>` : ""}
     ${p.colors[0] === null ? "" : `<div class="opt"><div class="l"><span>Colour</span></div><div class="swatches" id="sw">${p.colors.map((c, i) => `<button style="--c:${c}" aria-pressed="${!i}" aria-label="Colour ${i + 1}"></button>`).join("")}</div></div>`}
     <div class="card eta"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg><div id="eta">${promiseText()}</div></div>
-    <div class="trust"><div>Delivered by us</div><div>14-day returns</div><div>Secure iDEAL</div></div>
+    <div class="trust"><div><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>Delivered by us</div><div><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>14-day returns</div><div><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Secure iDEAL</div></div>
     <div style="margin-top:22px">
-      <details class="faq" open><summary>Details</summary><p>Placeholder description. Material, fit and what makes it special go here — you fill this in from the dashboard.</p></details>
+      <details class="faq" open><summary>Details</summary><p>${esc(p.desc || "Placeholder description. Material, fit and what makes it special go here — you fill this in from the dashboard.")}</p>${p.spec ? `<dl class="spec">${p.spec.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}</details>
       <details class="faq"><summary>Delivery & returns</summary><p>Same-evening delivery in Groningen when you order before 16:00. 14-day returns — we pick it up for free.</p></details>
     </div>
     <div class="sec" style="margin-top:26px"><h2 style="font-size:26px">Pairs well with</h2></div>
-    <div class="pairs">${pairs.map(x => `<div class="pair" data-id="${x.id}">${art(x)}<div class="r"><span>${x.name}<br><b class="num">${eur(x.price)}</b></span><button class="add" data-add="${x.id}" aria-label="Add ${x.name}"><span class="al">+ Add</span><span class="ad">✓ Added</span></button></div></div>`).join("")}</div>
+    <div class="pairs">${pairs.map(x => `<div class="pair" data-id="${x.id}"><div class="pw">${art(x)}<button class="add padd" data-add="${x.id}" aria-label="Add ${esc(x.name)}"><span class="al">+</span><span class="ad">✓</span></button></div><div class="pn">${esc(x.name)}</div><b class="num">${eur(x.price)}</b></div>`).join("")}</div>
     <div class="buybar"><div class="qty"><button id="qm" aria-label="Less">−</button><span id="qv">1</span><button id="qp" aria-label="More">+</button></div>
       <button class="cta" id="buy" ${p.stock ? "" : "disabled"}>${p.stock ? "Add to bag · " + eur(p.price) : "Sold out"}</button></div>`;
   go("product");
@@ -801,7 +859,7 @@ function openProduct(id){
   $("buy").onclick = () => { addToCart(p, size, color, qty, document.querySelector("#tilt .art")); setTimeout(openCart, 650); };
   document.querySelectorAll("#v-product .pair .art").forEach(a => a.onclick = () => openProduct(+a.closest(".pair").dataset.id));
   document.querySelectorAll("#v-product .pair [data-add]").forEach(b => b.onclick = () => { const x = P[b.dataset.add - 1]; addToCart(x, firstSize(x), x.colors[0], 1, b.closest(".pair").querySelector(".art")); b.classList.add("done"); });
-  document.querySelectorAll("#phs button").forEach((b, i) => b.onclick = () => { $("tilt").querySelector(".art img").src = p.imgs[i]; document.querySelectorAll("#phs button").forEach(x => x.classList.toggle("on", x === b)); });
+  document.querySelectorAll("#phs button").forEach((b, i) => b.onclick = () => { { const im = $("tilt").querySelector(".art img"); if (im.src.endsWith(p.imgs[i])) return; im.classList.remove("in"); setTimeout(() => { im.src = p.imgs[i]; }, 120); } document.querySelectorAll("#phs button").forEach(x => x.classList.toggle("on", x === b)); });
   // the product art leans with your finger
   const tilt = $("tilt"), a = tilt.querySelector(".art");
   tilt.onpointermove = e => { const r = a.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
@@ -913,7 +971,7 @@ function openCheckout(){
   const savedPc = (() => { try { return localStorage.getItem("d01-pc"); } catch { return null; } })() || "9742 BD";
   $("v-checkout").innerHTML = `<button class="back" onclick="go('home')"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Keep shopping</button>
   <div class="co"><div class="mono">Secure checkout · about 40 seconds</div><h1 class="display">Almost yours.</h1>
-    <button class="sumtoggle" id="sumT"><span>Show order · ${cart.reduce((s, l) => s + l.qty, 0)} items</span><span class="num" id="sumTop"></span></button>
+    <button class="sumtoggle" id="sumT"><span>Show order · ${(n => n + (n === 1 ? " item" : " items"))(cart.reduce((s, l) => s + l.qty, 0))}</span><span class="num" id="sumTop"></span></button>
     <div class="card summary" id="sum" hidden style="margin-top:8px"></div>
     <div class="exp-h">Express checkout</div>
     <div class="express" style="margin-top:0"><button class="apple" onclick="paid()">Apple Pay</button><button class="ideal" onclick="paid()">iDEAL</button></div>
