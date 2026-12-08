@@ -1063,74 +1063,98 @@ function* runPrize(P){                                // a generator: it is buil
     el.style.background = "transparent";
     for (const n of [sm, q(".pz-vig"), fx]) n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, delay: 250, easing: "ease-out", fill: "forwards" });
     liftCurtain(150);
-    // the flight, in three beats. Anticipation: the card dips back and draws a breath of light. The throw: one clean arc into the bag,
-    // the card banking into the curve in 3D and pulling a tapered ribbon of light behind it, condensing into a bright point at the end.
-    // The catch: the bag swallows the light (a bloom, one crisp ring, a few fine glints) and kicks once.
-    const PRE = 260, FLY = 720, x0 = r.left + r.width / 2, y0 = r.top + r.height / 2, x1 = tr.left + tr.width / 2, y1 = tr.top + tr.height / 2;
-    const kx = x0 - r.width * .55, ky = y1 + (y0 - y1) * .12;          // the arc's pull: out to the left and up, then across into the bag
+    // ---- the card turns to gold dust and the bag breathes it in ----
+    // 1. charge: the card lifts a touch and a bright seam runs along its perforation.
+    // 2. dissolve: a front sweeps across the card corner to corner; behind it the card comes apart into thousands of foil grains
+    //    (cut from the card's own gold and print, so the dust is the card), which drift up, curl and then stream in a spiral into the bag.
+    // 3. inhale: the bag glows brighter with every grain that lands; when the last lands it lets out one clean pulse.
+    const CHG = 280, SWEEP = 620, x1 = tr.left + tr.width / 2, y1 = tr.top + tr.height / 2, W = r.width, Hh = r.height;
     const dpr = Math.min(2, devicePixelRatio || 1), tc = document.createElement("canvas"), tg = tc.getContext("2d");
     tc.width = innerWidth * dpr; tc.height = innerHeight * dpr;
     Object.assign(tc.style, { position: "fixed", inset: 0, width: "100%", height: "100%", zIndex: 2147483000, pointerEvents: "none" });
     document.body.appendChild(tc);
-    const gold = glowSprite("#FFE7A3"), white = glowSprite("#FFFFFF"), spr = PCOLS.map(glowSprite), pts = [], trail = [];
-    let hit = 0, bloom = 0;
-    const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-    const at = e => { const m = 1 - e; return [m * m * x0 + 2 * m * e * kx + e * e * x1, m * m * y0 + 2 * m * e * ky + e * e * y1]; };
-    fly.style.transition = "none"; fly.style.willChange = "transform, filter, opacity"; fly.style.transformOrigin = "50% 50%";
+    // the card as pixels: its gold foil and its big print, so every grain carries a real piece of it
+    const src = document.createElement("canvas"); src.width = Math.ceil(W); src.height = Math.ceil(Hh); const sg = src.getContext("2d");
+    const gim = decoded.find(im => im.src === IMG["--pzgold"]);
+    if (gim && gim.complete && gim.naturalWidth) { const k = Math.max(W / gim.naturalWidth, Hh / gim.naturalHeight);
+      sg.drawImage(gim, (W - gim.naturalWidth * k) / 2, (Hh - gim.naturalHeight * k) / 2, gim.naturalWidth * k, gim.naturalHeight * k); }
+    else { const g = sg.createLinearGradient(0, 0, W, Hh); g.addColorStop(0, "#FFE7A3"); g.addColorStop(.5, "#C9962E"); g.addColorStop(1, "#FFF1C8"); sg.fillStyle = g; sg.fillRect(0, 0, W, Hh); }
+    const lines = String(gift.big).replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").toUpperCase().split("\n");
+    sg.fillStyle = "#3A2405"; sg.textAlign = "center"; sg.textBaseline = "middle"; const fs = W * .2;
+    sg.font = `800 ${fs}px "Bricolage Grotesque", system-ui, sans-serif`;
+    lines.forEach((l, i) => sg.fillText(l, W / 2, Hh * .47 + (i - (lines.length - 1) / 2) * fs * .92, W * .86));
+    // grains
+    const TS = W > 240 ? 5 : 4, cols = Math.ceil(W / TS), rows = Math.ceil(Hh / TS), grains = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const gx = r.left + i * TS + TS / 2, gy = r.top + j * TS + TS / 2, dg = (i / cols + j / rows) / 2;
+      const up = 30 + Math.random() * 90, side = (Math.random() - .5) * 120;
+      grains.push({ sx: i * TS, sy: j * TS, x0: gx, y0: gy, at: CHG + (dg + (Math.random() - .5) * .07) * SWEEP,
+        cx: gx + side - W * .35, cy: Math.min(gy, y1) - up, dur: 620 + Math.random() * 520, sw: (Math.random() - .5) * 2, ph: Math.random() * 6.28, done: false });
+    }
+    // each grain gets its tile's colour, quantised to a few shades, so a frame is a handful of fillStyle changes and plain rects
+    const px = sg.getImageData(0, 0, src.width, src.height).data, BK = 18, shade = [], sum = [];
+    for (let k = 0; k < BK; k++) sum.push([0, 0, 0, 0]);
+    for (const g of grains) { const cx2 = Math.min(src.width - 1, g.sx + (TS >> 1)), cy2 = Math.min(src.height - 1, g.sy + (TS >> 1)), o = (cy2 * src.width + cx2) * 4;
+      const R = px[o], G2 = px[o + 1], B = px[o + 2], lum = (R * .3 + G2 * .59 + B * .11) / 255; g.b = Math.min(BK - 1, lum * BK | 0);
+      const q3 = sum[g.b]; q3[0] += R; q3[1] += G2; q3[2] += B; q3[3]++; }
+    for (const q3 of sum) shade.push(q3[3] ? `rgb(${q3[0] / q3[3] | 0},${q3[1] / q3[3] | 0},${q3[2] / q3[3] | 0})` : "#000");
+    const byB = Array.from({ length: BK }, () => []); grains.forEach(g => byB[g.b].push(g));
+    const gold = glowSprite("#FFE7A3"), white = glowSprite("#FFFFFF"), N = grains.length;
+    let got = 0, glow = 0, last = 0, fin = 0;
+    fly.style.transition = "none"; fly.style.willChange = "transform, -webkit-mask-image, mask-image";
+    const seam = document.createElement("i");
+    Object.assign(seam.style, { position: "absolute", left: "6%", right: "6%", top: "13%", height: "2px", borderRadius: "2px", background: "#FFF8E6",
+      boxShadow: "0 0 12px 3px rgba(255,231,163,.9)", transform: "scaleX(0)", transformOrigin: "0 50%", zIndex: 9 });
+    fly.appendChild(seam);
+    seam.animate([{ transform: "scaleX(0)", opacity: 1 }, { transform: "scaleX(1)", opacity: 1, offset: .7 }, { transform: "scaleX(1)", opacity: 0 }], { duration: CHG + 220, easing: "cubic-bezier(.6,0,.2,1)", fill: "forwards" });
+    try { sfx.riser && sfx.riser(1.5); } catch {}
     const T0 = performance.now();
     const step = now => {
-      const t = now - T0;
-      if (t < PRE) {                                                    // anticipation
-        const u = t / PRE, d = Math.sin(u * Math.PI);
-        fly.style.transform = `perspective(900px) translate3d(${6 * d}px,${8 * d}px,0) scale(${1 - .05 * d}) rotateX(${8 * d}deg) rotateY(${-10 * d}deg)`;
-        fly.style.filter = `brightness(${1 + .15 * u})`;
-        fly.style.boxShadow = `0 0 ${34 + 60 * u}px rgba(255,231,163,${.45 + .45 * u}),0 18px 40px rgba(0,0,0,.5)`;
-      } else if (t < PRE + FLY) {                                       // the throw
-        const u = (t - PRE) / FLY, e = ease(u), [x, y] = at(e), [xa, ya] = at(Math.min(1, e + .02));
-        const ang = Math.atan2(ya - y, xa - x) * 180 / Math.PI;         // heading, for the bank
-        const s = 1 + (sc * .9 - 1) * Math.pow(u, 1.25);
-        const bank = Math.sin(u * Math.PI) * 28, spinY = -10 + 55 * Math.sin(e * Math.PI);
-        fly.style.transform = `perspective(900px) translate3d(${x - x0}px,${y - y0}px,0) rotate(${(ang + 90) * .18 * Math.sin(u * Math.PI)}deg) rotateY(${spinY}deg) rotateX(${bank * .6}deg) scale(${s})`;
-        fly.style.filter = `brightness(${1.15 + 1.3 * Math.pow(u, 4)})`;
-        fly.style.opacity = u > .86 ? Math.max(0, 1 - (u - .86) / .14) : 1;
-        trail.push({ x, y, t, w: Math.max(1.5, r.width * s * .1) });
-        if (Math.random() < .5) { const p = spr[Math.random() * spr.length | 0];
-          pts.push({ x: x + (Math.random() - .5) * 18 * s, y: y + (Math.random() - .5) * 18 * s, vx: (Math.random() - .5) * .04, vy: (Math.random() - .5) * .04, life: 520, max: 520, size: 3 + Math.random() * 4, img: p }); }
-      } else if (!hit) {                                                // the catch
-        hit = t; bloom = 1; fly.style.opacity = 0;
-        for (let k = 0; k < 26; k++) { const a = Math.random() * 6.283, v = .12 + Math.random() * .32;
-          pts.push({ x: x1, y: y1, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 450 + Math.random() * 450, max: 900, size: 3 + Math.random() * 5, img: k % 2 ? gold : white }); }
-        try { sfx.sparkle(); } catch {} vib([10, 20, 30]);
-        if (tgt && tgt.animate) tgt.animate([{ transform: "scale(1)", boxShadow: "0 0 0 0 rgba(255,231,163,0)" },
-          { transform: "scale(.86)", boxShadow: "0 0 0 0 rgba(255,231,163,.0)", offset: .14 },
-          { transform: "scale(1.18)", boxShadow: "0 0 34px 4px rgba(255,231,163,.75)", offset: .42 },
-          { transform: "scale(.97)", offset: .7 }, { transform: "scale(1)", boxShadow: "0 0 0 0 rgba(255,231,163,0)" }], { duration: 700, easing: "cubic-bezier(.3,.7,.3,1)" });
+      const t = now - T0, dt = Math.min(40, now - (last || now)); last = now;
+      if (!fin && t > 3200) { for (const g of grains) g.done = true; got = N; }   // safety net: it always lands
+      // the card itself: a small lift while charging, then it is eaten by the dissolve front
+      if (t < CHG) { const e = 1 - Math.pow(1 - t / CHG, 3); fly.style.transform = `translate3d(0,${-10 * e}px,0) scale(${1 + .04 * e})`; }
+      const f = Math.max(0, (t - CHG) / SWEEP) * 1.12 - .04;               // the front, 0 → 1 across the diagonal
+      if (f > 0) { const m = `linear-gradient(135deg, transparent ${(f * 100 - 3).toFixed(1)}%, #000 ${(f * 100 + 3).toFixed(1)}%)`;
+        fly.style.webkitMaskImage = m; fly.style.maskImage = m; }
+      tg.setTransform(dpr, 0, 0, dpr, 0, 0); tg.clearRect(0, 0, innerWidth, innerHeight);
+      // the burning edge: a soft line of light riding the front
+      if (f > 0 && f < 1.05) { tg.globalCompositeOperation = "lighter";
+        for (let k = 0; k < 14; k++) { const v = Math.random(), d = f * (W + Hh);       // a point on the front line x+y = d (in card space)
+          let px = Math.min(W, d) - v * Math.min(W, d, Hh, W + Hh - d), py = d - px;
+          if (py < 0 || py > Hh) continue; tg.globalAlpha = .6; const z = 10 + Math.random() * 16; tg.drawImage(k % 3 ? gold : white, r.left + px - z / 2, r.top + py - z / 2, z, z); } }
+      // grains
+      tg.globalCompositeOperation = "source-over";
+      const glints = [];
+      for (let bk = 0; bk < BK; bk++) { const L = byB[bk]; if (!L.length) continue; tg.fillStyle = shade[bk]; let a0 = -1;
+        for (let k = 0; k < L.length; k++) { const g = L[k]; if (g.done || t < g.at) continue;
+          const u = Math.min(1, (t - g.at) / g.dur), e = u * u * (3 - 2 * u) * .35 + Math.pow(u, 2.4) * .65, m = 1 - e;
+          const sw = Math.sin(u * 7 + g.ph) * 26 * (1 - u) * g.sw;          // a curl that settles as it nears the bag
+          const x = m * m * g.x0 + 2 * m * e * g.cx + e * e * x1 + sw, y = m * m * g.y0 + 2 * m * e * g.cy + e * e * y1 + sw * .5;
+          if (u >= 1) { g.done = true; got++; glow = Math.min(1, glow + 40 / N); continue; }
+          const z = TS * (1 - .75 * u), a = (1 - u * .3 + .05) * 10 | 0; if (a !== a0) { tg.globalAlpha = a / 10; a0 = a; }
+          tg.fillRect(x - z / 2, y - z / 2, z, z);
+          if ((g.sx + g.sy) % 9 === 0) glints.push(x, y, u); } }
+      tg.globalCompositeOperation = "lighter";
+      for (let k = 0; k < glints.length; k += 3) { const u = glints[k + 2]; tg.globalAlpha = .45 * (1 - u * .5); const q2 = 6 + 6 * u; tg.drawImage(gold, glints[k] - q2, glints[k + 1] - q2, q2 * 2, q2 * 2); }
+      // the bag breathing in: a glow that grows with every grain landed, and a last pulse
+      tg.globalCompositeOperation = "lighter";
+      if (glow > .01) { tg.globalAlpha = Math.min(1, glow); const z = 46 + 70 * glow; tg.drawImage(gold, x1 - z / 2, y1 - z / 2, z, z); }
+      if (!fin && got >= N * .97) {
+        fin = t; for (const g of grains) if (!g.done) { g.done = true; got++; }
+        fly.style.opacity = 0; try { sfx.sparkle(); } catch {} vib([10, 20, 30]);
+        if (tgt && tgt.animate) tgt.animate([{ transform: "scale(1)" }, { transform: "scale(.86)", offset: .15 },
+          { transform: "scale(1.2)", boxShadow: "0 0 34px 4px rgba(255,231,163,.75)", offset: .42 }, { transform: "scale(.97)", offset: .7 }, { transform: "scale(1)" }], { duration: 700, easing: "cubic-bezier(.3,.7,.3,1)" });
         el.style.visibility = "hidden"; try { two ? P.arrived(gift) : P.claim(false, gift); } catch (e) { console.error(e); }
         // the scene is taken down a moment later, in pieces, so the shop's first frames stay smooth
         setTimeout(() => { try { const x = sgl && sgl.getExtension("WEBGL_lose_context"); x && x.loseContext(); } catch {} reel.textContent = ""; setTimeout(() => el.remove(), 250); }, 700);
       }
-      // ---- light ----
-      tg.setTransform(dpr, 0, 0, dpr, 0, 0); tg.clearRect(0, 0, innerWidth, innerHeight); tg.globalCompositeOperation = "lighter";
-      while (trail.length && t - trail[0].t > 260) trail.shift();        // the ribbon: the last 260 ms of the path, tapering and fading
-      tg.lineCap = "round"; tg.lineJoin = "round";
-      for (const pass of [[3.2, .14, "255,214,150"], [1.2, .5, "255,236,200"], [.4, .9, "255,255,255"]])
-        for (let k = 1; k < trail.length; k++) { const A = trail[k - 1], B = trail[k], d = Math.hypot(B.x - A.x, B.y - A.y);
-          // behind the card only (not under it), and only once it really moves, so the ribbon never pools into a blob
-          if (!hit && t - B.t < 45) continue; const f = (1 - (t - B.t) / 260) * Math.min(1, d / 9);
-          if (f <= 0) continue; tg.strokeStyle = `rgba(${pass[2]},${pass[1] * f * f})`; tg.lineWidth = B.w * f * pass[0];
-          tg.beginPath(); tg.moveTo(A.x, A.y); tg.lineTo(B.x, B.y); tg.stroke(); }
-      for (let k = pts.length - 1; k >= 0; k--) { const p = pts[k]; p.life -= 16; if (p.life <= 0) { pts.splice(k, 1); continue; }
-        p.x += p.vx * 16; p.y += p.vy * 16; p.vx *= .955; p.vy *= .955; const a = Math.min(1, p.life / p.max * 1.6);
-        tg.globalAlpha = a; const z = p.size * (.6 + .4 * a); tg.drawImage(p.img, p.x - z, p.y - z, z * 2, z * 2); }
-      if (hit) { const u = Math.min(1, (t - hit) / 560), o = 1 - u;
-        if (bloom > 0) { tg.globalAlpha = bloom * .9; const z = 120 + 60 * (1 - bloom); tg.drawImage(gold, x1 - z / 2, y1 - z / 2, z, z);
-          tg.globalAlpha = bloom; tg.drawImage(white, x1 - 22, y1 - 22, 44, 44); bloom -= .07; }
-        if (u < 1) { tg.globalAlpha = o * .85; tg.strokeStyle = "#FFF4D6"; tg.lineWidth = 1.5 * o + .5;
-          tg.beginPath(); tg.arc(x1, y1, 14 + 58 * (1 - Math.pow(1 - u, 4)), 0, 6.283); tg.stroke(); } }
+      if (fin) { const u = Math.min(1, (t - fin) / 560), o = 1 - u; glow = Math.max(0, glow - dt / 380);
+        if (u < 1) { tg.globalAlpha = o * .9; tg.strokeStyle = "#FFF4D6"; tg.lineWidth = 1.5 * o + .5; tg.beginPath(); tg.arc(x1, y1, 14 + 60 * (1 - Math.pow(1 - u, 4)), 0, 6.283); tg.stroke();
+          tg.globalAlpha = o; tg.drawImage(white, x1 - 20, y1 - 20, 40, 40); } }
       tg.globalAlpha = 1;
-      if (!hit || pts.length || bloom > 0 || t - hit < 560 || trail.length) requestAnimationFrame(step); else tc.remove();
+      if (!fin || t - fin < 600 || glow > 0) requestAnimationFrame(step); else tc.remove();
     };
-    try { sfx.whoosh(); } catch {}
     requestAnimationFrame(step);
   }
   cta.addEventListener("click", take);
