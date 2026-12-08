@@ -146,6 +146,8 @@ section{margin-top:14px}
 .o-done b{font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;text-transform:uppercase;font-size:30px}
 .o-done .btn{margin-top:12px}
 /* quick settings in the same light */
+.toast{width:max-content;max-width:calc(100vw - 32px);text-align:center}
+.icon-btn.paused::after{content:"";position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#FF9AA2;box-shadow:0 0 0 3px #07070A,0 0 10px rgba(255,154,162,.8)}
 .qk-win[aria-pressed="true"]{border-color:rgba(255,231,163,.32);background:rgba(255,231,163,.05)}
 .qk-shop{background:rgba(255,255,255,.03)}
 .qk-shop input:checked + i{background:var(--foilW,var(--holo));background-size:cover;border-color:transparent;box-shadow:0 0 16px rgba(255,231,163,.25)}
@@ -513,7 +515,7 @@ section{margin-top:12px}
 <div class="app">
   <header class="top"><div class="bar">
     <div class="mark">DROP/<span>01</span></div><span class="title" id="scrTitle">Today</span>
-    <button class="icon-btn" aria-label="Quick settings" title="Quick settings" onclick="openQuick()"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+    <button class="icon-btn" id="qkBtn" aria-label="Quick settings" title="Quick settings" onclick="openQuick()"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
     <button class="icon-btn" aria-label="Notifications" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg><b>4</b></button>
   </div></header>
 
@@ -535,7 +537,6 @@ section{margin-top:12px}
       </div>
     </section>
 
-    <div id="qkStrip"></div>
 
     <section class="blk">
       <div class="blk-h"><h2>Needs you</h2><span class="cnt num" id="attN">4</span></div>
@@ -769,8 +770,8 @@ function nextDays(st){
     return { date, label, wd, off, slots: off ? [] : st.windows.map(w => { const booked = demoBooked(date, w), start = amsAt(date, w.start);
       return { key: date + "|" + w.start, start: w.start, end: w.end, cap: w.cap, booked, closed: !!st.closed[date + "|" + w.start], late: Date.now() > start - st.cutoff * 6e4 }; }) }; });
 }
-function drawStrip(){ const st = getSet(), t = nextDays(st)[0], open = t.slots.filter(s => !s.closed && !s.late).length;
-  $("qkStrip").innerHTML = `<button class="qk-strip ${st.paused ? "off" : ""}" onclick="openQuick()"><i></i><span><b>${st.paused ? "Shop paused" : "Taking orders"}</b><small>${st.paused ? "Nobody can check out" : t.off ? "No deliveries today" : `${open} of ${t.slots.length} windows still open today`}</small></span><em>Adjust ›</em></button>`; }
+function drawStrip(){ const st = getSet(), b = $("qkBtn");   // the settings button in the header shows a red dot while the shop is paused
+  b.classList.toggle("paused", !!st.paused); b.title = b.ariaLabel = st.paused ? "Quick settings · shop paused" : "Quick settings"; }
 function openQuick(){
   const st = getSet(), days = nextDays(st), cuts = CUTS.includes(st.cutoff) ? CUTS : [...CUTS, st.cutoff].sort((a, b) => a - b);
   const wr = w => `<div class="qk-wr"><input class="in" type="time" value="${w.start}" aria-label="Start"><input class="in" type="time" value="${w.end}" aria-label="End"><input class="in" inputmode="numeric" value="${w.cap}" aria-label="Orders per window"><button type="button" data-rm aria-label="Remove window">×</button></div>`;
