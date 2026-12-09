@@ -1169,6 +1169,22 @@ body:has(#chat:not([hidden])) .toast{bottom:auto;top:calc(76px + env(safe-area-i
 .pin .pl em{display:block;font:600 9px/1.3 var(--f-m);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#FFE7A3}
 .pin.next .pl{left:calc(100% + 10px)}
 .pin.fail .pl em{color:#FF9AA2}
+/* ride mode */
+.map-dock{display:none}
+.dv-mapc.full{position:fixed;inset:0;z-index:18;margin:0 auto;max-width:520px;padding:0;border-radius:0;background:#050507}
+.dv-mapc.full .lmap{height:100%!important;border-radius:0;box-shadow:none;transition:none}
+html.ride .nav,html.ride .fab{display:none!important}
+.dv-mapc.full::after{inset:0;border-radius:0;box-shadow:inset 0 0 80px 20px rgba(5,5,7,.8)}
+.dv-mapc.full .map-next,.dv-mapc.full .map-leg{display:none}
+.dv-mapc.full .map-ctl{top:calc(12px + env(safe-area-inset-top,0px))}
+.dv-mapc.full .map-cr{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px));right:auto;left:14px}
+.dv-mapc.full .map-dock{display:block;position:absolute;z-index:3;left:0;right:0;bottom:0;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.md{margin:0!important;background:rgba(12,12,16,.94)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding-top:14px!important}
+.md .un-a{font-size:28px}
+.md-bar{height:3px;border-radius:2px;background:rgba(255,255,255,.08);margin:0 0 12px;overflow:hidden}
+.md-bar i{display:block;height:100%;background:linear-gradient(90deg,#B8FFD9,#A8DCFF,#E7A8FF,#FFE7A3);border-radius:2px;transition:width .4s}
+.un .ic4.md3{grid-template-columns:repeat(3,1fr)}
+html.ride .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px))}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1237,8 +1253,8 @@ body:has(#chat:not([hidden])) .toast{bottom:auto;top:calc(76px + env(safe-area-i
     <section class="un" id="upNext"></section>
     <section class="dv-mapc">
       <div class="lmap" id="lmap"></div>
-      <div class="map-ctl"><button id="mapFit" aria-label="Show the whole route"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="mapBig" aria-label="Bigger map"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button></div>
-      <button class="map-next" id="mapNext" hidden></button><div class="map-cr" id="mapCr">© Esri · OSM</div><div class="map-leg" id="mapLeg"></div>
+      <div class="map-ctl"><button id="mapFit" aria-label="Show the whole route"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6.5a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6H16"/></svg></button><button id="mapBig" aria-label="Full-screen map"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button></div>
+      <button class="map-next" id="mapNext" hidden></button><div class="map-cr" id="mapCr">© Esri · OSM</div><div class="map-leg" id="mapLeg"></div><div class="map-dock" id="mapDock"></div>
     </section>
     <section class="card">
       <div class="head"><h2>Stops</h2><span class="sub">in riding order · tap to show on the map</span></div>
@@ -1469,11 +1485,11 @@ function sheet(html){
   if (!sheetOpen) { sheetOpen = true; try { history.pushState({ sheet: 1 }, ""); } catch {} }
   $("scrim").classList.add("on"); $("sheet").classList.add("on"); document.documentElement.classList.add("locked");
 }
-function hideSheet(){ sheetOpen = false; $("scrim").classList.remove("on"); $("sheet").classList.remove("on"); $("sheet").style.transform = ""; document.documentElement.classList.remove("locked"); }
+function hideSheet(){ sheetOpen = false; $("scrim").classList.remove("on"); $("sheet").classList.remove("on"); $("sheet").style.transform = ""; if (!RIDE) document.documentElement.classList.remove("locked"); }
 function closeSheet(){ if (!sheetOpen) return; if (history.state && history.state.sheet) history.back(); else hideSheet(); }
-addEventListener("popstate", () => { if (CV.open) { hideChat(); return; } if (sheetOpen) { hideSheet(); return; } if (PM.on) { pmHide(); return; } if (SR.on) { srHide(); return; } if (SE.on) seHide(); });
+addEventListener("popstate", () => { if (CV.open) { hideChat(); return; } if (sheetOpen) { hideSheet(); return; } if (RIDE) { rideHide(); return; } if (PM.on) { pmHide(); return; } if (SR.on) { srHide(); return; } if (SE.on) seHide(); });
 $("scrim").onclick = closeSheet; $("shX").onclick = closeSheet;
-addEventListener("keydown", e => { if (e.key !== "Escape") return; if (CV.open) closeChat(); else if (sheetOpen) closeSheet(); else if (PM.on) pmClose(); else if (SR.on) srClose(); else if (SE.on) seClose(); });
+addEventListener("keydown", e => { if (e.key !== "Escape") return; if (CV.open) closeChat(); else if (sheetOpen) closeSheet(); else if (RIDE) rideClose(); else if (PM.on) pmClose(); else if (SR.on) srClose(); else if (SE.on) seClose(); });
 (() => {
   const sh = $("sheet"); let y0 = null, dy = 0, t0 = 0, fromTop = false;
   const start = (y, onTop) => { if (!onTop && sh.scrollTop > 0) return; y0 = y; dy = 0; t0 = Date.now(); fromTop = onTop; };
@@ -2333,14 +2349,14 @@ function renderRoute(){
   $("routeSeg").innerHTML = STOPS.map(([id, , d], i) => `<i class="${d ? "d" : ORDERS.find(o => o.id === id).st === "fail" ? "f" : i === nx ? "n" : ""}"></i>`).join("");
   drawMap(nx);
   // up next: the one stop that matters now, with everything needed at the door
-  if (nx < 0) $("upNext").outerHTML = `<section class="un alldone" id="upNext"><div class="pm-big">✓</div><div class="un-a" style="margin:0">All ${n} delivered</div><div class="un-w">Nice ride. The cash and the bags are all accounted for in Orders.</div></section>`;
+  if (nx < 0) $("upNext").outerHTML = `<section class="un alldone" id="upNext"><div class="pm-big">✓</div><div class="un-a" style="margin:0">${STOPS.some(([id]) => ORDERS.find(o => o.id === id).st === "fail") ? "Route done" : "All " + n + " delivered"}</div><div class="un-w">Nice ride. The cash and the bags are all accounted for in Orders.</div></section>`;
   else { const [id, eta] = STOPS[nx], o = ORDERS.find(x => x.id === id), items = o.items.reduce((t, [, q]) => t + q, 0);
     const html = `<section class="un" id="upNext"><div class="un-k"><span class="mono kick">Up next · stop ${nx + 1} of ${n}</span><span class="un-eta">ETA ${eta}</span></div>
       <div class="un-a">${esc(o.c[1])}</div><div class="un-w">${esc(o.c[0])} · ${esc(o.c[3])} · ${esc(o.c[2])}</div>
       <div class="un-f"><span>#${o.id} · ${items} item${items > 1 ? "s" : ""}</span>${o.paid ? "" : `<span class="bad">Collect ${eur(o.total)} · ${esc(o.method)}</span>`}</div>
       <div class="un-acts"><a class="btn go" target="_blank" rel="noopener" href="${mapsLink(o.c)}">${QI.nav}Navigate</a><button class="btn dn" data-done="${nx}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Delivered</button></div>
       <div class="ic4"><a href="tel:${phoneOf(o.c).replace(/\s/g, "")}">${QI.call}Call</a><button data-cv="${ciOf(o.c)}" data-cvo="${o.id}" data-tpl="way">${QI.msg}On my way</button>
-        <button data-mapgo="${id}">${QI.nav.replace("<svg", "<svg")}Show</button><button class="bad" data-fail="${nx}">${QI.home}Not home</button></div></section>`;
+        <button data-ride>${QI.nav}Map</button><button class="bad" data-fail="${nx}">${QI.home}Not home</button></div></section>`;
     $("upNext").outerHTML = html; }
   $("stops").innerHTML = (nd ? `<button class="st-done" id="stDone"><i>✓</i><span>${nd} delivered</span><small>${SHOW_DONE ? "Hide ▴" : "Show ▾"}</small></button>` : "") + STOPS.map(([id, eta, d], i) => { const o = ORDERS.find(x => x.id === id), open = !d && i !== nx && OPEN_STOPS.has(id);
     return `<div class="stop ${d ? "done" + (SHOW_DONE ? "" : " fold") : ""}${i === nx ? " next" : ""}${open ? " open" : ""}${MAP_HL === id ? " hl" : ""}" data-stop="${id}"><div class="n">${d ? "✓" : i + 1}</div><div><div class="addr">${o.c[1]}</div>
@@ -2353,12 +2369,16 @@ function renderRoute(){
     if (!el.classList.contains("done") && !el.classList.contains("next")) { OPEN_STOPS.has(id) ? OPEN_STOPS.delete(id) : OPEN_STOPS.add(id); }
     mapShow(id); });
   if ($("stDone")) $("stDone").onclick = () => { SHOW_DONE = !SHOW_DONE; renderRoute(); };
-  const scope = [$("stops"), $("upNext")];
+  $("mapDock").innerHTML = rideDock(nx, n);
+  const scope = [$("stops"), $("upNext"), $("mapDock")];
   scope.forEach(sc => {
     sc.querySelectorAll("[data-cv]").forEach(b => b.onclick = () => openChat(+b.dataset.cv, +b.dataset.cvo, b.dataset.tpl ? { tpl: b.dataset.tpl } : undefined));
-    sc.querySelectorAll("[data-mapgo]").forEach(b => b.onclick = () => mapShow(+b.dataset.mapgo));
-    sc.querySelectorAll("[data-done]").forEach(b => b.onclick = () => { const st = STOPS[b.dataset.done]; st[2] = true; const o = ORDERS.find(x => x.id === st[0]); o.st = "done"; o.paid = true; if (navigator.vibrate) navigator.vibrate([20, 40, 30]); toast("Delivered · customer notified"); MAP_HL = null; renderRoute(); renderOrders(); });
-    sc.querySelectorAll("[data-fail]").forEach(b => b.onclick = () => { const o = ORDERS.find(x => x.id === STOPS[b.dataset.fail][0]); o.st = "fail"; toast("Marked: nobody home · customer gets a reschedule link"); renderOrders(); openOrder(o.id); }); });
+    sc.querySelectorAll("[data-ride]").forEach(b => b.onclick = () => rideOpen());
+    sc.querySelectorAll("[data-done]").forEach(b => b.onclick = () => { const st = STOPS[b.dataset.done]; st[2] = true; const o = ORDERS.find(x => x.id === st[0]); o.st = "done"; o.paid = true; if (navigator.vibrate) navigator.vibrate([20, 40, 30]); toast("Delivered · customer notified"); MAP_HL = null; renderRoute(); renderOrders(); if (RIDE) setTimeout(rideFocus, 60); });
+    sc.querySelectorAll("[data-fail]").forEach(b => b.onclick = () => { const o = ORDERS.find(x => x.id === STOPS[b.dataset.fail][0]);
+      // on the full-screen map the courier just moves on; the order keeps "nobody home" for the owner to sort out later
+      if (RIDE) { o.st = "fail"; STOPS[b.dataset.fail][2] = true; toast("Nobody home · customer gets a link to pick a new time"); MAP_HL = null; renderRoute(); renderOrders(); setTimeout(rideFocus, 60); return; }
+      o.st = "fail"; toast("Marked: nobody home · customer gets a reschedule link"); renderOrders(); openOrder(o.id); }); });
 }
 $("dvDays").innerHTML = [0, 1, 2].map(k => { const d = amsDate(k), w = d.toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short" }) + " " + d.getUTCDate();
   return `<button class="chip" aria-pressed="${!k}">${k === 0 ? "Today · " + w : k === 1 ? "Tomorrow · " + w : w}</button>`; }).join("");
@@ -2433,10 +2453,9 @@ function drawMap(nx){
       document.querySelector(".lmap .leaflet-tile-pane").style.filter = "invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.15)"; } });
     LMAP.on("popupopen", e => { const b = e.popup.getElement().querySelector("[data-mapord]"); if (b) b.onclick = () => { LMAP.closePopup(); openOrder(+b.dataset.mapord); }; });
     LMAP.on("zoomend moveend", mapDecor);
-    $("mapNext").onclick = () => mapShow(+$("mapNext").dataset.id);
+    $("mapNext").onclick = () => rideOpen();
     $("mapFit").onclick = () => { MAP_HL = null; mapFit(true); renderRoute(); };
-    $("mapBig").onclick = () => { const c = document.querySelector(".dv-mapc"); c.classList.toggle("big"); setTimeout(() => { LMAP.invalidateSize(); mapFit(true); }, 360);
-      if (c.classList.contains("big")) c.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    $("mapBig").onclick = () => RIDE ? rideClose() : rideOpen();
   }
   if (LLAYER) LLAYER.remove();
   LLAYER = L.layerGroup().addTo(LMAP);
@@ -2470,6 +2489,7 @@ function drawMap(nx){
   // the next leg in words: where, how far, how long (from the line itself, so it stays right after every "Delivered")
   const km = pts => { let s = 0; for (let k = 1; k < pts.length; k++) s += L.latLng(pts[k - 1]).distanceTo(pts[k]); return s / 1000 * (line ? 1 : 1.3); };
   if (nx >= 0) { const [id, eta] = STOPS[nx], o = ORDERS.find(x => x.id === id), k = km(nl), m = Math.max(1, Math.round(k / 15 * 60));
+    MAP_LEG = k < .05 ? "same address" : k.toFixed(1).replace(".", ",") + " km · " + m + " min";
     $("mapNext").hidden = false; $("mapNext").dataset.id = id;
     $("mapNext").innerHTML = `<i>${nx + 1}</i><span><small>Next stop · ETA ${eta}</small><b>${esc(o.c[1])}</b></span><em>${k < .05 ? "same<br>address" : k.toFixed(1).replace(".", ",") + " km<br>" + m + " min"}</em>`; }
   else $("mapNext").hidden = true;
@@ -2506,6 +2526,41 @@ function mapShow(id){ if (!LMAP || !MARKERS[id]) return; MAP_HL = id;
   document.querySelector(".dv-mapc").scrollIntoView({ behavior: "smooth", block: "center" });
   LMAP.flyTo(MARKERS[id].getLatLng(), 16, { duration: .6 }); setTimeout(() => MARKERS[id] && MARKERS[id].openPopup(), 650);
   document.querySelectorAll(".stop.hl").forEach(x => x.classList.remove("hl")); const r = document.querySelector(`.stop[data-stop="${id}"]`); if (r) r.classList.add("hl"); }
+
+
+/* ---------- ride mode: the map full screen, the next stop docked at the bottom with the buttons a courier needs; "Delivered" moves on by itself ---------- */
+let RIDE = false, MAP_LEG = "";
+function rideDock(nx, n){
+  const nf = STOPS.filter(([id]) => ORDERS.find(o => o.id === id).st === "fail").length;
+  if (nx < 0) return `<section class="un md alldone"><div class="pm-big">✓</div><div class="un-a" style="margin:0">${nf ? "Route done" : "All " + n + " delivered"}</div>${nf ? `<div class="un-w">${n - nf} delivered · ${nf} nobody home (in Orders)</div>` : ""}<button class="btn ghost" style="margin-top:14px;width:100%" data-rideoff>Close the map</button></section>`;
+  const [id, eta] = STOPS[nx], o = ORDERS.find(x => x.id === id), items = o.items.reduce((t, [, q]) => t + q, 0), nd = STOPS.filter(s => s[2]).length;
+  return `<section class="un md"><div class="md-bar"><i style="width:${Math.round(nd / n * 100)}%"></i></div>
+    <div class="un-k"><span class="mono kick">Stop ${nx + 1} of ${n}${MAP_LEG ? " · " + MAP_LEG : ""}</span><span class="un-eta">ETA ${eta}</span></div>
+    <div class="un-a">${esc(o.c[1])}</div><div class="un-w">${esc(o.c[0])} · #${o.id} · ${items} item${items > 1 ? "s" : ""}</div>
+    ${o.paid ? "" : `<div class="un-f"><span class="bad">Collect ${eur(o.total)} · ${esc(o.method)}</span></div>`}
+    <div class="un-acts"><a class="btn go" target="_blank" rel="noopener" href="${mapsLink(o.c)}">${QI.nav}Navigate</a><button class="btn dn" data-done="${nx}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Delivered</button></div>
+    <div class="ic4 md3"><a href="tel:${phoneOf(o.c).replace(/\s/g, "")}">${QI.call}Call</a><button data-cv="${ciOf(o.c)}" data-cvo="${o.id}" data-tpl="way">${QI.msg}On my way</button><button class="bad" data-fail="${nx}">${QI.home}Not home</button></div></section>`;
+}
+function rideFocus(){
+  if (!LMAP) return; const nx = STOPS.findIndex(st => !st[2]); if (nx < 0) return mapFit(true);
+  const pts = [stopGeo(STOPS[nx])]; if (nx > 0) pts.push(stopGeo(STOPS[nx - 1])); else pts.push(DEPOT);
+  const dock = $("mapDock").offsetHeight || 280;
+  LMAP.flyToBounds(pts, { paddingTopLeft: [50, 90], paddingBottomRight: [50, dock + 40], maxZoom: 16, duration: .7 });
+}
+function rideOpen(){
+  if (RIDE || !LMAP) return; RIDE = true; const c = document.querySelector(".dv-mapc");
+  c.classList.add("full"); document.documentElement.classList.add("locked", "ride");
+  try { history.pushState({ ride: 1 }, ""); } catch {}
+  $("mapBig").ariaLabel = "Close the map"; $("mapBig").innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  requestAnimationFrame(() => { LMAP.invalidateSize(); rideFocus(); }); setTimeout(() => { LMAP.invalidateSize(); rideFocus(); }, 380);
+}
+function rideHide(){
+  if (!RIDE) return; RIDE = false; document.querySelector(".dv-mapc").classList.remove("full"); document.documentElement.classList.remove("locked", "ride");
+  $("mapBig").ariaLabel = "Full-screen map"; $("mapBig").innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>';
+  requestAnimationFrame(() => { LMAP.invalidateSize(); mapFit(false); mapDecor(); });
+}
+function rideClose(){ if (!RIDE) return; if (history.state && history.state.ride) history.back(); else rideHide(); }
+document.addEventListener("click", e => { if (e.target.closest("[data-rideoff]")) rideClose(); });
 
 /* ---------- stock ---------- */
 function renderStock(){
