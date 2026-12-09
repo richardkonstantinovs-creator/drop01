@@ -1463,6 +1463,12 @@ const SITE_DEF = { brand: "Drop 01", city: "Groningen", h1: "Order now.", h2: "H
     { q: "How much is delivery?", a: "Free from €35 inside the city. €3.95 below that. Haren and nearby villages: €5.95." },
     { q: "Can I return something?", a: "Yes — 14 days, no questions asked. Message us and we pick it up on our next route, for free." },
     { q: "Will a sold-out item come back?", a: "Often, yes. Tap Notify on a sold-out product and we tell you the moment it’s back." }] };
+SITE_DEF.trust = [{ ic: "truck", t: "Same-evening delivery" }, { ic: "return", t: "14-day free returns" }, { ic: "lock", t: "Secure iDEAL" }];
+/* icons for the three promises under the header (tap one in the dashboard to go to the next) */
+const TRUST_IC = { truck: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>', return: '<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/>',
+  lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', gift: '<path d="M4 9h16v11H4zM3 9h18M12 9v11M12 9C10 5 6.5 5 6.5 7.2S12 9 12 9c2-4 5.5-4 5.5-1.8S12 9 12 9"/>',
+  star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>', heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19l7-7"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>' };
 const SITE_KEY = "d01.site";
 const siteGet = () => { try { return Object.assign(JSON.parse(JSON.stringify(SITE_DEF)), JSON.parse(localStorage.getItem(SITE_KEY)) || {}); } catch { return JSON.parse(JSON.stringify(SITE_DEF)); } };
 /* the logo from the brand name: "Drop 01" → DROP/01 (the last word after the slash); one word stays as it is */
@@ -1477,6 +1483,7 @@ const logoOf = n => { const w = String(n || "").trim().toUpperCase().split(/\s+/
   const k = document.querySelector("#shop .kick"); if (k) k.textContent = `${d.city || ""} · Nº 001`.replace(/^ · /, "");
   const h = document.querySelector("#v-home .hero h1"); if (h) h.innerHTML = `${e(d.h1)}${d.h2 ? `<br><span class="holo-t">${e(d.h2)}</span>` : ""}`;
   const an = document.querySelector(".ann > div"); if (an && d.ann.length) { const one = d.ann.map((x, i) => `<span>${i ? "✦ " : ""}${e(x)}</span>`).join(""); an.innerHTML = one + one; }
+  const tr = document.querySelector("#v-home .hero .trust"); if (tr && d.trust && d.trust.length) tr.innerHTML = d.trust.map(x => `<div><svg class="ic" viewBox="0 0 24 24">${TRUST_IC[x.ic] || TRUST_IC.star}</svg>${e(x.t)}</div>`).join("");
   const how = document.querySelector(".how"); if (how) how.innerHTML = d.steps.map((x, i) => `<div class="card"><div class="k">${i + 1}</div><div><b>${e(x.t)}</b><span class="sub">${e(x.s)}</span></div></div>`).join("");
   const old = [...document.querySelectorAll("#v-home > details.faq")]; if (old.length) { old[0].insertAdjacentHTML("beforebegin", d.faq.map(x => `<details class="faq"><summary>${e(x.q)}</summary><p>${e(x.a)}</p></details>`).join("")); old.forEach(x => x.remove()); }
   window.SITE = d; })();

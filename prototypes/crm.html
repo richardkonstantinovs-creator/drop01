@@ -1091,6 +1091,14 @@ body:has(#chat:not([hidden])) .toast{bottom:auto;top:calc(76px + env(safe-area-i
 .se-annadd{display:flex;gap:8px}.se-annadd .se-in{flex:1}
 .se-foot{grid-template-columns:1fr 1.4fr!important}
 .se-dirty{position:absolute;top:-8px;right:12px;font-family:var(--f-m);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#121216;background:#FFE7A3;border-radius:99px;padding:3px 8px}
+.se-tr{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center}
+.se-tr + .se-tr{margin-top:8px}
+.se-ic{width:48px;height:48px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:#F3EEE4;display:grid;place-items:center;padding:0;position:relative}
+.se-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.se-ic::after{content:"↻";position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:#2A2A30;color:var(--ink3);font-size:10px;line-height:16px;text-align:center}
+.se-ptr{display:flex;gap:6px;margin-top:14px}
+.se-ptr div{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 4px;border-radius:12px;border:1px solid var(--line);font-family:var(--f-m);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);text-align:center;line-height:1.35}
+.se-ptr svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .se-auto{margin:20px 2px 0;font-size:12.5px;line-height:1.5;color:var(--ink3)}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -2074,6 +2082,12 @@ const SITE_DEF = { brand: "Drop 01", city: "Groningen", h1: "Order now.", h2: "H
     { q: "How much is delivery?", a: "Free from €35 inside the city. €3.95 below that. Haren and nearby villages: €5.95." },
     { q: "Can I return something?", a: "Yes — 14 days, no questions asked. Message us and we pick it up on our next route, for free." },
     { q: "Will a sold-out item come back?", a: "Often, yes. Tap Notify on a sold-out product and we tell you the moment it’s back." }] };
+SITE_DEF.trust = [{ ic: "truck", t: "Same-evening delivery" }, { ic: "return", t: "14-day free returns" }, { ic: "lock", t: "Secure iDEAL" }];
+/* icons for the three promises under the header (tap one in the dashboard to go to the next) */
+const TRUST_IC = { truck: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>', return: '<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/>',
+  lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', gift: '<path d="M4 9h16v11H4zM3 9h18M12 9v11M12 9C10 5 6.5 5 6.5 7.2S12 9 12 9c2-4 5.5-4 5.5-1.8S12 9 12 9"/>',
+  star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>', heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19l7-7"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>' };
 const SITE_KEY = "d01.site";
 const siteGet = () => { try { return Object.assign(JSON.parse(JSON.stringify(SITE_DEF)), JSON.parse(localStorage.getItem(SITE_KEY)) || {}); } catch { return JSON.parse(JSON.stringify(SITE_DEF)); } };
 /* the logo from the brand name: "Drop 01" → DROP/01 (the last word after the slash); one word stays as it is */
@@ -2091,7 +2105,8 @@ function seHide(){ if (SE.dirty) toast("Changes not saved"); SE.on = false; $("s
 function seClose(){ if (!SE.on) return; if (history.state && history.state.se) history.back(); else seHide(); }
 function sePrev(){ const d = SE.d, [a, b] = logoOf(d.brand);
   return `<div class="se-ann"><span>${d.ann.map(esc).join(" ✦ ") || "&nbsp;"}</span></div><div class="se-logo">${esc(a)}${b ? `/<span>${esc(b)}</span>` : ""}</div>
-    <div class="se-h">${esc(d.h1 || " ")}<span>${esc(d.h2 || "")}</span></div>`; }
+    <div class="se-h">${esc(d.h1 || " ")}<span>${esc(d.h2 || "")}</span></div>
+    <div class="se-ptr">${d.trust.map(x => `<div><svg viewBox="0 0 24 24">${TRUST_IC[x.ic] || TRUST_IC.star}</svg>${esc(x.t)}</div>`).join("")}</div>`; }
 function seDraw(){
   const d = SE.d, el = $("se"), st = el.querySelector(".pm-stage"), y = st ? st.scrollTop : 0;
   const tools = (kind, k, n) => `<div class="se-tools"><button data-seup="${kind}:${k}" ${k ? "" : "disabled"} aria-label="Move up">↑</button><button data-sedn="${kind}:${k}" ${k < n - 1 ? "" : "disabled"} aria-label="Move down">↓</button><button class="del" data-sedel="${kind}:${k}" ${kind === "steps" && n <= 1 ? "disabled" : ""}>Remove</button></div>`;
@@ -2107,7 +2122,9 @@ function seDraw(){
         <label class="se-f"><span>Second line <small>· shimmers</small></span><input class="se-in t" data-se="h2" maxlength="28" value="${esc(d.h2)}" placeholder="Have it tonight."></label>
         <div class="se-f"><span>Running banner on top <small>· short lines, up to 6</small></span>
           <div class="se-chips">${d.ann.map((x, k) => `<span class="se-chip"><span>${esc(x)}</span><button data-sedel="ann:${k}" aria-label="Remove">×</button></span>`).join("")}</div>
-          ${d.ann.length < 6 ? `<div class="se-annadd"><input class="se-in" id="seAnn" maxlength="50" placeholder="e.g. Free delivery from €35"><button class="btn" data-seadd="ann">Add</button></div>` : ""}</div></div></div>
+          ${d.ann.length < 6 ? `<div class="se-annadd"><input class="se-in" id="seAnn" maxlength="50" placeholder="e.g. Free delivery from €35"><button class="btn" data-seadd="ann">Add</button></div>` : ""}</div>
+        <div class="se-f"><span>Three promises under the title <small>· tap an icon to change it</small></span>
+          ${d.trust.map((x, k) => `<div class="se-tr"><button class="se-ic" data-seic="${k}" aria-label="Change icon"><svg viewBox="0 0 24 24">${TRUST_IC[x.ic] || TRUST_IC.star}</svg></button><input class="se-in" data-se="trust.${k}.t" maxlength="28" value="${esc(x.t)}" placeholder="e.g. Free returns"></div>`).join("")}</div></div></div>
       <div class="se-sec"><div class="se-sh"><b>How it works</b><small>${d.steps.length} of 4 steps</small></div>
         ${d.steps.map((x, k) => `<div class="se-it"><span class="se-n">${k + 1}</span><div class="se-body">
           <input class="se-in t" data-se="steps.${k}.t" maxlength="40" value="${esc(x.t)}" placeholder="Step title">
@@ -2138,11 +2155,14 @@ $("se").addEventListener("click", e => { const c = sel => e.target.closest(sel),
     seMark(); seDraw(); if (k !== "ann") { const all = $("se").querySelectorAll(`[data-se^="${k}."]`); const f = all[all.length - 2]; if (f) { f.focus(); f.scrollIntoView({ block: "center" }); } } else $("seAnn") && $("seAnn").focus(); return; }
   const mv = c("[data-seup],[data-sedn]"); if (mv && !mv.disabled) { const [k, i] = (mv.dataset.seup || mv.dataset.sedn).split(":"), j = +i + (mv.dataset.seup ? -1 : 1), a = d[k]; [a[i], a[j]] = [a[j], a[i]]; seMark(); return seDraw(); }
   const dl = c("[data-sedel]"); if (dl && !dl.disabled) { const [k, i] = dl.dataset.sedel.split(":"); d[k].splice(+i, 1); seMark(); return seDraw(); }
+  const ic = c("[data-seic]"); if (ic) { const t = d.trust[+ic.dataset.seic], keys = Object.keys(TRUST_IC); t.ic = keys[(keys.indexOf(t.ic) + 1) % keys.length];
+    ic.innerHTML = `<svg viewBox="0 0 24 24">${TRUST_IC[t.ic]}</svg>`; seMark(); $("sePrev").innerHTML = sePrev(); return; }
   if (c("[data-sereset]")) { SE.d = siteGet(); SE.dirty = false; seDraw(); return toast("Back to what’s live"); }
   if (c("[data-sesave]")) {
     if (!d.brand.trim()) { toast("Give your shop a name"); const f = $("se").querySelector('[data-se="brand"]'); f.focus(); return; }
     d.ann = d.ann.map(x => x.trim()).filter(Boolean); d.steps = d.steps.filter(x => x.t.trim() || x.s.trim()); d.faq = d.faq.filter(x => x.q.trim() && x.a.trim());
     if (!d.steps.length) d.steps = JSON.parse(JSON.stringify(SITE_DEF.steps));
+    d.trust.forEach((x, k) => { x.t = x.t.trim() || SITE_DEF.trust[k].t; });
     try { localStorage.setItem(SITE_KEY, JSON.stringify(d)); } catch {}
     SE.dirty = false; seDraw(); const [a, b] = logoOf(d.brand); document.querySelector(".mark").innerHTML = esc(a) + (b ? `/<span>${esc(b)}</span>` : "");
     return toast("Saved ✓ · the shop shows it now"); }
