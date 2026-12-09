@@ -615,6 +615,40 @@ section{margin-top:12px}
 .mn-del.sure{background:rgba(229,96,106,.14)}
 .mn-big{width:100%;border-radius:14px;margin-top:12px}
 .month.card{cursor:pointer}
+
+/* ===================== nav: a floating bar with the three everyday screens + More ===================== */
+.app{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}
+.nav{left:0;right:0;bottom:0;padding:0 12px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,#050507 40%,rgba(5,5,7,0));box-shadow:none;pointer-events:none}
+.nav::before{display:none}
+.nav > div{position:relative;max-width:440px;margin:0 auto;padding:6px;gap:4px;border-radius:26px;background:rgba(11,11,15,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 0 0 1px rgba(255,244,222,.09) inset,0 18px 40px rgba(0,0,0,.6);pointer-events:auto}
+.nav > div::before{content:"";position:absolute;left:22px;right:22px;top:0;height:1px;background:var(--foilW,var(--holo));background-size:cover;opacity:.45;border-radius:1px}
+.nav button{gap:4px;padding:9px 0 8px;border-radius:20px;font-family:var(--f-s);font-size:11px;font-weight:600;letter-spacing:.01em;transition:color .2s,background .25s}
+.nav button::before{display:none}
+.nav button.on{background:rgba(243,238,228,.075);color:#F3EEE4}
+.nav button.on svg{filter:drop-shadow(0 0 8px rgba(255,240,214,.45))}
+.nav button svg{width:22px;height:22px}
+.nav button:active{transform:scale(.95)}
+.nav button em{top:3px;left:calc(50% + 7px)}
+.nav button.paused::after{content:"";position:absolute;top:7px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#FF9AA2;box-shadow:0 0 0 3px #0B0B0F,0 0 10px rgba(255,154,162,.8)}
+.fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+/* the More menu */
+.mr h2{margin:0;font-family:var(--f-d)!important;font-variation-settings:"wdth" 76;font-weight:800!important;text-transform:uppercase;font-size:30px;line-height:.9}
+.mr-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.mr-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:118px;padding:14px;border-radius:20px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--ink);text-align:left;overflow:hidden}
+.mr-t::after{content:"";position:absolute;right:-40px;top:-50px;width:130px;height:130px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 22%,transparent),transparent);pointer-events:none}
+.mr-t:active{transform:scale(.97)}
+.mr-t .mn-ic{width:40px;height:40px}
+.mr-t .mn-ic svg{width:20px;height:20px}
+.mr-t b{display:block;font-family:var(--f-s);font-weight:700;font-size:16px}
+.mr-t small{display:block;margin-top:3px;font-size:12px;color:var(--ink3)}
+.mr-t small.w{color:#FFE7A3}.mr-t small.bad{color:#FF9AA2}.mr-t small.ok{color:#B8FFD9}
+.mr-t.on{border-color:rgba(243,238,228,.45);background:rgba(243,238,228,.06)}
+.mr-t.on::before{content:"Here";position:absolute;top:14px;right:14px;font-family:var(--f-m);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.mr-l{display:grid;gap:8px;margin-top:10px}
+.mr-r{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:600;text-align:left;width:100%}
+.mr-r .ic{color:var(--ink2)}
+.mr-r span{flex:1}
+.mr-r small{color:var(--ink3);font-weight:500;font-size:12px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -623,7 +657,6 @@ section{margin-top:12px}
 <div class="app">
   <header class="top"><div class="bar">
     <div class="mark">DROP/<span>01</span></div><span class="title" id="scrTitle">Today</span>
-    <button class="icon-btn" id="qkBtn" aria-label="Quick settings" title="Quick settings" onclick="openQuick()"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
     <button class="icon-btn" id="bellBtn" aria-label="Notifications" onclick="openNotes()"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg><b id="bellN" hidden>0</b></button>
   </div></header>
 
@@ -747,9 +780,7 @@ section{margin-top:12px}
   <button data-s="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Today</button>
   <button data-s="orders"><svg viewBox="0 0 24 24"><path d="M6 3h12l1 18H5zM9 7a3 3 0 0 0 6 0"/></svg>Orders<em id="navO">3</em></button>
   <button data-s="delivery"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>Delivery</button>
-  <button data-s="stock"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Stock</button>
-  <button data-s="money"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15 8.6a4 4 0 1 0 0 6.8M7.5 11h6M7.5 13.4h6"/></svg>Money</button>
-  <button data-s="customers"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg>Customers</button>
+  <button id="moreBtn" aria-haspopup="dialog" aria-label="More" onclick="openMore()"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><circle cx="16.75" cy="16.75" r="3.25"/></svg>More</button>
 </div></nav>
 
 <div class="scrim" id="scrim"></div>
@@ -842,13 +873,36 @@ const ORDERS = [
 const TITLES = { home: "Today", orders: "Orders", delivery: "Delivery", stock: "Stock", money: "Money", customers: "Customers" };
 function go(s){
   document.querySelectorAll(".screen").forEach(x => x.classList.toggle("on", x.id === "s-" + s));
-  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("on", b.dataset.s === s));
+  document.querySelectorAll(".nav button[data-s]").forEach(b => b.classList.toggle("on", b.dataset.s === s));
+  $("moreBtn").classList.toggle("on", MORE.includes(s));
   if (s === "delivery" && LMAP) setTimeout(() => { LMAP.invalidateSize(); if (!LMAP._shown) { LMAP._shown = true; LMAP._fitted = false; renderRoute(); } }, 30);
   if (s === "orders") { ofilter = "today"; $("oq").value = ""; renderOrders(); }
   $("scrTitle").textContent = TITLES[s]; $("fab").hidden = !["orders", "customers", "money"].includes(s); $("fab").textContent = s === "money" ? "+ Add expense" : "+ New order";
   if (s === "money") { MP = mnNow(); MF = "all"; mnRender(); } scrollTo(0, 0);
 }
-document.querySelectorAll(".nav button").forEach(b => b.onclick = () => go(b.dataset.s));
+document.querySelectorAll(".nav button[data-s]").forEach(b => b.onclick = () => go(b.dataset.s));
+/* ---------- More: the screens used less often, each with the one fact worth knowing before opening it, plus settings and the shop ---------- */
+const MORE = ["stock", "money", "customers"];
+function openMore(){
+  const st = getSet(), cur = MORE.find(x => $("s-" + x).classList.contains("on"));
+  const low = PRODUCTS.filter(p => p.stock <= p.low), out = low.filter(p => p.stock <= 0).length;
+  const [from, to] = mnRange(mnNow()), m = mnSum(from, to);
+  const regs = CUSTOMERS.filter(c => c[4] >= 3).length;
+  const tile = (id, title, sub, cls, c, svg, fn) => `<button class="mr-t${cur === id ? " on" : ""}" data-mr="${id}" style="--c:${c}">${mnIco({ id, c }, svg)}<span><b>${title}</b><small class="${cls}">${sub}</small></span></button>`;
+  sheet(`<div class="mr"><h2>More</h2><div class="mr-g">
+    ${tile("stock", "Stock", low.length ? `${low.length} running low${out ? " · " + out + " sold out" : ""}` : "All stocked up", low.length ? "w" : "ok", "#FFE7A3", MN_IC.stock)}
+    ${tile("money", "Money", `${mnBig(m.profit)} profit in ${mnMonthName(mnNow().y, mnNow().m)}`, "", "#B8FFD9", '<circle cx="12" cy="12" r="8.5"/><path d="M15 8.6a4 4 0 1 0 0 6.8M7.5 11h6M7.5 13.4h6"/>')}
+    ${tile("customers", "Customers", `${CUSTOMERS.length} people · ${regs} regulars`, "", "#A8DCFF", '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/>')}
+    ${tile("settings", "Settings", st.paused ? "Shop paused" : "Taking orders", st.paused ? "bad" : "ok", "#E7A8FF", '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')}
+    </div><div class="mr-l">
+    <a class="mr-r" href="shop.html" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></svg><span>Open your shop</span><small>↗</small></a>
+    <button class="mr-r" data-mr="add"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add an expense</span><small>Money</small></button>
+    </div></div>`);
+  $("sheetBody").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const k = b.dataset.mr;
+    if (k === "settings") return openQuick();
+    if (k === "add") return mnEdit();
+    closeSheet(); go(k); });
+}
 function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1800); }
 /* ---------- bottom sheets: close with ✕, a tap outside, a drag down, Esc, or the phone's back button ---------- */
 let sheetOpen = false;
@@ -900,8 +954,8 @@ function nextDays(st){
     return { date, label, wd, off, slots: off ? [] : st.windows.map(w => { const booked = demoBooked(date, w), start = amsAt(date, w.start);
       return { key: date + "|" + w.start, start: w.start, end: w.end, cap: w.cap, booked, closed: !!st.closed[date + "|" + w.start], late: Date.now() > start - st.cutoff * 6e4 }; }) }; });
 }
-function drawStrip(){ const st = getSet(), b = $("qkBtn");   // the settings button in the header shows a red dot while the shop is paused
-  b.classList.toggle("paused", !!st.paused); b.title = b.ariaLabel = st.paused ? "Quick settings · shop paused" : "Quick settings"; try { updateBell(); } catch {} }   // (not ready yet on the first draw)
+function drawStrip(){ const st = getSet(), b = $("moreBtn");   // More (where the settings live) shows a red dot while the shop is paused
+  b.classList.toggle("paused", !!st.paused); b.title = b.ariaLabel = st.paused ? "More · shop paused" : "More"; try { updateBell(); } catch {} }   // (not ready yet on the first draw)
 function openQuick(){
   const st = getSet(), days = nextDays(st), cuts = CUTS.includes(st.cutoff) ? CUTS : [...CUTS, st.cutoff].sort((a, b) => a - b);
   const wr = w => `<div class="qk-wr"><input class="in" type="time" value="${w.start}" aria-label="Start"><input class="in" type="time" value="${w.end}" aria-label="End"><input class="in" inputmode="numeric" value="${w.cap}" aria-label="Orders per window"><button type="button" data-rm aria-label="Remove window">×</button></div>`;
