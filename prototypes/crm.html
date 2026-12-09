@@ -1053,6 +1053,45 @@ button.pm-shelf.none{border:1.5px dashed var(--line2)}
 .cv-send:disabled{opacity:.18}
 .cv-send:not(:disabled):active{transform:scale(.9)}
 body:has(#chat:not([hidden])) .toast{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}
+
+/* ===================== shop page editor ===================== */
+.se-prev{margin:6px 0 0;padding:18px 16px;border-radius:22px;background:#050507;border:1px solid var(--line2);overflow:hidden;position:relative}
+.se-prev::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 80% 0,rgba(255,231,163,.08),transparent 60%);pointer-events:none}
+.se-ann{margin:-18px -16px 14px;padding:6px 0;background:var(--foilW,var(--holo));background-size:cover;color:#121216;font-family:var(--f-m);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.se-ann span{display:inline-block;padding-left:16px}
+.se-logo{font-family:var(--f-d);font-variation-settings:"wdth" 78;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.se-logo span{background:var(--foilW,var(--holo));background-size:cover;-webkit-background-clip:text;background-clip:text;color:transparent}
+.se-h{margin-top:16px;font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;text-transform:uppercase;font-size:34px;line-height:.9}
+.se-h span{display:block;background:var(--foilW,var(--holo));background-size:cover;-webkit-background-clip:text;background-clip:text;color:transparent}
+.se-sec{margin-top:22px}
+.se-sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.se-sh b{font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;text-transform:uppercase;font-size:24px;line-height:.9}
+.se-sh small{font-size:12px;color:var(--ink3)}
+.se-card{padding:14px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.03);display:grid;gap:10px}
+.se-f{display:grid;gap:5px}
+.se-f > span{font-size:12px;font-weight:700;color:var(--ink2)}
+.se-f > span small{font-weight:500;color:var(--ink3)}
+.se-in{width:100%;min-width:0;border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:14px;padding:12px 13px;color:var(--ink);font:16px/1.35 var(--f-b);outline:none;resize:none}
+.se-in:focus{border-color:rgba(243,238,228,.4);background:rgba(255,255,255,.06)}
+.se-in.t{font-weight:600}
+.se-it{position:relative;display:grid;grid-template-columns:30px 1fr;gap:10px;padding:12px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.se-it + .se-it{margin-top:8px}
+.se-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(243,238,228,.08);font-family:var(--f-d);font-variation-settings:"wdth" 80;font-weight:800;font-size:14px;color:#F3EEE4}
+.se-it .se-body{display:grid;gap:6px;min-width:0}
+.se-tools{display:flex;gap:4px;justify-content:flex-end;margin-top:2px}
+.se-tools button{height:32px;min-width:32px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink3);font-size:13px;font-weight:600}
+.se-tools button:disabled{opacity:.25}
+.se-tools .del{color:#FF9AA2}
+.se-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:13px;border-radius:16px;border:1px dashed rgba(243,238,228,.28);background:none;color:var(--ink);font-family:var(--f-s);font-size:14px;font-weight:600}
+.se-add:disabled{opacity:.35}
+.se-chips{display:flex;flex-wrap:wrap;gap:6px}
+.se-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:8px 8px 8px 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04);font-size:13.5px}
+.se-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.se-chip button{flex:none;width:22px;height:22px;border:0;border-radius:50%;background:rgba(255,255,255,.07);color:var(--ink3);font-size:14px;line-height:1;padding:0}
+.se-annadd{display:flex;gap:8px}.se-annadd .se-in{flex:1}
+.se-foot{grid-template-columns:1fr 1.4fr!important}
+.se-dirty{position:absolute;top:-8px;right:12px;font-family:var(--f-m);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#121216;background:#FFE7A3;border-radius:99px;padding:3px 8px}
+.se-auto{margin:20px 2px 0;font-size:12.5px;line-height:1.5;color:var(--ink3)}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1205,6 +1244,7 @@ body:has(#chat:not([hidden])) .toast{bottom:auto;top:calc(76px + env(safe-area-i
     <div class="cv-in"><button class="cv-chb" id="cvCh" aria-label="Switch channel"></button><textarea id="cvT" rows="1" aria-label="Message"></textarea><button class="cv-send" id="cvSend" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
   </footer>
 </div>
+<div class="pm" id="se" hidden role="dialog" aria-modal="true" aria-label="Shop page"></div>
 <div class="pm" id="sr" hidden role="dialog" aria-modal="true" aria-label="Stock room"></div>
 <div class="pm" id="pm" hidden role="dialog" aria-modal="true" aria-label="Packing"></div>
 <div class="toast" id="toast"></div>
@@ -1328,6 +1368,7 @@ function openMore(){
     ${tile("customers", "Customers", `${CUSTOMERS.length} people · ${regs} regulars`, "", "#A8DCFF", '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/>')}
     ${tile("settings", "Settings", st.paused ? "Shop paused" : "Taking orders", st.paused ? "bad" : "ok", "#E7A8FF", '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')}
     </div><div class="mr-l">
+    <button class="mr-r" data-mr="site"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 13h6M7 16h4"/></svg><span>Shop page</span><small>Brand, header, FAQ</small></button>
     <button class="mr-r" data-mr="room"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.5h16M4 15h16M12 4v16"/></svg><span>Stock room</span><small>${srGet().codes.length ? srGet().codes.length + " shelves · count" : "Set up shelves"}</small></button>
     <button class="mr-r" data-mr="inbox"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Messages</span>${unreadAll() ? `<em>${unreadAll()} new</em>` : `<small>Email · Telegram</small>`}</button>
     <a class="mr-r" href="shop.html" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></svg><span>Open your shop</span><small>↗</small></a>
@@ -1337,6 +1378,7 @@ function openMore(){
     if (k === "settings") return openQuick();
     if (k === "add") return mnEdit();
     if (k === "inbox") return openInbox();
+    if (k === "site") return seOpen();
     if (k === "room") return srOpen(srGet().codes.length ? "count" : null);
     closeSheet(); go(k); });
 }
@@ -1350,9 +1392,9 @@ function sheet(html){
 }
 function hideSheet(){ sheetOpen = false; $("scrim").classList.remove("on"); $("sheet").classList.remove("on"); $("sheet").style.transform = ""; document.documentElement.classList.remove("locked"); }
 function closeSheet(){ if (!sheetOpen) return; if (history.state && history.state.sheet) history.back(); else hideSheet(); }
-addEventListener("popstate", () => { if (CV.open) { hideChat(); return; } if (sheetOpen) { hideSheet(); return; } if (PM.on) { pmHide(); return; } if (SR.on) srHide(); });
+addEventListener("popstate", () => { if (CV.open) { hideChat(); return; } if (sheetOpen) { hideSheet(); return; } if (PM.on) { pmHide(); return; } if (SR.on) { srHide(); return; } if (SE.on) seHide(); });
 $("scrim").onclick = closeSheet; $("shX").onclick = closeSheet;
-addEventListener("keydown", e => { if (e.key !== "Escape") return; if (CV.open) closeChat(); else if (sheetOpen) closeSheet(); else if (PM.on) pmClose(); else if (SR.on) srClose(); });
+addEventListener("keydown", e => { if (e.key !== "Escape") return; if (CV.open) closeChat(); else if (sheetOpen) closeSheet(); else if (PM.on) pmClose(); else if (SR.on) srClose(); else if (SE.on) seClose(); });
 (() => {
   const sh = $("sheet"); let y0 = null, dy = 0, t0 = 0, fromTop = false;
   const start = (y, onTop) => { if (!onTop && sh.scrollTop > 0) return; y0 = y; dy = 0; t0 = Date.now(); fromTop = onTop; };
@@ -2024,6 +2066,88 @@ function pickShelf(p, vi, after){
     ${v.sh ? `<button class="link danger" data-pks="">No shelf</button>` : ""}</div>`);
   $("sheetBody").querySelectorAll("[data-pks]").forEach(b => b.onclick = () => { if (b.dataset.pks) v.sh = b.dataset.pks; else delete v.sh; saveCatalog(); closeSheet(); toast(v.sh ? `${p.name} → shelf ${v.sh}` : "Shelf removed"); if (after) setTimeout(after, 50); });
 }
+
+const SITE_DEF = { brand: "Drop 01", city: "Groningen", h1: "Order now.", h2: "Have it tonight.",
+  ann: ["Free delivery in Groningen from €35", "Order before 16:00 → at your door tonight", "Bundle & save 15%", "Pay with iDEAL or Tikkie", "14-day free returns"],
+  steps: [{ t: "Order before 16:00", s: "Pick a delivery window that suits you." }, { t: "Pay with iDEAL", s: "Or card, Apple Pay, or a Tikkie link." }, { t: "We bring it over", s: "A heads-up when we’re 10 minutes away." }],
+  faq: [{ q: "How fast is delivery?", a: "Order before 16:00 and pick tonight’s 18:00–21:00 window. Otherwise choose any window in the next 3 days." },
+    { q: "How much is delivery?", a: "Free from €35 inside the city. €3.95 below that. Haren and nearby villages: €5.95." },
+    { q: "Can I return something?", a: "Yes — 14 days, no questions asked. Message us and we pick it up on our next route, for free." },
+    { q: "Will a sold-out item come back?", a: "Often, yes. Tap Notify on a sold-out product and we tell you the moment it’s back." }] };
+const SITE_KEY = "d01.site";
+const siteGet = () => { try { return Object.assign(JSON.parse(JSON.stringify(SITE_DEF)), JSON.parse(localStorage.getItem(SITE_KEY)) || {}); } catch { return JSON.parse(JSON.stringify(SITE_DEF)); } };
+/* the logo from the brand name: "Drop 01" → DROP/01 (the last word after the slash); one word stays as it is */
+const logoOf = n => { const w = String(n || "").trim().toUpperCase().split(/\s+/).filter(Boolean); return w.length > 1 ? [w.slice(0, -1).join(" "), w[w.length - 1]] : [w[0] || "SHOP", ""]; };
+
+/* ---------- shop page: the few texts that make the shop yours. Saved on this phone (d01.site); the shop reads them on load.
+   Everything else (logo, footer, page title, the intro's name) is built from the brand name and the city. ---------- */
+var SE = { on: false };
+function seOpen(){
+  SE.d = siteGet(); SE.dirty = false;
+  if (sheetOpen) { hideSheet(); try { history.replaceState({ se: 1 }, ""); } catch {} } else if (!SE.on) { try { history.pushState({ se: 1 }, ""); } catch {} }
+  SE.on = true; $("se").hidden = false; document.documentElement.classList.add("pm-on"); seDraw(); $("se").querySelector(".pm-stage").scrollTop = 0;
+}
+function seHide(){ if (SE.dirty) toast("Changes not saved"); SE.on = false; $("se").hidden = true; document.documentElement.classList.remove("pm-on"); }
+function seClose(){ if (!SE.on) return; if (history.state && history.state.se) history.back(); else seHide(); }
+function sePrev(){ const d = SE.d, [a, b] = logoOf(d.brand);
+  return `<div class="se-ann"><span>${d.ann.map(esc).join(" ✦ ") || "&nbsp;"}</span></div><div class="se-logo">${esc(a)}${b ? `/<span>${esc(b)}</span>` : ""}</div>
+    <div class="se-h">${esc(d.h1 || " ")}<span>${esc(d.h2 || "")}</span></div>`; }
+function seDraw(){
+  const d = SE.d, el = $("se"), st = el.querySelector(".pm-stage"), y = st ? st.scrollTop : 0;
+  const tools = (kind, k, n) => `<div class="se-tools"><button data-seup="${kind}:${k}" ${k ? "" : "disabled"} aria-label="Move up">↑</button><button data-sedn="${kind}:${k}" ${k < n - 1 ? "" : "disabled"} aria-label="Move down">↓</button><button class="del" data-sedel="${kind}:${k}" ${kind === "steps" && n <= 1 ? "disabled" : ""}>Remove</button></div>`;
+  el.innerHTML = `<header class="pm-top"><button class="pm-x" data-seclose aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="pm-ttl"><small class="mono">Your shop</small><b>Shop page</b></div><a class="pm-left" href="shop.html" target="_blank" rel="noopener" style="text-decoration:none">Open shop ↗</a></header>
+    <div class="pm-stage">
+      <div class="se-prev" id="sePrev">${sePrev()}</div>
+      <div class="se-sec"><div class="se-sh"><b>Brand</b><small>the logo is made from it</small></div><div class="se-card">
+        <label class="se-f"><span>Brand name</span><input class="se-in t" data-se="brand" maxlength="24" value="${esc(d.brand)}" placeholder="e.g. Drop 01"></label>
+        <label class="se-f"><span>City <small>· shown in the footer</small></span><input class="se-in" data-se="city" maxlength="30" value="${esc(d.city)}" placeholder="e.g. Groningen"></label></div></div>
+      <div class="se-sec"><div class="se-sh"><b>Header</b><small>the first thing people read</small></div><div class="se-card">
+        <label class="se-f"><span>Big title</span><input class="se-in t" data-se="h1" maxlength="28" value="${esc(d.h1)}" placeholder="Order now."></label>
+        <label class="se-f"><span>Second line <small>· shimmers</small></span><input class="se-in t" data-se="h2" maxlength="28" value="${esc(d.h2)}" placeholder="Have it tonight."></label>
+        <div class="se-f"><span>Running banner on top <small>· short lines, up to 6</small></span>
+          <div class="se-chips">${d.ann.map((x, k) => `<span class="se-chip"><span>${esc(x)}</span><button data-sedel="ann:${k}" aria-label="Remove">×</button></span>`).join("")}</div>
+          ${d.ann.length < 6 ? `<div class="se-annadd"><input class="se-in" id="seAnn" maxlength="50" placeholder="e.g. Free delivery from €35"><button class="btn" data-seadd="ann">Add</button></div>` : ""}</div></div></div>
+      <div class="se-sec"><div class="se-sh"><b>How it works</b><small>${d.steps.length} of 4 steps</small></div>
+        ${d.steps.map((x, k) => `<div class="se-it"><span class="se-n">${k + 1}</span><div class="se-body">
+          <input class="se-in t" data-se="steps.${k}.t" maxlength="40" value="${esc(x.t)}" placeholder="Step title">
+          <textarea class="se-in" rows="1" data-se="steps.${k}.s" maxlength="90" placeholder="One short sentence">${esc(x.s)}</textarea>${tools("steps", k, d.steps.length)}</div></div>`).join("")}
+        <button class="se-add" data-seadd="steps" ${d.steps.length >= 4 ? "disabled" : ""}>+ Add a step</button></div>
+      <div class="se-sec"><div class="se-sh"><b>Questions</b><small>${d.faq.length} question${d.faq.length === 1 ? "" : "s"}</small></div>
+        ${d.faq.map((x, k) => `<div class="se-it"><span class="se-n">?</span><div class="se-body">
+          <input class="se-in t" data-se="faq.${k}.q" maxlength="80" value="${esc(x.q)}" placeholder="The question">
+          <textarea class="se-in" rows="2" data-se="faq.${k}.a" maxlength="400" placeholder="The answer">${esc(x.a)}</textarea>${tools("faq", k, d.faq.length)}</div></div>`).join("") || `<p class="se-auto" style="margin:0">No questions yet.</p>`}
+        <button class="se-add" data-seadd="faq" ${d.faq.length >= 12 ? "disabled" : ""}>+ Add a question</button></div>
+      <p class="se-auto">The rest follows by itself: the logo, the footer, the page title and the name in the opening animation come from your brand name and city. Prices, delivery times and stock come from your settings and products.</p>
+    </div>
+    <footer class="pm-foot se-foot" style="position:relative">${SE.dirty ? `<span class="se-dirty">Not saved</span>` : ""}<button class="pm-go" data-sereset>Undo changes</button><button class="pm-go ready" data-sesave>Save · live in the shop</button></footer>`;
+  el.querySelectorAll("textarea.se-in").forEach(fitTa);
+  const nst = el.querySelector(".pm-stage"); if (nst) nst.scrollTop = y;
+}
+const fitTa = t => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
+const seMark = () => { if (SE.dirty) return; SE.dirty = true; const f = $("se").querySelector(".se-foot"); if (f && !f.querySelector(".se-dirty")) f.insertAdjacentHTML("afterbegin", `<span class="se-dirty">Not saved</span>`); };
+$("se").addEventListener("input", e => { const x = e.target.closest("[data-se]"); if (!x) return;
+  const path = x.dataset.se.split("."); let o = SE.d; while (path.length > 1) o = o[path.shift()]; o[path[0]] = x.value;
+  if (x.tagName === "TEXTAREA") fitTa(x); seMark(); $("sePrev").innerHTML = sePrev(); });
+$("se").addEventListener("click", e => { const c = sel => e.target.closest(sel), d = SE.d;
+  if (c("[data-seclose]")) return seClose();
+  const ad = c("[data-seadd]"); if (ad && !ad.disabled) { const k = ad.dataset.seadd;
+    if (k === "ann") { const v = $("seAnn").value.trim(); if (!v) return $("seAnn").focus(); d.ann.push(v); }
+    if (k === "steps") d.steps.push({ t: "", s: "" });
+    if (k === "faq") d.faq.push({ q: "", a: "" });
+    seMark(); seDraw(); if (k !== "ann") { const all = $("se").querySelectorAll(`[data-se^="${k}."]`); const f = all[all.length - 2]; if (f) { f.focus(); f.scrollIntoView({ block: "center" }); } } else $("seAnn") && $("seAnn").focus(); return; }
+  const mv = c("[data-seup],[data-sedn]"); if (mv && !mv.disabled) { const [k, i] = (mv.dataset.seup || mv.dataset.sedn).split(":"), j = +i + (mv.dataset.seup ? -1 : 1), a = d[k]; [a[i], a[j]] = [a[j], a[i]]; seMark(); return seDraw(); }
+  const dl = c("[data-sedel]"); if (dl && !dl.disabled) { const [k, i] = dl.dataset.sedel.split(":"); d[k].splice(+i, 1); seMark(); return seDraw(); }
+  if (c("[data-sereset]")) { SE.d = siteGet(); SE.dirty = false; seDraw(); return toast("Back to what’s live"); }
+  if (c("[data-sesave]")) {
+    if (!d.brand.trim()) { toast("Give your shop a name"); const f = $("se").querySelector('[data-se="brand"]'); f.focus(); return; }
+    d.ann = d.ann.map(x => x.trim()).filter(Boolean); d.steps = d.steps.filter(x => x.t.trim() || x.s.trim()); d.faq = d.faq.filter(x => x.q.trim() && x.a.trim());
+    if (!d.steps.length) d.steps = JSON.parse(JSON.stringify(SITE_DEF.steps));
+    try { localStorage.setItem(SITE_KEY, JSON.stringify(d)); } catch {}
+    SE.dirty = false; seDraw(); const [a, b] = logoOf(d.brand); document.querySelector(".mark").innerHTML = esc(a) + (b ? `/<span>${esc(b)}</span>` : "");
+    return toast("Saved ✓ · the shop shows it now"); }
+});
+$("se").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "seAnn") { e.preventDefault(); $("se").querySelector('[data-seadd="ann"]').click(); } });
 
 /* ---------- delivery ---------- */
 const STOPS = [
@@ -2773,6 +2897,8 @@ function sendDiscount(i){
 }
 
 renderOrders(); renderRoute(); renderStock(); renderCustomers(); updateBell(); go("home"); bikeRoute();
+{ const [a, b] = logoOf(siteGet().brand); document.querySelector(".mark").innerHTML = esc(a) + (b ? `/<span>${esc(b)}</span>` : ""); }
+
 </script>
 <script src="../src/assets/intro/intro.js?v=202612081940"></script>
 <script>

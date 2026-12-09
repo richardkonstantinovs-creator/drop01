@@ -1456,6 +1456,30 @@ addEventListener("scroll", () => { if (sxPending) return; sxPending = true; requ
 /* ---------- boot ---------- */
 if (QS.paused) { document.querySelector(".hero .live").hidden = true;
   document.querySelector("header.top").insertAdjacentHTML("afterend", `<div id="pausedBar" role="status"><b>Closed for orders</b><span>${esc(QS.note || "We’re not taking orders right now. Back soon!")}</span></div>`); }
+const SITE_DEF = { brand: "Drop 01", city: "Groningen", h1: "Order now.", h2: "Have it tonight.",
+  ann: ["Free delivery in Groningen from €35", "Order before 16:00 → at your door tonight", "Bundle & save 15%", "Pay with iDEAL or Tikkie", "14-day free returns"],
+  steps: [{ t: "Order before 16:00", s: "Pick a delivery window that suits you." }, { t: "Pay with iDEAL", s: "Or card, Apple Pay, or a Tikkie link." }, { t: "We bring it over", s: "A heads-up when we’re 10 minutes away." }],
+  faq: [{ q: "How fast is delivery?", a: "Order before 16:00 and pick tonight’s 18:00–21:00 window. Otherwise choose any window in the next 3 days." },
+    { q: "How much is delivery?", a: "Free from €35 inside the city. €3.95 below that. Haren and nearby villages: €5.95." },
+    { q: "Can I return something?", a: "Yes — 14 days, no questions asked. Message us and we pick it up on our next route, for free." },
+    { q: "Will a sold-out item come back?", a: "Often, yes. Tap Notify on a sold-out product and we tell you the moment it’s back." }] };
+const SITE_KEY = "d01.site";
+const siteGet = () => { try { return Object.assign(JSON.parse(JSON.stringify(SITE_DEF)), JSON.parse(localStorage.getItem(SITE_KEY)) || {}); } catch { return JSON.parse(JSON.stringify(SITE_DEF)); } };
+/* the logo from the brand name: "Drop 01" → DROP/01 (the last word after the slash); one word stays as it is */
+const logoOf = n => { const w = String(n || "").trim().toUpperCase().split(/\s+/).filter(Boolean); return w.length > 1 ? [w.slice(0, -1).join(" "), w[w.length - 1]] : [w[0] || "SHOP", ""]; };
+/* the owner's texts from the dashboard (Shop page): brand, header, banner, steps, questions; the rest follows from brand + city */
+(() => { const d = siteGet(), [a, b] = logoOf(d.brand), e = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  document.title = d.brand + " Shop";
+  document.querySelector(".top .mark").innerHTML = e(a) + (b ? `/<span>${e(b)}</span>` : "");
+  document.querySelectorAll(".foot-mark").forEach(x => x.textContent = a + (b ? "/" + b : ""));
+  document.querySelectorAll(".foot-c").forEach(x => x.textContent = `© ${new Date().getFullYear()} ${d.brand} · ${d.city || ""}${d.city ? ", NL" : "NL"}`);
+  document.querySelectorAll(".foot-line").forEach(x => x.innerHTML = `<i></i>${e(d.city || "Your city")} · Same-evening delivery`);
+  const k = document.querySelector("#shop .kick"); if (k) k.textContent = `${d.city || ""} · Nº 001`.replace(/^ · /, "");
+  const h = document.querySelector("#v-home .hero h1"); if (h) h.innerHTML = `${e(d.h1)}${d.h2 ? `<br><span class="holo-t">${e(d.h2)}</span>` : ""}`;
+  const an = document.querySelector(".ann > div"); if (an && d.ann.length) { const one = d.ann.map((x, i) => `<span>${i ? "✦ " : ""}${e(x)}</span>`).join(""); an.innerHTML = one + one; }
+  const how = document.querySelector(".how"); if (how) how.innerHTML = d.steps.map((x, i) => `<div class="card"><div class="k">${i + 1}</div><div><b>${e(x.t)}</b><span class="sub">${e(x.s)}</span></div></div>`).join("");
+  const old = [...document.querySelectorAll("#v-home > details.faq")]; if (old.length) { old[0].insertAdjacentHTML("beforebegin", d.faq.map(x => `<details class="faq"><summary>${e(x.q)}</summary><p>${e(x.a)}</p></details>`).join("")); old.forEach(x => x.remove()); }
+  window.SITE = d; })();
 if (FREE !== 35) document.querySelectorAll(".ann span, details.faq p").forEach(el => { el.textContent = el.textContent.replace(/€35/g, "€" + String(FREE).replace(".", ",")); });
 
 try { const pc = localStorage.getItem("d01-pc"); if (pc) { $("pcIn").value = pc; checkPc(true); $("pcRes").hidden = true; } } catch {}
@@ -1474,7 +1498,7 @@ drawGiftBar();
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 const toTop = () => { document.documentElement.classList.remove("introlock"); scrollTo(0, 0); };
 if (window.DropIntro) { document.documentElement.classList.add("introlock"); scrollTo(0, 0); setTimeout(() => document.documentElement.classList.remove("introlock"), 90000); }
-if (window.DropIntro) DropIntro.play({ store: "Drop 01", logo: "DROP/01", th: k => INTRO_T[k] || "",
+if (window.DropIntro) DropIntro.play({ store: SITE.brand, logo: logoOf(SITE.brand).filter(Boolean).join("/"), th: k => INTRO_T[k] || "",
   prize: { target: () => $("bagBtn"), claim: (quiet, gift) => { setWelcome("won", gift); toTop(); if (quiet) toast(`${wGift().title} on your first order`); },
     arrived: () => { bumpBag(); toast(`${wGift().title} is in your bag`); } } });
 setInterval(tickPromise, 30000);
