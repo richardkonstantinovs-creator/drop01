@@ -201,6 +201,16 @@ section{margin-top:14px}
 .photos figure img{width:100%;height:100%;object-fit:cover;display:block}
 .photos figure button{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:16px;line-height:1}
 .photos figure .main{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:9px;text-align:center;padding:2px 0;font-family:var(--f-m);letter-spacing:.08em;text-transform:uppercase}
+.vbox{display:flex;gap:10px;align-items:center}
+.vbox figure{position:relative;margin:0;width:120px;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#000;flex:none}
+.vbox figure img,.vbox figure video{width:100%;height:100%;object-fit:cover;display:block}
+.vbox figure .pl{position:absolute;inset:0;display:grid;place-items:center;border:0;background:rgba(0,0,0,.25);color:#fff;font-size:28px;padding:0}
+.vbox figure .dur{position:absolute;left:6px;bottom:6px;font-family:var(--f-m);font-size:10px;background:rgba(0,0,0,.65);color:#fff;border-radius:6px;padding:2px 6px}
+.vbox figure .rm{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:16px;line-height:1;z-index:2}
+.vbox .addv{width:120px;aspect-ratio:4/5;border-radius:14px;border:1.5px dashed var(--line2);display:grid;place-items:center;text-align:center;font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer;flex:none;line-height:1.4}
+.vbox .addv svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 6px}
+.vbox p{margin:0;font-size:12.5px;color:var(--ink3);line-height:1.45}
+.vbox .busy{font-size:12.5px;color:var(--ink2)}
 .photos .addph{width:72px;height:72px;border-radius:12px;border:1.5px dashed var(--line2);display:grid;place-items:center;text-align:center;font-size:11px;font-weight:700;color:var(--ink2);cursor:pointer;line-height:1.3}
 .vrow{display:grid;grid-template-columns:1fr auto 34px;gap:6px;align-items:center;margin-top:6px}
 .vrow .in{padding:10px}
@@ -1077,6 +1087,14 @@ button.pm-shelf.none{border:1.5px dashed var(--line2)}
 
 <script>
 const $ = id => document.getElementById(id);
+/* product videos: too big for localStorage, so the file lives in this browser's IndexedDB (d01media) and the catalog keeps its key + a poster frame */
+const MEDIA = (() => { let db; const open = () => db || (db = new Promise((ok, no) => { const r = indexedDB.open("d01media", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+  const run = (mode, fn) => open().then(d => new Promise((ok, no) => { const t = d.transaction("files", mode), st = t.objectStore("files"), q = fn(st); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }));
+  // stored as raw bytes + type: Safari can refuse Blob values in IndexedDB
+  return { put: (k, blob) => blob.arrayBuffer().then(buf => run("readwrite", st => st.put({ buf, type: blob.type }, k))),
+    get: k => run("readonly", st => st.get(k)).then(r => r && r.buf ? new Blob([r.buf], { type: r.type || "video/mp4" }) : r || null),
+    del: k => run("readwrite", st => st.delete(k)) }; })();
+
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";   // closing a sheet (a history step) must not scroll the page back
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const eur = n => "€" + n.toFixed(2).replace(/\.00$/, "");
@@ -1125,7 +1143,7 @@ function fitVars(p){
 }
 function saveCatalog(){
   PRODUCTS.forEach(fitVars);
-  try { localStorage.setItem(CAT_KEY, JSON.stringify(PRODUCTS.map(({ id, name, cat, price, cost, low, sold, vars, imgs, desc, spec }) => ({ id, name, cat, price, cost, low, sold, vars, imgs, desc, spec })))); return true; }
+  try { localStorage.setItem(CAT_KEY, JSON.stringify(PRODUCTS.map(({ id, name, cat, price, cost, low, sold, vars, imgs, desc, spec, vid, vposter, vdur }) => ({ id, name, cat, price, cost, low, sold, vars, imgs, desc, spec, vid, vposter, vdur })))); return true; }
   catch { toast("Not enough room for these photos on this phone. Remove one or use smaller photos."); return false; }
 }
 const CUSTOMERS = [
@@ -2291,10 +2309,11 @@ function shrinkPhoto(file){
 }
 function editProduct(i){
   const p = i == null ? null : PRODUCTS[i];
-  const ed = { imgs: p ? [...p.imgs] : [], vars: p ? p.vars.map(v => ({ ...v })) : [{ n: "One size", s: 0 }], cat: p ? p.cat : CATS[0].k, spec: p ? (p.spec || []).map(r => [...r]) : [["Material", ""], ["Size", ""]] };
+  const ed = { vid: p ? p.vid || null : null, vposter: p ? p.vposter || null : null, vdur: p ? p.vdur || 0 : 0, vblob: null, imgs: p ? [...p.imgs] : [], vars: p ? p.vars.map(v => ({ ...v })) : [{ n: "One size", s: 0 }], cat: p ? p.cat : CATS[0].k, spec: p ? (p.spec || []).map(r => [...r]) : [["Material", ""], ["Size", ""]] };
   sheet(`<h2 style="margin:0 0 2px;font-size:22px">${p ? esc(p.name) : "New product"}</h2><div class="sub">${p ? "Change photos, price, variants or stock." : "It shows in the shop as soon as you save."}</div>
     <label class="fl"><span>Name</span><input class="in" id="epN" value="${p ? esc(p.name) : ""}" placeholder="e.g. Olive Crossbody"></label>
     <div class="fl"><span>Photos <small class="sub" style="font-weight:500">· the first one is the main photo in the shop</small></span><div class="photos" id="epPh"></div></div>
+    <div class="fl"><span>Video <small class="sub" style="font-weight:500">· optional, shows in the product’s gallery</small></span><div class="vbox" id="epV"></div></div>
     <div class="fl"><span>Category <small class="sub" style="font-weight:500">· where it shows in the shop</small></span><div class="chips in-sheet" id="epCat"></div>
       <div class="catnew" id="epCatNew" hidden><input class="in" id="epCatIn" placeholder="e.g. Backpacks" maxlength="24"><button class="btn" id="epCatAdd">Add</button></div>
       <div class="catman" id="epCatMan" hidden></div>
@@ -2312,6 +2331,32 @@ function editProduct(i){
   const upd = () => { const pr = num("epP"), co = num("epC");
     $("epM").textContent = pr ? `Margin ${Math.round((pr - co) / pr * 100)}% · €${(pr - co).toFixed(2).replace(".", ",")} per sale` : "Type a price to see your margin";
     $("epT").textContent = "· " + ed.vars.reduce((t, v) => t + v.s, 0) + " in stock"; };
+  /* one short video: up to 60 s and 60 MB; a frame from it becomes the poster */
+  const drawV = () => {
+    $("epV").innerHTML = ed.vposter ? `<figure><img src="${ed.vposter}" alt=""><button class="pl" id="epVp" aria-label="Play video">▶</button><span class="dur">${ed.vdur ? "0:" + String(Math.round(ed.vdur)).padStart(2, "0") : ""}</span><button class="rm" id="epVx" aria-label="Remove video">×</button></figure>
+        <p>Plays without sound in the gallery; customers can turn the sound on.<br><label class="lnk" style="cursor:pointer">Replace<input type="file" accept="video/*" hidden id="epVf"></label></p>`
+      : `<label class="addv"><span><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>+ Add<br>video</span><input type="file" accept="video/*" hidden id="epVf"></label>
+        <p>Up to 60 seconds. A short spin around the bag, or how it looks worn, works best.</p>`;
+    const f = $("epVf"); if (f) f.onchange = e => { const file = e.target.files[0]; if (file) takeVideo(file); };
+    if ($("epVx")) $("epVx").onclick = () => { Object.assign(ed, { vid: null, vposter: null, vdur: 0, vblob: null }); drawV(); };
+    if ($("epVp")) $("epVp").onclick = async () => { const fig = $("epV").querySelector("figure"); let blob = ed.vblob; if (!blob && ed.vid) { try { blob = await MEDIA.get(ed.vid); } catch {} }
+      if (!blob) return toast("This video isn’t on this phone");
+      const v = document.createElement("video"); v.src = URL.createObjectURL(blob); v.playsInline = true; v.controls = true; v.autoplay = true; fig.querySelector("img").replaceWith(v); fig.querySelector(".pl").remove(); };
+  };
+  const takeVideo = file => {
+    if (!/^video\//.test(file.type)) return toast("That file isn’t a video");
+    if (file.size > 60 * 1048576) return toast("That video is too big (max 60 MB). Trim it on your phone first.");
+    $("epV").innerHTML = `<span class="busy">Reading the video…</span>`;
+    const v = document.createElement("video"), url = URL.createObjectURL(file); v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+    v.onloadedmetadata = () => { if (v.duration > 61) { URL.revokeObjectURL(url); drawV(); return toast(`That video is ${Math.round(v.duration)} s. Keep it under 60 s.`); } v.currentTime = Math.min(.5, v.duration / 2); };
+    // the poster: a frame half a second in (a moment after seeking, so the frame is really drawn); a blank frame falls back to the main photo
+    v.onseeked = () => setTimeout(() => { const k = Math.min(1, 600 / Math.max(v.videoWidth, v.videoHeight)), cv = document.createElement("canvas"); cv.width = Math.round(v.videoWidth * k) || 480; cv.height = Math.round(v.videoHeight * k) || 600;
+      const g = cv.getContext("2d"); let poster = null;
+      try { g.drawImage(v, 0, 0, cv.width, cv.height); const px = g.getImageData(0, 0, cv.width, cv.height).data; let sum = 0; for (let i = 0; i < px.length; i += 400) sum += px[i] + px[i + 1] + px[i + 2];
+        if (sum / (px.length / 400) > 12) poster = cv.toDataURL("image/jpeg", .75); } catch {}
+      Object.assign(ed, { vblob: file, vposter: poster || ed.imgs[0] || cv.toDataURL("image/jpeg", .75), vdur: v.duration }); URL.revokeObjectURL(url); drawV(); toast("Video added · it’s saved when you tap Save"); }, 200);
+    v.onerror = () => { URL.revokeObjectURL(url); drawV(); toast("This phone can’t read that video. Try an MP4 or MOV."); };
+  };
   const drawPh = () => {
     $("epPh").innerHTML = ed.imgs.map((src, k) => `<figure><img src="${src}" alt="">${k ? `` : `<span class="main">Main</span>`}<button data-rm="${k}" aria-label="Remove photo">×</button></figure>`).join("")
       + `<label class="addph">+ Add<br>photo<input type="file" accept="image/*" multiple hidden id="epFile"></label>`;
@@ -2371,8 +2416,8 @@ function editProduct(i){
   };
   $("epAddS").onclick = () => { ed.spec.push(["", ""]); drawSpec(); $("epSpec").lastElementChild.querySelector("input").focus(); };
   drawSpec();
-  $("epP").oninput = upd; $("epC").oninput = upd; drawPh(); drawVars();
-  $("epGo").onclick = () => {
+  $("epP").oninput = upd; $("epC").oninput = upd; drawPh(); drawV(); drawVars();
+  $("epGo").onclick = async () => {
     const n = $("epN").value.trim(), pr = num("epP");
     if (!n) return toast("Give the product a name"); if (!pr) return toast("Type a price");
     const vars = ed.vars.map(v => ({ n: v.n.trim(), s: v.s })).filter(v => v.n);
@@ -2381,6 +2426,11 @@ function editProduct(i){
     const data = { name: n, cat: ed.cat, price: pr, cost: num("epC"), vars, imgs: ed.imgs, stock: vars.reduce((t, v) => t + v.s, 0),
       desc: $("epD").value.trim(), spec: ed.spec.map(([k, v]) => [k.trim(), v.trim()]).filter(([k, v]) => k && v) };
     const before = p ? { ...p } : null;
+    // the video file goes into IndexedDB under a new key; the old file is dropped once the new one is saved
+    const oldVid = p ? p.vid : null;
+    if (ed.vblob) { const key = "vid:" + Date.now().toString(36); try { await MEDIA.put(key, ed.vblob); ed.vid = key; } catch { return toast("This phone has no room for the video. Try a shorter one."); } }
+    Object.assign(data, { vid: ed.vid, vposter: ed.vposter, vdur: ed.vdur });
+    if (oldVid && oldVid !== ed.vid) MEDIA.del(oldVid).catch(() => {});
     if (p) Object.assign(p, data); else PRODUCTS.push({ id: "P" + (PRODUCTS.length + 1), low: 5, sold: 0, ...data });
     if (!saveCatalog()) { if (p) Object.assign(p, before); else PRODUCTS.pop(); return; }
     refresh(); closeSheet(); toast(p ? "Saved ✓ · the shop shows it now" : n + " added ✓ · the shop shows it now");

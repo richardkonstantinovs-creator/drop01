@@ -734,6 +734,19 @@ body.mapping .proof{opacity:0!important;transform:translate(-50%,14px)!important
 .foot-co{margin:46px -16px 0;padding-bottom:10px}
 .foot-co .foot-mark{font-size:clamp(70px,24vw,120px)}
 html.introlock,html.introlock body{overflow:hidden;overscroll-behavior:none}
+
+/* product video */
+.pvid{position:absolute;inset:0;z-index:3;background:#0B0B0F}
+.pvid video,.pvid img{width:100%;height:100%;object-fit:cover;display:block}
+.pv-snd{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(10,10,14,.6);color:#fff;display:grid;place-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pv-snd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pv-note{position:absolute;left:12px;right:12px;bottom:12px;padding:8px 12px;border-radius:12px;background:rgba(10,10,14,.7);color:#fff;font-size:12px;text-align:center}
+.thumbs .vth{position:relative}
+.thumbs .vth img{width:100%;height:100%;object-fit:cover}
+.thumbs .vth i{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.28)}
+.thumbs .vth svg{width:18px;height:18px;fill:#fff}
+.art .vbd{position:absolute;right:10px;bottom:10px;z-index:3;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(10,10,14,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.art .vbd svg{width:12px;height:12px;fill:#fff;margin-left:2px}
 </style>
 <link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612081940">
 </head>
@@ -866,7 +879,7 @@ try { const C = JSON.parse(catRaw || "null");
   if (Array.isArray(C)) C.forEach(c => { const id = +String(c.id).replace(/\D/g, ""); if (!id || !Array.isArray(c.vars)) return;
     let p = P[id - 1]; if (!p) p = P[id - 1] = { id, run: 0, likes: 0, colors: ["#16161B"], sh: "50%", rot: 0 };
     const vars = c.vars.filter(v => v.n);
-    Object.assign(p, { name: c.name, price: c.price, cat: c.cat || p.cat || "new", imgs: c.imgs && c.imgs.length ? c.imgs : (p.imgs || []), desc: c.desc != null ? c.desc : p.desc, spec: Array.isArray(c.spec) ? c.spec : p.spec,
+    Object.assign(p, { name: c.name, price: c.price, cat: c.cat || p.cat || "new", imgs: c.imgs && c.imgs.length ? c.imgs : (p.imgs || []), desc: c.desc != null ? c.desc : p.desc, spec: Array.isArray(c.spec) ? c.spec : p.spec, vid: c.vid || null, vposter: c.vposter || null,
       sizes: vars.length ? vars.map(v => v.n) : ["One size"], out: vars.filter(v => !v.s).map(v => v.n), stock: vars.reduce((t, v) => t + v.s, 0) });
     p.run = Math.max(p.run, p.stock + (c.sold || 0), 1);
     if (p.imgs.length) p.colors = [null]; });
@@ -883,13 +896,13 @@ const BUNDLE = { ids: [1, 3, 6], off: .15 };
 const LOOKS = [{ tint: "#F06BAA", deep: "#7A1E4E", ink: "#3A0722" }, { tint: "#5C8FF2", deep: "#1C3A8C", ink: "#061536" }, { tint: "#2FC7A4", deep: "#0E5A4C", ink: "#04261F" },
   { tint: "#9B6BFF", deep: "#1A1030", ink: "#F3EAFF", dark: true }, { tint: "#E8A93A", deep: "#7A4A0E", ink: "#2E1A02" }, null];
 const lk = p => (p.id - 1) % LOOKS.length;
-const art = (p, big, k) => `<div class="art${p.imgs && p.imgs.length ? " ph" : ""}${LOOKS[lk(p)] && LOOKS[lk(p)].dark ? " dk" : ""}" style="--a:${ARTS[(p.id - 1) % ARTS.length]};--f:var(--foil${lk(p)});--ink:${LOOKS[lk(p)] ? LOOKS[lk(p)].ink : "#121216"}"><i class="fl"></i>${p.imgs && p.imgs.length ? `<img src="${p.imgs[k || 0] || p.imgs[0]}" alt="${esc(p.name)}" decoding="async" onload="this.classList.add('in')">` : `<div class="perf"></div><span class="ptop">Drop/01 · Sealed</span><div class="shape" style="--sh:${p.sh};--rot:${p.rot}deg"></div><span class="no">${String(p.id).padStart(2, "0")}</span><span class="pno">Nº ${String(p.id).padStart(3, "0")}</span>`}<i class="gl"></i>${p.stock === 0 && !big ? `<div class="sold">Sold out</div>` : ""}</div>`;
+const art = (p, big, k) => `<div class="art${p.imgs && p.imgs.length ? " ph" : ""}${LOOKS[lk(p)] && LOOKS[lk(p)].dark ? " dk" : ""}" style="--a:${ARTS[(p.id - 1) % ARTS.length]};--f:var(--foil${lk(p)});--ink:${LOOKS[lk(p)] ? LOOKS[lk(p)].ink : "#121216"}"><i class="fl"></i>${p.imgs && p.imgs.length ? `<img src="${p.imgs[k || 0] || p.imgs[0]}" alt="${esc(p.name)}" decoding="async" onload="this.classList.add('in')">` : `<div class="perf"></div><span class="ptop">Drop/01 · Sealed</span><div class="shape" style="--sh:${p.sh};--rot:${p.rot}deg"></div><span class="no">${String(p.id).padStart(2, "0")}</span><span class="pno">Nº ${String(p.id).padStart(3, "0")}</span>`}<i class="gl"></i>${p.vid && !big ? `<span class="vbd" aria-label="Has a video"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>` : ""}${p.stock === 0 && !big ? `<div class="sold">Sold out</div>` : ""}</div>`;
 const stockBadge = p => p.stock === 0 ? "" : p.stock <= 10 ? `<span class="badge low">Only ${p.stock} left</span>` : p.cat === "new" ? `<span class="badge">New</span>` : p.cat === "best" ? `<span class="badge">Bestseller</span>` : "";
 const firstSize = p => p.sizes.find(s => !p.out.includes(s));
 
 /* ---------- views ---------- */
 let view = "home";
-function go(v, keep){ view = v; $("proof").classList.remove("on"); document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v)); if (!keep) scrollTo(0, 0); updBag(); }
+function go(v, keep){ if (v !== "product") stopVid(); view = v; $("proof").classList.remove("on"); document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v)); if (!keep) scrollTo(0, 0); updBag(); }
 
 /* ---------- delivery promise (cut-off 16:00) ---------- */
 let myZone = null;
@@ -1149,7 +1162,7 @@ function openProduct(id){
   const pairs = SHOWN().filter(x => x.id !== id && x.stock).sort((a, b) => a.price - b.price).slice(0, 4);
   $("v-product").innerHTML = `<button class="back" onclick="go('home',1)"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Back to shop</button>
     <div class="hero-art" id="tilt">${art(p, true)}${stockBadge(p)}<span class="heart">♥ ${p.likes} want this</span></div>
-    ${p.imgs && p.imgs.length ? (p.imgs.length > 1 ? `<div class="thumbs" id="phs">${p.imgs.map((src, i) => `<button class="${i ? "" : "on"}" aria-label="Photo ${i + 1}"><img src="${src}" alt=""></button>`).join("")}</div>` : "")
+    ${p.imgs && p.imgs.length || p.vid ? ((p.imgs || []).length + (p.vid ? 1 : 0) > 1 ? `<div class="thumbs" id="phs">${(p.imgs || []).map((src, i) => `<button class="${i ? "" : "on"}" data-ph="${i}" aria-label="Photo ${i + 1}"><img src="${src}" alt=""></button>`).join("")}${p.vid ? `<button class="vth${p.imgs && p.imgs.length ? "" : " on"}" data-vid aria-label="Video"><img src="${p.vposter || ""}" alt=""><i><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></i></button>` : ""}</div>` : "")
       : `<div class="thumbs">${[0, 1, 2, 3].map(i => `<i class="${i ? "" : "on"}" style="--a:${ARTS[(id - 1) % 6]};--f:var(--foil${lk(p)});--k:${i}"></i>`).join("")}</div>`}
     <h1 class="display">${esc(p.name)}</h1>
     <div class="price"><b class="num">${eur(p.price)}</b><span class="sub">incl. BTW · free delivery from €${FREE}</span></div>
@@ -1174,13 +1187,37 @@ function openProduct(id){
   $("buy").onclick = () => { addToCart(p, size, color, qty, document.querySelector("#tilt .art")); setTimeout(openCart, 650); };
   document.querySelectorAll("#v-product .pair .art").forEach(a => a.onclick = () => openProduct(+a.closest(".pair").dataset.id));
   document.querySelectorAll("#v-product .pair [data-add]").forEach(b => b.onclick = () => { const x = P[b.dataset.add - 1]; addToCart(x, firstSize(x), x.colors[0], 1, b.closest(".pair").querySelector(".art")); b.classList.add("done"); });
-  document.querySelectorAll("#phs button").forEach((b, i) => b.onclick = () => { { const im = $("tilt").querySelector(".art img"); if (im.src.endsWith(p.imgs[i])) return; im.classList.remove("in"); setTimeout(() => { im.src = p.imgs[i]; }, 120); } document.querySelectorAll("#phs button").forEach(x => x.classList.toggle("on", x === b)); });
+  document.querySelectorAll("#phs button").forEach(b => b.onclick = () => { document.querySelectorAll("#phs button").forEach(x => x.classList.toggle("on", x === b));
+    if (b.dataset.vid != null) return playVid(p);
+    stopVid(); const i = +b.dataset.ph, im = $("tilt").querySelector(".art img"); if (!im || im.src.endsWith(p.imgs[i])) return; im.classList.remove("in"); setTimeout(() => { im.src = p.imgs[i]; }, 120); });
+  if (p.vid && !(p.imgs && p.imgs.length)) playVid(p);
   // the product art leans with your finger
   const tilt = $("tilt"), a = tilt.querySelector(".art");
   tilt.onpointermove = e => { const r = a.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
     a.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`; a.style.setProperty("--sx", 50 + x * 80); };
   tilt.onpointerleave = () => { a.style.transform = ""; a.style.removeProperty("--sx"); };
 }
+
+/* the product video plays in the big picture: muted and looping, with a sound button; the file comes from this browser (IndexedDB) */
+/* product videos: too big for localStorage, so the file lives in this browser's IndexedDB (d01media) and the catalog keeps its key + a poster frame */
+const MEDIA = (() => { let db; const open = () => db || (db = new Promise((ok, no) => { const r = indexedDB.open("d01media", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+  const run = (mode, fn) => open().then(d => new Promise((ok, no) => { const t = d.transaction("files", mode), st = t.objectStore("files"), q = fn(st); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }));
+  // stored as raw bytes + type: Safari can refuse Blob values in IndexedDB
+  return { put: (k, blob) => blob.arrayBuffer().then(buf => run("readwrite", st => st.put({ buf, type: blob.type }, k))),
+    get: k => run("readonly", st => st.get(k)).then(r => r && r.buf ? new Blob([r.buf], { type: r.type || "video/mp4" }) : r || null),
+    del: k => run("readwrite", st => st.delete(k)) }; })();
+async function playVid(p){
+  const a = $("tilt") && $("tilt").querySelector(".art"); if (!a) return; stopVid();
+  let blob = null; try { blob = await MEDIA.get(p.vid); } catch {}
+  if (!blob) { if (p.vposter) { const w = document.createElement("div"); w.className = "pvid"; w.innerHTML = `<img src="${p.vposter}" alt=""><span class="pv-note">The video is on the phone it was added from</span>`; a.appendChild(w); } return; }
+  const w = document.createElement("div"); w.className = "pvid";
+  w.innerHTML = `<video playsinline muted loop autoplay ${p.vposter ? `poster="${p.vposter}"` : ""}></video><button class="pv-snd" aria-label="Sound on"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/></svg></button>`;
+  const v = w.querySelector("video"); v.src = URL.createObjectURL(blob); a.appendChild(w); v.play().catch(() => {});
+  const snd = w.querySelector(".pv-snd"); snd.onclick = e => { e.stopPropagation(); v.muted = !v.muted; snd.ariaLabel = v.muted ? "Sound on" : "Sound off";
+    snd.innerHTML = v.muted ? '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'; };
+  v.onclick = () => v.paused ? v.play() : v.pause();
+}
+function stopVid(){ document.querySelectorAll(".pvid").forEach(w => { const v = w.querySelector("video"); if (v) { v.pause(); URL.revokeObjectURL(v.src); } w.remove(); }); }
 
 /* ---------- bag ---------- */
 let cart = [];
