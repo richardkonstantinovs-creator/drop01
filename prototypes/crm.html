@@ -1141,6 +1141,34 @@ body:has(#chat:not([hidden])) .toast{bottom:auto;top:calc(76px + env(safe-area-i
 .tgp-a b{font-weight:600}
 .tgp-b > span:not(.tgp-a){color:rgba(255,255,255,.85);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tgp-b em{font-style:normal;font-weight:700;color:#7CCBFF;margin-top:4px}
+/* map v3: foil frame, vignette, next-stop card, clear pins with labels, arrows on the road */
+.dv-mapc{border-radius:24px;padding:1px;background:linear-gradient(140deg,rgba(184,255,217,.35),rgba(168,220,255,.12) 30%,rgba(231,168,255,.1) 60%,rgba(255,231,163,.35))}
+.dv-mapc .lmap{border-radius:23px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.dv-mapc::after{content:"";position:absolute;inset:1px;border-radius:23px;pointer-events:none;z-index:1;box-shadow:inset 0 0 60px 10px rgba(8,8,11,.75)}
+.map-next{position:absolute;z-index:3;left:12px;right:64px;top:12px;display:flex;align-items:center;gap:10px;padding:9px 12px 9px 9px;border-radius:16px;border:1px solid rgba(255,231,163,.28);background:rgba(10,10,13,.84);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink);text-align:left;font:inherit;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.map-next[hidden]{display:none}
+.map-next > i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--f-d);font-style:normal;background:#FFE7A3;color:#121216;box-shadow:0 0 14px rgba(255,231,163,.6)}
+.map-next > span{flex:1;min-width:0}
+.map-next small{display:block;font-family:var(--f-m);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#FFE7A3}
+.map-next b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-next em{flex:none;font-style:normal;text-align:right;font-family:var(--f-m);font-size:11px;line-height:1.35;color:var(--ink2)}
+.map-leg{bottom:22px;gap:12px;padding:6px 12px 6px 8px;font-size:10.5px;flex-wrap:wrap;right:auto;max-width:calc(100% - 24px)}
+.map-leg .lp{width:15px;height:15px;border-radius:50%;display:grid;place-items:center;font:800 8.5px/1 var(--f-b);font-style:normal;border:1.5px solid}
+.lp.next{background:#FFE7A3;border-color:#FFF5D6;box-shadow:0 0 8px rgba(255,231,163,.8)}
+.lp.todo{background:#0C0C10;border-color:rgba(255,231,163,.7);color:#FFE7A3}
+.lp.done{width:11px!important;height:11px!important;background:#B8FFD9;border-color:#0C0C10;color:#0B2016;font-size:7px!important}
+.lp.fail{background:#E5606A;border-color:#0C0C10;color:#fff}
+.rt-holo{stroke:url(#rtHolo)}
+.rt-flow{stroke-dasharray:1 14}
+.rt-arr{pointer-events:none}
+.rt-arr svg{display:block;width:12px;height:12px;fill:none;stroke:#121216;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pin.done b{width:16px;height:16px;margin:0;font-size:9px;border-width:1.5px;opacity:.75}
+.pin.fail b{background:#E5606A;border-color:#0C0C10;color:#fff;box-shadow:0 0 0 5px rgba(229,96,106,.2)}
+.pin.hl b{transform:scale(1.2);box-shadow:0 0 0 4px rgba(255,255,255,.18),0 0 18px rgba(255,231,163,.6)}
+.pin .pl{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:5px 9px 5px 8px;border-radius:10px;background:rgba(10,10,13,.88);border:1px solid rgba(255,231,163,.3);color:#F3EEE4;font:700 12px/1.2 var(--f-b);box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none}
+.pin .pl em{display:block;font:600 9px/1.3 var(--f-m);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#FFE7A3}
+.pin.next .pl{left:calc(100% + 10px)}
+.pin.fail .pl em{color:#FF9AA2}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1210,7 +1238,7 @@ body:has(#chat:not([hidden])) .toast{bottom:auto;top:calc(76px + env(safe-area-i
     <section class="dv-mapc">
       <div class="lmap" id="lmap"></div>
       <div class="map-ctl"><button id="mapFit" aria-label="Show the whole route"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="mapBig" aria-label="Bigger map"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button></div>
-      <div class="map-cr" id="mapCr">© Esri · OSM</div><div class="map-leg"><span><i class="lg-next"></i>Next</span><span><i class="lg-todo"></i>Still to ride</span><span><i class="lg-done"></i>Ridden</span></div>
+      <button class="map-next" id="mapNext" hidden></button><div class="map-cr" id="mapCr">© Esri · OSM</div><div class="map-leg" id="mapLeg"></div>
     </section>
     <section class="card">
       <div class="head"><h2>Stops</h2><span class="sub">in riding order · tap to show on the map</span></div>
@@ -2373,10 +2401,15 @@ async function bikeRoute(){
     const all = [DEPOT, ...STOPS.map(stopGeo)];
     const rt = await (await fetch(`${OSRM}/route/v1/driving/${all.map(ll).join(";")}?overview=full&geometries=geojson`)).json();
     const line = rt.code === "Ok" ? rt.routes[0].geometry.coordinates.map(([x, y]) => [y, x]) : null;
+    // where each stop sits on the line: walk the line until the riding distance of the legs so far is covered
+    const hv = (p, q) => { const r = Math.PI / 180, x = Math.sin((q[0] - p[0]) * r / 2) ** 2 + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.sin((q[1] - p[1]) * r / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(x)); };
+    let lat = null; if (line) { const legs = rt.routes[0].legs.map(l => l.distance), cum = [0]; for (let k = 1; k < line.length; k++) cum.push(cum[k - 1] + hv(line[k - 1], line[k]));
+      const sc = cum[cum.length - 1] / (legs.reduce((x, y) => x + y, 0) || 1); lat = [0]; let want = 0, k = 0;
+      legs.forEach(d => { want += d * sc; while (k < line.length - 1 && cum[k] < want - 1) k++; lat.push(k); }); }
     // where the delivered part ends on the line: the point closest to the last delivered stop
     let cut = 0; if (line && done.length) { const g = stopGeo(done[done.length - 1]); let bd = Infinity; line.forEach((q, i) => { const d = (q[0] - g[0]) ** 2 + (q[1] - g[1]) ** 2; if (d < bd) { bd = d; cut = i; } }); }
     const total = Math.round(sec / 60 + n * STOP_MIN);
-    BIKE = { line, cut, km: m / 1000, min: total, back: fmt(t) };
+    BIKE = { line, at: lat, cut, km: m / 1000, min: total, back: fmt(t) };
     $("routeStats").innerHTML = `<span>🚲 <b>${(m / 1000).toFixed(1).replace(".", ",")} km</b> to go</span><span>⏱ <b>${Math.floor(total / 60) ? Math.floor(total / 60) + " h " : ""}${total % 60} min</b></span><span>🏁 done by <b>~${fmt(t)}</b></span>`;
   } catch (e) {
     BIKE = null; $("routeStats").innerHTML = "<span>Bike routes unavailable right now · straight lines shown</span>";
@@ -2399,6 +2432,8 @@ function drawMap(nx){
       L.tileLayer("https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png", { minZoom: 7, maxZoom: 19, attribution: "Kadaster / PDOK" }).addTo(LMAP); if ($("mapCr")) $("mapCr").textContent = "© Kadaster / PDOK";
       document.querySelector(".lmap .leaflet-tile-pane").style.filter = "invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.15)"; } });
     LMAP.on("popupopen", e => { const b = e.popup.getElement().querySelector("[data-mapord]"); if (b) b.onclick = () => { LMAP.closePopup(); openOrder(+b.dataset.mapord); }; });
+    LMAP.on("zoomend moveend", mapDecor);
+    $("mapNext").onclick = () => mapShow(+$("mapNext").dataset.id);
     $("mapFit").onclick = () => { MAP_HL = null; mapFit(true); renderRoute(); };
     $("mapBig").onclick = () => { const c = document.querySelector(".dv-mapc"); c.classList.toggle("big"); setTimeout(() => { LMAP.invalidateSize(); mapFit(true); }, 360);
       if (c.classList.contains("big")) c.scrollIntoView({ behavior: "smooth", block: "start" }); };
@@ -2408,30 +2443,64 @@ function drawMap(nx){
   const pin = (html, cls, size = 28) => L.divIcon({ className: "pin " + cls, html, iconSize: [size, size], iconAnchor: [size / 2, size / 2], popupAnchor: [0, -16] });
   const geo = STOPS.map(stopGeo), line = BIKE && BIKE.line;
   // where each stop sits on the bike line (searched in order), so the line splits into ridden / next leg / still to ride
-  const at = []; if (line) { let from = 0; [DEPOT, ...geo].forEach(g => { let bi = from, bd = Infinity; for (let k = from; k < line.length; k++) { const d = (line[k][0] - g[0]) ** 2 + (line[k][1] - g[1]) ** 2; if (d < bd) { bd = d; bi = k; } } at.push(bi); from = bi; }); }
+  const at = BIKE && BIKE.at && BIKE.at.length === geo.length + 1 ? BIKE.at : []; if (line && !at.length) { let from = 0; [DEPOT, ...geo].forEach(g => { let bi = from, bd = Infinity; for (let k = from; k < line.length; k++) { const d = (line[k][0] - g[0]) ** 2 + (line[k][1] - g[1]) ** 2; if (d < bd) { bd = d; bi = k; } } at.push(bi); from = bi; }); }
   const path = line || [DEPOT, ...geo], cutA = nx < 0 ? path.length - 1 : line ? at[nx] : nx, cutB = nx < 0 ? path.length - 1 : line ? at[nx + 1] : nx + 1;
   const seg = (a, b) => path.slice(a, b + 1);
   const draw = (pts, color, w, op, extra = {}) => pts.length > 1 && L.polyline(pts, { color, weight: w, opacity: op, lineCap: "round", lineJoin: "round", interactive: false, ...extra }).addTo(LLAYER);
-  draw(seg(0, cutA), "#B8FFD9", 3, .45, line ? {} : { dashArray: "4 8" });                         // ridden
-  draw(seg(cutB, path.length - 1), "#FFE7A3", 8, .12, { className: "rt-glow" });                   // still to ride
-  draw(seg(cutB, path.length - 1), "#FFE7A3", 3, .55, line ? {} : { dashArray: "4 8" });
-  if (nx >= 0) { const nl = seg(cutA, cutB);                                                       // the next leg: glow, line, moving dashes
-    draw(nl, "#FFE7A3", 14, .22, { className: "rt-glow" }); draw(nl, "#FFE7A3", 5, 1); draw(nl, "#121216", 3, .9, { className: "rt-flow" }); }
+  const fails = STOPS.some(([id]) => ORDERS.find(o => o.id === id).st === "fail");
+  // ridden: a quiet mint trail · still to ride: a cream road with arrows showing the way · next leg: holo foil, flowing
+  draw(seg(0, cutA), "#B8FFD9", 3, .35, line ? {} : { dashArray: "4 8" });
+  const rest = seg(cutB, path.length - 1);
+  draw(rest, "#FFE7A3", 10, .1, { className: "rt-glow" }); draw(rest, "#0C0C10", 6, .55); draw(rest, "#FFE7A3", 3.2, .7, line ? {} : { dashArray: "4 8" });
+  const nl = nx >= 0 ? seg(cutA, cutB) : [];
+  if (nl.length > 1) { draw(nl, "#E7A8FF", 18, .25, { className: "rt-glow" }); draw(nl, "#0C0C10", 9, .8); draw(nl, "#FFE7A3", 6, 1, { className: "rt-holo" }); draw(nl, "#fff", 2, .85, { className: "rt-flow" }); }
+  MAP_ARR = { rest, nl };
   L.marker(DEPOT, { icon: pin('<b><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8H4zM10 19v-5h4v5"/></svg></b>', "depot"), zIndexOffset: -200 }).bindPopup("<b>Depot</b><br>Where the route starts").addTo(LLAYER);
   STOPS.forEach(([id, eta, d], i) => { const o = ORDERS.find(x => x.id === id), g = geo[i]; if (!g) return;
-    const st = o.st === "fail" ? "fail" : d ? "done" : i === nx ? "next" : "todo";
-    MARKERS[id] = L.marker(g, { icon: pin(`<b>${st === "done" ? "✓" : st === "fail" ? "!" : i + 1}</b>`, st + (MAP_HL === id ? " hl" : "")), zIndexOffset: st === "next" ? 1000 : st === "done" ? -100 : 0, riseOnHover: true })
+    const st = o.st === "fail" ? "fail" : d ? "done" : i === nx ? "next" : "todo", hl = MAP_HL === id;
+    // the next stop (and a tapped one) carries its street and time, so the map reads without the list
+    const tag = st === "next" || (hl && st !== "done") ? `<span class="pl"><em>${st === "next" ? "Next" : st === "fail" ? "Nobody home" : "Stop " + (i + 1)} · ${eta}</em>${esc(o.c[1])}</span>` : "";
+    MARKERS[id] = L.marker(g, { icon: pin(`<b>${st === "done" ? "✓" : st === "fail" ? "!" : i + 1}</b>${tag}`, st + (hl ? " hl" : ""), st === "done" ? 16 : 28), zIndexOffset: st === "next" ? 1000 : hl ? 1100 : st === "done" ? -100 : 0, riseOnHover: true })
       .bindPopup(`<b>${i + 1}. ${esc(o.c[1])}</b><br>${esc(o.c[0])} · #${o.id}<br><span class="sub">${d ? "delivered " + eta : st === "fail" ? "nobody home" : "ETA " + eta}${o.paid ? "" : " · collect " + eur(o.total)}</span>
-        <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-mapord="${o.id}">Open order</button><a class="btn sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="${mapsLink(o.c)}">Navigate</a></div>`).addTo(LLAYER);
+        <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-mapord="${o.id}">Open order</button><a class="btn sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="${mapsLink(o.c)}">Navigate</a></div>`, { autoPanPaddingTopLeft: L.point(16, 86) }).addTo(LLAYER);
     MARKERS[id].on("click", () => { MAP_HL = id; document.querySelectorAll(".stop.hl").forEach(x => x.classList.remove("hl")); const r = document.querySelector(`.stop[data-stop="${id}"]`); if (r) r.classList.add("hl"); }); });
   // you: at the last delivered stop (the courier's live position in the real app)
   if (nx > 0 || (nx < 0 && STOPS.length)) { const me = geo[(nx < 0 ? STOPS.length : nx) - 1];
     if (me) L.marker(me, { icon: pin('<b><svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8M13 5h3"/></svg></b>', "me", 30), zIndexOffset: 900, interactive: false }).addTo(LLAYER); }
+  // the next leg in words: where, how far, how long (from the line itself, so it stays right after every "Delivered")
+  const km = pts => { let s = 0; for (let k = 1; k < pts.length; k++) s += L.latLng(pts[k - 1]).distanceTo(pts[k]); return s / 1000 * (line ? 1 : 1.3); };
+  if (nx >= 0) { const [id, eta] = STOPS[nx], o = ORDERS.find(x => x.id === id), k = km(nl), m = Math.max(1, Math.round(k / 15 * 60));
+    $("mapNext").hidden = false; $("mapNext").dataset.id = id;
+    $("mapNext").innerHTML = `<i>${nx + 1}</i><span><small>Next stop · ETA ${eta}</small><b>${esc(o.c[1])}</b></span><em>${k < .05 ? "same<br>address" : k.toFixed(1).replace(".", ",") + " km<br>" + m + " min"}</em>`; }
+  else $("mapNext").hidden = true;
+  $("mapLeg").innerHTML = `<span><i class="lp next"></i>Next</span><span><i class="lp todo">2</i>To ride</span><span><i class="lp done">✓</i>Done</span>${fails ? `<span><i class="lp fail">!</i>Nobody home</span>` : ""}`;
   if (!LMAP._fitted) { mapFit(false); LMAP._fitted = true; }
+  mapDecor();
+}
+/* screen-space extras, redrawn on every zoom: arrows along the road still to ride, and the foil gradient running along the next leg */
+let MAP_ARR = null, ARR_LAYER = null;
+function mapDecor(){
+  if (!LMAP || !MAP_ARR || !LMAP._loaded) return;
+  if (ARR_LAYER) ARR_LAYER.remove(); ARR_LAYER = L.layerGroup().addTo(LMAP);
+  const P = q => LMAP.latLngToLayerPoint(q), vis = LMAP.getBounds().pad(.3), pins = STOPS.map(st => P(stopGeo(st))).concat([P(DEPOT)]);
+  const arrows = (pts, cls, gap) => { if (pts.length < 2) return; let acc = gap * .6;
+    for (let k = 1; k < pts.length; k++) { const a = P(pts[k - 1]), b = P(pts[k]), d = a.distanceTo(b); if (!d) continue;
+      while (acc <= d) { const t = acc / d, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, pt = L.point(x, y);
+        const lp = LMAP.layerPointToLatLng(pt); if (vis.contains(lp) && !pins.some(p => p.distanceTo(pt) < 17)) L.marker(LMAP.layerPointToLatLng(pt), { icon: L.divIcon({ className: "rt-arr " + cls, html: `<svg viewBox="0 0 12 12" style="transform:rotate(${Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI}deg)"><path d="M4.2 2.6 7.8 6l-3.6 3.4"/></svg>`, iconSize: [12, 12], iconAnchor: [6, 6] }), interactive: false, keyboard: false, zIndexOffset: -300 }).addTo(ARR_LAYER);
+        acc += gap; }
+      acc -= d; } };
+  arrows(MAP_ARR.rest, "", 56);
+  // foil along the next leg: a gradient from where you are to the door
+  const svg = $("lmap").querySelector(".leaflet-overlay-pane svg"), nl = MAP_ARR.nl;
+  if (svg && nl.length > 1) { let g = svg.querySelector("#rtHolo");
+    if (!g) { const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+      defs.innerHTML = `<linearGradient id="rtHolo" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#B8FFD9"/><stop offset=".35" stop-color="#A8DCFF"/><stop offset=".7" stop-color="#E7A8FF"/><stop offset="1" stop-color="#FFE7A3"/></linearGradient>`;
+      svg.prepend(defs); g = svg.querySelector("#rtHolo"); }
+    const a = P(nl[0]), b = P(nl[nl.length - 1]); g.setAttribute("x1", a.x); g.setAttribute("y1", a.y); g.setAttribute("x2", b.x); g.setAttribute("y2", b.y === a.y && b.x === a.x ? a.y + 1 : b.y); }
 }
 /* the whole route in view (with room for the buttons and the legend) */
 function mapFit(anim){ if (!LMAP) return; const pts = BIKE && BIKE.line ? BIKE.line : [DEPOT, ...STOPS.map(stopGeo)];
-  LMAP.fitBounds(pts, { paddingTopLeft: [28, 28], paddingBottomRight: [60, 52], animate: anim }); }
+  LMAP.fitBounds(pts, { paddingTopLeft: [40, 84], paddingBottomRight: [64, 60], animate: anim }); }
 /* one stop: fly there, open its card on the map, light up its row */
 function mapShow(id){ if (!LMAP || !MARKERS[id]) return; MAP_HL = id;
   document.querySelector(".dv-mapc").scrollIntoView({ behavior: "smooth", block: "center" });
