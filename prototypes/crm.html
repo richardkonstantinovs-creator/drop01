@@ -979,6 +979,7 @@ button.pm-shelf.none{border:1.5px dashed var(--line2)}
 .map-ctl button{width:40px;height:40px;border-radius:14px;border:1px solid var(--line2);background:rgba(10,10,13,.82);color:#F3EEE4;display:grid;place-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:0}
 .map-ctl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .map-leg{position:absolute;left:12px;bottom:12px;z-index:2;display:flex;gap:10px;padding:7px 11px;border-radius:99px;background:rgba(10,10,13,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:11px;color:var(--ink2);font-weight:600}
+.map-cr{position:absolute;right:10px;bottom:6px;z-index:2;font-size:8px;letter-spacing:.02em;color:rgba(243,236,220,.28);pointer-events:none}
 .map-leg span{display:flex;align-items:center;gap:5px}
 .map-leg i{width:14px;height:4px;border-radius:2px}
 .lg-next{background:#FFE7A3;box-shadow:0 0 6px #FFE7A3}.lg-todo{background:rgba(255,231,163,.45)}.lg-done{background:rgba(184,255,217,.5)}
@@ -1209,7 +1210,7 @@ body:has(#chat:not([hidden])) .toast{bottom:auto;top:calc(76px + env(safe-area-i
     <section class="dv-mapc">
       <div class="lmap" id="lmap"></div>
       <div class="map-ctl"><button id="mapFit" aria-label="Show the whole route"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="mapBig" aria-label="Bigger map"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button></div>
-      <div class="map-leg"><span><i class="lg-next"></i>Next</span><span><i class="lg-todo"></i>Still to ride</span><span><i class="lg-done"></i>Ridden</span></div>
+      <div class="map-cr" id="mapCr">© Esri · OSM</div><div class="map-leg"><span><i class="lg-next"></i>Next</span><span><i class="lg-todo"></i>Still to ride</span><span><i class="lg-done"></i>Ridden</span></div>
     </section>
     <section class="card">
       <div class="head"><h2>Stops</h2><span class="sub">in riding order · tap to show on the map</span></div>
@@ -2387,7 +2388,7 @@ const MARKERS = {};
 function drawMap(nx){
   if (!window.L) { $("lmap").innerHTML = '<p class="sub" style="padding:16px">The map could not load. Check your connection.</p>'; return; }
   if (!LMAP) {
-    LMAP = L.map("lmap", { scrollWheelZoom: false, zoomSnap: .25, zoomControl: false, attributionControl: true });
+    LMAP = L.map("lmap", { scrollWheelZoom: false, zoomSnap: .25, zoomControl: false, attributionControl: false });
     LMAP.on("click focus", () => LMAP.scrollWheelZoom.enable());
     // a dark, calm basemap (Esri Dark Gray, streets as soft lines, labels on their own layer); if it can't load, the Dutch government map takes over
     const ES = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
@@ -2395,7 +2396,7 @@ function drawMap(nx){
     L.tileLayer(ES + "World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxNativeZoom: 16, maxZoom: 19, pane: "overlayPane", opacity: .55 }).addTo(LMAP);
     $("lmap").classList.add("carto"); let fails = 0;
     base.on("tileerror", () => { if (++fails === 4) { LMAP.removeLayer(base); $("lmap").classList.remove("carto");
-      L.tileLayer("https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png", { minZoom: 7, maxZoom: 19, attribution: "Kadaster / PDOK" }).addTo(LMAP);
+      L.tileLayer("https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png", { minZoom: 7, maxZoom: 19, attribution: "Kadaster / PDOK" }).addTo(LMAP); if ($("mapCr")) $("mapCr").textContent = "© Kadaster / PDOK";
       document.querySelector(".lmap .leaflet-tile-pane").style.filter = "invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.15)"; } });
     LMAP.on("popupopen", e => { const b = e.popup.getElement().querySelector("[data-mapord]"); if (b) b.onclick = () => { LMAP.closePopup(); openOrder(+b.dataset.mapord); }; });
     $("mapFit").onclick = () => { MAP_HL = null; mapFit(true); renderRoute(); };
