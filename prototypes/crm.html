@@ -933,6 +933,74 @@ html.pm-on,html.pm-on body{overflow:hidden}
 .vsh{height:38px;border-radius:12px;border:1px solid var(--line2);background:rgba(168,220,255,.07);color:#CFEAFF;font-family:var(--f-d);font-weight:800;font-size:14px;padding:0 6px;max-width:74px}
 button.pm-shelf{border:0;cursor:pointer}
 button.pm-shelf.none{border:1.5px dashed var(--line2)}
+
+/* ===================== delivery: progress, the next stop, a proper map ===================== */
+.dv-prog{margin-top:14px;padding:16px;border-radius:22px;border:1px solid var(--line2);background:rgba(16,16,21,.72)}
+.dv-ph{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.dv-ph b{display:block;margin-top:6px;font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;text-transform:uppercase;font-size:30px;line-height:.9}
+.dv-ph b small{font-size:18px;color:var(--ink3)}
+.dv-seg{display:flex;gap:3px;margin-top:14px}
+.dv-seg i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.07)}
+.dv-seg i.d{background:#B8FFD9}.dv-seg i.n{background:#FFE7A3;box-shadow:0 0 10px rgba(255,231,163,.6)}.dv-seg i.f{background:#FF9AA2}
+.dv-stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;font-size:12.5px;color:var(--ink3)}
+.dv-stats span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink2);font-weight:600}
+.dv-stats span b{color:var(--ink)}
+/* up next */
+.un{position:relative;margin-top:12px;padding:18px 16px 14px;border-radius:24px;overflow:hidden;background:rgba(16,16,21,.85);border:1px solid rgba(255,231,163,.35);box-shadow:0 20px 50px rgba(0,0,0,.4),0 0 40px rgba(255,231,163,.06)}
+.un::before{content:"";position:absolute;right:-70px;top:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,231,163,.14),transparent);pointer-events:none}
+.un-k{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.un-eta{font-family:var(--f-s);font-weight:700;font-size:13px;color:#121216;background:#FFE7A3;border-radius:99px;padding:5px 11px}
+.un-a{margin-top:12px;font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;text-transform:uppercase;font-size:34px;line-height:.92}
+.un-w{margin-top:6px;font-size:14px;color:var(--ink2)}
+.un-f{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.un-f span{font-family:var(--f-m);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:99px;background:rgba(255,231,163,.1);color:#FFE7A3}
+.un-f span.bad{background:rgba(255,154,162,.1);color:#FF9AA2}
+.un-acts{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-top:16px}
+.un-acts .btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 10px;font-size:15px;text-decoration:none;border-radius:16px}
+.un-acts .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.un-acts .dn{background:#B8FFD9;color:#0B2016}
+.un .ic4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.un .ic4 > *{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 9px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink2);font-size:11px;font-weight:600;text-decoration:none}
+.un .ic4 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.un .ic4 .bad{color:#FF9AA2}
+.un.alldone{border-color:rgba(184,255,217,.35);text-align:center;padding:28px 16px}
+.un.alldone .pm-big{width:64px;height:64px;font-size:28px;margin-bottom:12px}
+/* the map */
+.dv-mapc{position:relative;margin-top:12px}
+.dv-mapc .lmap{height:340px;border-radius:24px;transition:height .35s cubic-bezier(.2,.8,.2,1);box-shadow:inset 0 0 0 1px var(--line2),0 20px 50px rgba(0,0,0,.4)}
+.dv-mapc.big .lmap{height:calc(100vh - 210px)}
+.lmap,.lmap.leaflet-container{background:#0E0E12}
+.lmap .leaflet-tile-pane{filter:none}
+.lmap.carto .leaflet-tile-pane{filter:brightness(.62) contrast(1.15) sepia(.12)}
+.lmap.carto .leaflet-overlay-pane img{filter:brightness(1.4)}
+.lmap .leaflet-control-zoom{display:none}
+.lmap .leaflet-control-attribution{font-size:9px;background:rgba(10,10,13,.6);color:rgba(243,236,220,.4);border-radius:8px 0 0 0}
+.map-ctl{position:absolute;top:12px;right:12px;z-index:2;display:flex;flex-direction:column;gap:6px}
+.map-ctl button{width:40px;height:40px;border-radius:14px;border:1px solid var(--line2);background:rgba(10,10,13,.82);color:#F3EEE4;display:grid;place-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:0}
+.map-ctl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.map-leg{position:absolute;left:12px;bottom:12px;z-index:2;display:flex;gap:10px;padding:7px 11px;border-radius:99px;background:rgba(10,10,13,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:11px;color:var(--ink2);font-weight:600}
+.map-leg span{display:flex;align-items:center;gap:5px}
+.map-leg i{width:14px;height:4px;border-radius:2px}
+.lg-next{background:#FFE7A3;box-shadow:0 0 6px #FFE7A3}.lg-todo{background:rgba(255,231,163,.45)}.lg-done{background:rgba(184,255,217,.5)}
+/* route lines: a soft glow under a crisp line; the next leg flows */
+.rt-glow{filter:blur(3px)}
+.rt-flow{stroke-dasharray:2 16;animation:rtflow 1s linear infinite}
+@keyframes rtflow{to{stroke-dashoffset:-18}}
+/* pins */
+.pin{background:none;border:0}
+.pin b{width:28px;height:28px;font-family:var(--f-d);font-variation-settings:"wdth" 80;font-size:13px;border-width:2px;transition:transform .2s}
+.pin.todo b{background:#0C0C10;border-color:rgba(255,231,163,.7);color:#FFE7A3}
+.pin.done b{width:22px;height:22px;margin:3px;font-size:11px;background:#B8FFD9;border-color:#0C0C10;color:#0B2016;opacity:.85}
+.pin.next b{width:34px;height:34px;margin:-3px;font-size:15px;background:#FFE7A3;border-color:#FFF5D6;color:#121216;transform:none;box-shadow:0 0 0 0 rgba(255,231,163,.6),0 0 24px rgba(255,231,163,.8);animation:pinpulse 1.8s ease-out infinite}
+@keyframes pinpulse{0%{box-shadow:0 0 0 0 rgba(255,231,163,.55),0 0 24px rgba(255,231,163,.8)}100%{box-shadow:0 0 0 18px rgba(255,231,163,0),0 0 24px rgba(255,231,163,.8)}}
+.pin.depot b{background:#F3EEE4;border-color:#0C0C10;color:#121216}
+.pin.depot b svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pin.me b{width:30px;height:30px;margin:-2px;background:#7CCBFF;border-color:#0C0C10;color:#06121C;box-shadow:0 0 0 6px rgba(124,203,255,.18),0 0 18px rgba(124,203,255,.6)}
+.pin.me b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pin.hl b{transform:scale(1.25)}
+.lmap .leaflet-popup-content-wrapper{border-radius:16px;background:#0C0C10}
+.lmap .leaflet-popup-tip{background:#0C0C10}
+.stop.hl{background:rgba(255,231,163,.05);border-radius:14px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -993,14 +1061,19 @@ button.pm-shelf.none{border:1.5px dashed var(--line2)}
   <!-- ============ DELIVERY ============ -->
   <div class="screen" id="s-delivery">
     <div class="chips" id="dvDays" style="margin-top:14px"></div>
-    <section class="card">
-      <div class="head"><h2>Route 18:00–21:00</h2><span class="sub num" id="routeProg"></span></div>
-      <div class="track" style="margin-bottom:12px"><i id="routeBar"></i></div>
+    <section class="dv-prog">
+      <div class="dv-ph"><div><span class="mono">Today’s route</span><b id="routeProg"></b></div><button class="btn sm ghost" onclick="openRouteMaps()">Open in Maps ↗</button></div>
+      <div class="dv-seg" id="routeSeg"></div>
+      <div class="dv-stats" id="routeStats">Working out the bike route…</div>
+    </section>
+    <section class="un" id="upNext"></section>
+    <section class="dv-mapc">
       <div class="lmap" id="lmap"></div>
-      <div class="row" style="justify-content:space-between;margin-top:10px"><span class="sub" id="routeStats">Working out the bike route…</span><button class="btn sm ghost" onclick="openRouteMaps()">Open in Maps</button></div>
+      <div class="map-ctl"><button id="mapFit" aria-label="Show the whole route"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="mapBig" aria-label="Bigger map"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button></div>
+      <div class="map-leg"><span><i class="lg-next"></i>Next</span><span><i class="lg-todo"></i>Still to ride</span><span><i class="lg-done"></i>Ridden</span></div>
     </section>
     <section class="card">
-      <div class="head"><h2>Stops</h2><span class="sub">in riding order</span></div>
+      <div class="head"><h2>Stops</h2><span class="sub">in riding order · tap to show on the map</span></div>
       <div class="list" id="stops"></div>
     </section>
     <section class="card">
@@ -1907,25 +1980,39 @@ const STOPS = [
   [1058, "18:15", false], [1057, "18:40", false], [1056, "19:05", false], [1061, "19:30", false], [1060, "20:05", false], [1053, "20:30", false],
 ];
 const PTS = [[40, 110], [70, 70], [110, 92], [150, 54], [175, 98], [205, 70], [235, 112], [262, 80], [290, 46], [312, 92], [322, 128]];
-const OPEN_STOPS = new Set(); let SHOW_DONE = false;
+const OPEN_STOPS = new Set(); let SHOW_DONE = false, MAP_HL = null;
 function renderRoute(){
-  const done = STOPS.filter(s => s[2]).length;
-  $("routeProg").textContent = `${done} of ${STOPS.length} delivered`; $("routeBar").style.width = done / STOPS.length * 100 + "%";
-  drawMap(done);
-  const nx = STOPS.findIndex(st => !st[2]);
-  const nd = STOPS.filter(st => st[2]).length;
-  $("stops").innerHTML = (nd ? `<button class="st-done" id="stDone"><i>✓</i><span>${nd} delivered</span><small>${SHOW_DONE ? "Hide ▴" : "Show ▾"}</small></button>` : "") + STOPS.map(([id, eta, d], i) => { const o = ORDERS.find(x => x.id === id), open = !d && (i === nx || OPEN_STOPS.has(id));
-    return `<div class="stop ${d ? "done" + (SHOW_DONE ? "" : " fold") : ""}${i === nx ? " next" : ""}${open ? " open" : ""}" data-stop="${id}"><div class="n">${d ? "✓" : i + 1}</div><div><div class="addr">${o.c[1]}</div>
+  const nd = STOPS.filter(s => s[2]).length, nx = STOPS.findIndex(st => !st[2]), n = STOPS.length;
+  $("routeProg").innerHTML = `${nd}<small> of ${n} delivered</small>`;
+  $("routeSeg").innerHTML = STOPS.map(([id, , d], i) => `<i class="${d ? "d" : ORDERS.find(o => o.id === id).st === "fail" ? "f" : i === nx ? "n" : ""}"></i>`).join("");
+  drawMap(nx);
+  // up next: the one stop that matters now, with everything needed at the door
+  if (nx < 0) $("upNext").outerHTML = `<section class="un alldone" id="upNext"><div class="pm-big">✓</div><div class="un-a" style="margin:0">All ${n} delivered</div><div class="un-w">Nice ride. The cash and the bags are all accounted for in Orders.</div></section>`;
+  else { const [id, eta] = STOPS[nx], o = ORDERS.find(x => x.id === id), items = o.items.reduce((t, [, q]) => t + q, 0);
+    const html = `<section class="un" id="upNext"><div class="un-k"><span class="mono kick">Up next · stop ${nx + 1} of ${n}</span><span class="un-eta">ETA ${eta}</span></div>
+      <div class="un-a">${esc(o.c[1])}</div><div class="un-w">${esc(o.c[0])} · ${esc(o.c[3])} · ${esc(o.c[2])}</div>
+      <div class="un-f"><span>#${o.id} · ${items} item${items > 1 ? "s" : ""}</span>${o.paid ? "" : `<span class="bad">Collect ${eur(o.total)} · ${esc(o.method)}</span>`}</div>
+      <div class="un-acts"><a class="btn go" target="_blank" rel="noopener" href="${mapsLink(o.c)}">${QI.nav}Navigate</a><button class="btn dn" data-done="${nx}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Delivered</button></div>
+      <div class="ic4"><a href="tel:${phoneOf(o.c).replace(/\s/g, "")}">${QI.call}Call</a><button data-cv="${ciOf(o.c)}" data-cvo="${o.id}" data-tpl="way">${QI.msg}On my way</button>
+        <button data-mapgo="${id}">${QI.nav.replace("<svg", "<svg")}Show</button><button class="bad" data-fail="${nx}">${QI.home}Not home</button></div></section>`;
+    $("upNext").outerHTML = html; }
+  $("stops").innerHTML = (nd ? `<button class="st-done" id="stDone"><i>✓</i><span>${nd} delivered</span><small>${SHOW_DONE ? "Hide ▴" : "Show ▾"}</small></button>` : "") + STOPS.map(([id, eta, d], i) => { const o = ORDERS.find(x => x.id === id), open = !d && i !== nx && OPEN_STOPS.has(id);
+    return `<div class="stop ${d ? "done" + (SHOW_DONE ? "" : " fold") : ""}${i === nx ? " next" : ""}${open ? " open" : ""}${MAP_HL === id ? " hl" : ""}" data-stop="${id}"><div class="n">${d ? "✓" : i + 1}</div><div><div class="addr">${o.c[1]}</div>
       <div class="meta">${o.c[0]} · ${o.c[3]} · ${d ? "delivered " + eta : "ETA " + eta}${o.paid ? "" : " · <span style='color:var(--warn)'>collect " + eur(o.total) + "</span>"}</div>
-      ${d ? "" : `<div class="acts"><button class="btn big" data-done="${i}">Delivered</button><div class="ic4">
+      ${d || i === nx ? "" : `<div class="acts"><button class="btn big" data-done="${i}">Delivered</button><div class="ic4">
         <a target="_blank" rel="noopener" href="${mapsLink(o.c)}">${QI.nav}Navigate</a><a href="tel:${phoneOf(o.c).replace(/\s/g, "")}">${QI.call}Call</a>
         <button data-cv="${ciOf(o.c)}" data-cvo="${o.id}">${QI.msg}Message</button><button class="bad" data-fail="${i}">${QI.home}Not home</button></div></div>`}</div></div>`; }).join("");
-  $("stops").querySelectorAll(".stop:not(.done)").forEach(el => el.onclick = e => { if (e.target.closest("a,button")) return; const id = +el.dataset.stop;
-    if (el.classList.contains("next")) return; OPEN_STOPS.has(id) ? OPEN_STOPS.delete(id) : OPEN_STOPS.add(id); renderRoute(); });
+  // a tap on a stop shows it on the map (and opens its buttons)
+  $("stops").querySelectorAll(".stop").forEach(el => el.onclick = e => { if (e.target.closest("a,button")) return; const id = +el.dataset.stop;
+    if (!el.classList.contains("done") && !el.classList.contains("next")) { OPEN_STOPS.has(id) ? OPEN_STOPS.delete(id) : OPEN_STOPS.add(id); }
+    mapShow(id); });
   if ($("stDone")) $("stDone").onclick = () => { SHOW_DONE = !SHOW_DONE; renderRoute(); };
-  $("stops").querySelectorAll("[data-cv]").forEach(b => b.onclick = () => openChat(+b.dataset.cv, +b.dataset.cvo));
-  $("stops").querySelectorAll("[data-done]").forEach(b => b.onclick = () => { const st = STOPS[b.dataset.done]; st[2] = true; const o = ORDERS.find(x => x.id === st[0]); o.st = "done"; o.paid = true; toast("Delivered · customer notified"); renderRoute(); renderOrders(); });
-  $("stops").querySelectorAll("[data-fail]").forEach(b => b.onclick = () => { const o = ORDERS.find(x => x.id === STOPS[b.dataset.fail][0]); o.st = "fail"; toast("Marked: nobody home · customer gets a reschedule link"); renderOrders(); openOrder(o.id); });
+  const scope = [$("stops"), $("upNext")];
+  scope.forEach(sc => {
+    sc.querySelectorAll("[data-cv]").forEach(b => b.onclick = () => openChat(+b.dataset.cv, +b.dataset.cvo, b.dataset.tpl ? { tpl: b.dataset.tpl } : undefined));
+    sc.querySelectorAll("[data-mapgo]").forEach(b => b.onclick = () => mapShow(+b.dataset.mapgo));
+    sc.querySelectorAll("[data-done]").forEach(b => b.onclick = () => { const st = STOPS[b.dataset.done]; st[2] = true; const o = ORDERS.find(x => x.id === st[0]); o.st = "done"; o.paid = true; if (navigator.vibrate) navigator.vibrate([20, 40, 30]); toast("Delivered · customer notified"); MAP_HL = null; renderRoute(); renderOrders(); });
+    sc.querySelectorAll("[data-fail]").forEach(b => b.onclick = () => { const o = ORDERS.find(x => x.id === STOPS[b.dataset.fail][0]); o.st = "fail"; toast("Marked: nobody home · customer gets a reschedule link"); renderOrders(); openOrder(o.id); }); });
 }
 $("dvDays").innerHTML = [0, 1, 2].map(k => { const d = amsDate(k), w = d.toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short" }) + " " + d.getUTCDate();
   return `<button class="chip" aria-pressed="${!k}">${k === 0 ? "Today · " + w : k === 1 ? "Tomorrow · " + w : w}</button>`; }).join("");
@@ -1972,41 +2059,66 @@ async function bikeRoute(){
     let cut = 0; if (line && done.length) { const g = stopGeo(done[done.length - 1]); let bd = Infinity; line.forEach((q, i) => { const d = (q[0] - g[0]) ** 2 + (q[1] - g[1]) ** 2; if (d < bd) { bd = d; cut = i; } }); }
     const total = Math.round(sec / 60 + n * STOP_MIN);
     BIKE = { line, cut, km: m / 1000, min: total, back: fmt(t) };
-    $("routeStats").innerHTML = `🚲 ${(m / 1000).toFixed(1).replace(".", ",")} km to go · ${Math.floor(total / 60) ? Math.floor(total / 60) + " h " : ""}${total % 60} min · done by ~${fmt(t)}`;
+    $("routeStats").innerHTML = `<span>🚲 <b>${(m / 1000).toFixed(1).replace(".", ",")} km</b> to go</span><span>⏱ <b>${Math.floor(total / 60) ? Math.floor(total / 60) + " h " : ""}${total % 60} min</b></span><span>🏁 done by <b>~${fmt(t)}</b></span>`;
   } catch (e) {
-    BIKE = null; $("routeStats").textContent = "Bike routes unavailable right now · straight lines shown";
+    BIKE = null; $("routeStats").innerHTML = "<span>Bike routes unavailable right now · straight lines shown</span>";
   }
   if (LMAP) LMAP._fitted = false;
   renderRoute();
 }
-function drawMap(done){
+const MARKERS = {};
+function drawMap(nx){
   if (!window.L) { $("lmap").innerHTML = '<p class="sub" style="padding:16px">The map could not load. Check your connection.</p>'; return; }
   if (!LMAP) {
-    LMAP = L.map("lmap", { scrollWheelZoom: false, zoomSnap: .5 });
+    LMAP = L.map("lmap", { scrollWheelZoom: false, zoomSnap: .25, zoomControl: false, attributionControl: true });
     LMAP.on("click focus", () => LMAP.scrollWheelZoom.enable());
-    L.tileLayer("https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png",
-      { minZoom: 7, maxZoom: 19, attribution: 'Map: <a href="https://www.kadaster.nl" target="_blank" rel="noopener">Kadaster</a> / PDOK' }).addTo(LMAP);
+    // a dark, calm basemap (Esri Dark Gray, streets as soft lines, labels on their own layer); if it can't load, the Dutch government map takes over
+    const ES = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
+    const base = L.tileLayer(ES + "World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxNativeZoom: 16, maxZoom: 19, attribution: 'Tiles © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> · OSM contributors' }).addTo(LMAP);
+    L.tileLayer(ES + "World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxNativeZoom: 16, maxZoom: 19, pane: "overlayPane", opacity: .55 }).addTo(LMAP);
+    $("lmap").classList.add("carto"); let fails = 0;
+    base.on("tileerror", () => { if (++fails === 4) { LMAP.removeLayer(base); $("lmap").classList.remove("carto");
+      L.tileLayer("https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png", { minZoom: 7, maxZoom: 19, attribution: "Kadaster / PDOK" }).addTo(LMAP);
+      document.querySelector(".lmap .leaflet-tile-pane").style.filter = "invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.15)"; } });
     LMAP.on("popupopen", e => { const b = e.popup.getElement().querySelector("[data-mapord]"); if (b) b.onclick = () => { LMAP.closePopup(); openOrder(+b.dataset.mapord); }; });
+    $("mapFit").onclick = () => { MAP_HL = null; mapFit(true); renderRoute(); };
+    $("mapBig").onclick = () => { const c = document.querySelector(".dv-mapc"); c.classList.toggle("big"); setTimeout(() => { LMAP.invalidateSize(); mapFit(true); }, 360);
+      if (c.classList.contains("big")) c.scrollIntoView({ behavior: "smooth", block: "start" }); };
   }
   if (LLAYER) LLAYER.remove();
   LLAYER = L.layerGroup().addTo(LMAP);
-  const pin = (html, cls) => L.divIcon({ className: "pin " + cls, html, iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12] });
-  const pts = [DEPOT];
-  L.marker(DEPOT, { icon: pin("<b>D</b>", "depot"), zIndexOffset: -100 }).bindPopup("<b>Depot</b><br>Where the routes start").addTo(LLAYER);
-  STOPS.forEach(([id, eta, d], i) => {
-    const o = ORDERS.find(x => x.id === id), g = GEO[o.c[0]]; if (!g) return; pts.push(g);
-    const st = o.st === "fail" ? "fail" : d ? "done" : i === done ? "next" : "todo";
-    L.marker(g, { icon: pin(`<b>${st === "done" ? "✓" : st === "fail" ? "!" : i + 1}</b>`, st), riseOnHover: true })
-      .bindPopup(`<b>#${o.id} · ${esc(o.c[0])}</b><br>${esc(o.c[1])}, ${esc(o.c[2])}<br><span class="sub">stop ${i + 1} · ${d ? "delivered " + eta : st === "fail" ? "nobody home" : "ETA " + eta}</span>
+  const pin = (html, cls, size = 28) => L.divIcon({ className: "pin " + cls, html, iconSize: [size, size], iconAnchor: [size / 2, size / 2], popupAnchor: [0, -16] });
+  const geo = STOPS.map(stopGeo), line = BIKE && BIKE.line;
+  // where each stop sits on the bike line (searched in order), so the line splits into ridden / next leg / still to ride
+  const at = []; if (line) { let from = 0; [DEPOT, ...geo].forEach(g => { let bi = from, bd = Infinity; for (let k = from; k < line.length; k++) { const d = (line[k][0] - g[0]) ** 2 + (line[k][1] - g[1]) ** 2; if (d < bd) { bd = d; bi = k; } } at.push(bi); from = bi; }); }
+  const path = line || [DEPOT, ...geo], cutA = nx < 0 ? path.length - 1 : line ? at[nx] : nx, cutB = nx < 0 ? path.length - 1 : line ? at[nx + 1] : nx + 1;
+  const seg = (a, b) => path.slice(a, b + 1);
+  const draw = (pts, color, w, op, extra = {}) => pts.length > 1 && L.polyline(pts, { color, weight: w, opacity: op, lineCap: "round", lineJoin: "round", interactive: false, ...extra }).addTo(LLAYER);
+  draw(seg(0, cutA), "#B8FFD9", 3, .45, line ? {} : { dashArray: "4 8" });                         // ridden
+  draw(seg(cutB, path.length - 1), "#FFE7A3", 8, .12, { className: "rt-glow" });                   // still to ride
+  draw(seg(cutB, path.length - 1), "#FFE7A3", 3, .55, line ? {} : { dashArray: "4 8" });
+  if (nx >= 0) { const nl = seg(cutA, cutB);                                                       // the next leg: glow, line, moving dashes
+    draw(nl, "#FFE7A3", 14, .22, { className: "rt-glow" }); draw(nl, "#FFE7A3", 5, 1); draw(nl, "#121216", 3, .9, { className: "rt-flow" }); }
+  L.marker(DEPOT, { icon: pin('<b><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8H4zM10 19v-5h4v5"/></svg></b>', "depot"), zIndexOffset: -200 }).bindPopup("<b>Depot</b><br>Where the route starts").addTo(LLAYER);
+  STOPS.forEach(([id, eta, d], i) => { const o = ORDERS.find(x => x.id === id), g = geo[i]; if (!g) return;
+    const st = o.st === "fail" ? "fail" : d ? "done" : i === nx ? "next" : "todo";
+    MARKERS[id] = L.marker(g, { icon: pin(`<b>${st === "done" ? "✓" : st === "fail" ? "!" : i + 1}</b>`, st + (MAP_HL === id ? " hl" : "")), zIndexOffset: st === "next" ? 1000 : st === "done" ? -100 : 0, riseOnHover: true })
+      .bindPopup(`<b>${i + 1}. ${esc(o.c[1])}</b><br>${esc(o.c[0])} · #${o.id}<br><span class="sub">${d ? "delivered " + eta : st === "fail" ? "nobody home" : "ETA " + eta}${o.paid ? "" : " · collect " + eur(o.total)}</span>
         <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-mapord="${o.id}">Open order</button><a class="btn sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="${mapsLink(o.c)}">Navigate</a></div>`).addTo(LLAYER);
-  });
-  if (BIKE && BIKE.line) {
-    const cut = BIKE.cut;   // the part already ridden in green, the rest in blue
-    L.polyline(BIKE.line.slice(0, cut + 1), { color: "#B8FFD9", weight: 4, opacity: .55 }).addTo(LLAYER);
-    L.polyline(BIKE.line.slice(cut), { color: "#FFE7A3", weight: 4, opacity: .9 }).addTo(LLAYER);
-  } else L.polyline(pts, { color: "#FFE7A3", weight: 3, opacity: .75, dashArray: "6 6" }).addTo(LLAYER);
-  if (!LMAP._fitted) { LMAP.fitBounds(BIKE && BIKE.line ? BIKE.line : pts, { padding: [24, 24] }); LMAP._fitted = true; }
+    MARKERS[id].on("click", () => { MAP_HL = id; document.querySelectorAll(".stop.hl").forEach(x => x.classList.remove("hl")); const r = document.querySelector(`.stop[data-stop="${id}"]`); if (r) r.classList.add("hl"); }); });
+  // you: at the last delivered stop (the courier's live position in the real app)
+  if (nx > 0 || (nx < 0 && STOPS.length)) { const me = geo[(nx < 0 ? STOPS.length : nx) - 1];
+    if (me) L.marker(me, { icon: pin('<b><svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8M13 5h3"/></svg></b>', "me", 30), zIndexOffset: 900, interactive: false }).addTo(LLAYER); }
+  if (!LMAP._fitted) { mapFit(false); LMAP._fitted = true; }
 }
+/* the whole route in view (with room for the buttons and the legend) */
+function mapFit(anim){ if (!LMAP) return; const pts = BIKE && BIKE.line ? BIKE.line : [DEPOT, ...STOPS.map(stopGeo)];
+  LMAP.fitBounds(pts, { paddingTopLeft: [28, 28], paddingBottomRight: [60, 52], animate: anim }); }
+/* one stop: fly there, open its card on the map, light up its row */
+function mapShow(id){ if (!LMAP || !MARKERS[id]) return; MAP_HL = id;
+  document.querySelector(".dv-mapc").scrollIntoView({ behavior: "smooth", block: "center" });
+  LMAP.flyTo(MARKERS[id].getLatLng(), 16, { duration: .6 }); setTimeout(() => MARKERS[id] && MARKERS[id].openPopup(), 650);
+  document.querySelectorAll(".stop.hl").forEach(x => x.classList.remove("hl")); const r = document.querySelector(`.stop[data-stop="${id}"]`); if (r) r.classList.add("hl"); }
 
 /* ---------- stock ---------- */
 function renderStock(){
