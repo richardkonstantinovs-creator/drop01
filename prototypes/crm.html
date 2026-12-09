@@ -620,8 +620,8 @@ section{margin-top:12px}
 .app{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}
 .nav{left:0;right:0;bottom:0;padding:0 12px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,#050507 40%,rgba(5,5,7,0));box-shadow:none;pointer-events:none}
 .nav::before{display:none}
-.nav > div{position:relative;max-width:440px;margin:0 auto;padding:6px;gap:4px;border-radius:26px;background:rgba(11,11,15,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 0 0 1px rgba(255,244,222,.09) inset,0 18px 40px rgba(0,0,0,.6);pointer-events:auto}
-.nav > div::before{content:"";position:absolute;left:22px;right:22px;top:0;height:1px;background:var(--foilW,var(--holo));background-size:cover;opacity:.45;border-radius:1px}
+.nav > div{position:relative;max-width:440px;margin:0 auto;padding:6px;gap:4px;border-radius:26px;background:rgba(11,11,15,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px rgba(0,0,0,.6);pointer-events:auto}
+.nav > div::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(180deg,rgba(255,248,235,.22),rgba(255,248,235,.06) 45%,rgba(255,248,235,.12));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .nav button{gap:4px;padding:9px 0 8px;border-radius:20px;font-family:var(--f-s);font-size:11px;font-weight:600;letter-spacing:.01em;transition:color .2s,background .25s}
 .nav button::before{display:none}
 .nav button.on{background:rgba(243,238,228,.075);color:#F3EEE4}
