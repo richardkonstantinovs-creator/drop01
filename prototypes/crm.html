@@ -778,6 +778,78 @@ body:has(#fab:not([hidden])) .toast{bottom:calc(152px + env(safe-area-inset-bott
 .st-done i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:rgba(184,255,217,.08);color:#B8FFD9}
 .st-done span{flex:1}.st-done small{color:var(--ink3);font-weight:500}
 .cust:active,.mr-t:active,.bs:active{transform:scale(.985)}
+
+/* ===================== packing mode: one order at a time, tick each item into the bag ===================== */
+html.pm-on,html.pm-on body{overflow:hidden}
+.pm{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;background:#050507;max-width:520px;margin:0 auto}
+.pm[hidden]{display:none}
+.pm::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 50% at 50% 0,rgba(255,231,163,.07),transparent 60%);pointer-events:none}
+.pm-top{position:relative;display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 0}
+.pm-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--ink);display:grid;place-items:center;padding:0}
+.pm-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.pm-ttl small{display:block}
+.pm-ttl b{display:block;margin-top:3px;font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;text-transform:uppercase;font-size:24px;line-height:.95}
+.pm-left{font-family:var(--f-s);font-size:12.5px;font-weight:600;color:var(--ink2);padding:7px 12px;border-radius:99px;border:1px solid var(--line2)}
+.pm-left.all{color:#B8FFD9;border-color:rgba(184,255,217,.3)}
+.pm-strip{grid-column:1/-1;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:12px -14px 0;padding:0 14px 12px}
+.pm-strip::-webkit-scrollbar{display:none}
+.pm-strip button{flex:1 0 46px;height:30px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);color:var(--ink3);font-family:var(--f-m);font-size:11px;padding:0}
+.pm-strip button.done{background:rgba(184,255,217,.1);border-color:transparent;color:#B8FFD9}
+.pm-strip button.cur{background:#F3EEE4;border-color:#F3EEE4;color:#121216;font-weight:600}
+.pm-strip button.done.cur{background:#B8FFD9;border-color:#B8FFD9;color:#0B2016}
+.pm-stage{position:relative;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 16px}
+.pm-card{border-radius:24px;border:1px solid var(--line2);background:rgba(16,16,21,.85);padding:18px 16px 14px}
+.pm-card.in-r{animation:pmR .28s cubic-bezier(.2,.8,.2,1) backwards}
+.pm-card.in-l{animation:pmL .28s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes pmR{from{opacity:0;transform:translateX(36px)}}
+@keyframes pmL{from{opacity:0;transform:translateX(-36px)}}
+.pm-card.packed{border-color:rgba(184,255,217,.35)}
+.pm-oh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pm-no{font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;font-size:44px;line-height:.85}
+.pm-win{font-family:var(--f-s);font-size:12.5px;font-weight:600;color:var(--ink2);padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.05)}
+.pm-ok{margin-left:auto;font-family:var(--f-m);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#B8FFD9}
+.pm-who{margin-top:12px}
+.pm-who b{display:block;font-family:var(--f-s);font-weight:600;font-size:17px}
+.pm-who span{display:block;margin-top:2px;font-size:13px;color:var(--ink3)}
+.pm-flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pm-flag{font-family:var(--f-m);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:99px;background:rgba(255,231,163,.1);color:#FFE7A3}
+.pm-flag.bad{background:rgba(255,154,162,.1);color:#FF9AA2}
+.pm-sec{display:flex;justify-content:space-between;margin:18px 2px 10px}
+.pm-items{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pm-items li{display:grid;grid-template-columns:52px 1fr;gap:8px}
+.pm-shelf{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:16px;background:rgba(168,220,255,.1);color:#CFEAFF;font-family:var(--f-d);font-variation-settings:"wdth" 80;font-weight:800;font-size:19px}
+.pm-shelf small{font-family:var(--f-m);font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.6;font-weight:500;margin-bottom:2px}
+.pm-shelf.none{background:none;border:1.5px dashed var(--line2);color:var(--ink3);font-size:15px}
+.pm-it{display:grid;grid-template-columns:56px 1fr auto 30px;align-items:center;gap:12px;width:100%;min-height:72px;padding:8px 12px 8px 8px;border-radius:18px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--ink);text-align:left;transition:background .2s,border-color .2s}
+.pm-it:active{transform:scale(.98)}
+.pm-img{width:56px;height:56px;border-radius:12px;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.1),rgba(255,255,255,.02));overflow:hidden;display:grid;place-items:center}
+.pm-img img{width:100%;height:100%;object-fit:contain}
+.pm-nm b{display:block;font-family:var(--f-s);font-weight:600;font-size:15px}
+.pm-nm small{display:block;margin-top:2px;font-size:12px;color:var(--ink3)}
+.pm-q{font-family:var(--f-d);font-variation-settings:"wdth" 78;font-weight:800;font-size:26px}
+.pm-tick{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;color:transparent;font-weight:800;font-size:14px;transition:all .2s}
+.pm-items li.on .pm-it{background:rgba(184,255,217,.07);border-color:rgba(184,255,217,.35)}
+.pm-items li.on .pm-tick{background:#B8FFD9;border-color:#B8FFD9;color:#0B2016;transform:scale(1.05)}
+.pm-items li.on .pm-nm b{color:var(--ink2)}
+.pm-end{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.pm-end a{color:var(--ink3);font-size:13px}
+.pm-nx{border:0;background:none;color:var(--ink2);font-size:13px;padding:6px 0}
+.pm-nx b{color:var(--ink)}
+.pm-foot{position:relative;display:grid;grid-template-columns:52px 1fr 52px;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:rgba(6,6,8,.96)}
+.pm-nav{height:54px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--ink);font-size:24px;padding:0}
+.pm-nav:disabled{opacity:.25}
+.pm-go{height:54px;border-radius:16px;border:0;font-family:var(--f-s);font-size:15px;font-weight:700;background:rgba(255,255,255,.06);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line2)}
+.pm-go.ready{background:#F3EEE4;color:#121216;box-shadow:0 0 30px rgba(255,231,163,.22)}
+.pm-done{text-align:center;padding:48px 10px}
+.pm-big{width:88px;height:88px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;font-size:38px;color:#0B2016;background:#B8FFD9;box-shadow:0 0 40px rgba(184,255,217,.35)}
+.pm-big.todo{background:rgba(255,231,163,.12);color:#FFE7A3;box-shadow:none}
+.pm-done h2{margin:0;font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;text-transform:uppercase;font-size:34px;line-height:.92}
+.pm-done p{margin:10px auto 0;max-width:280px;color:var(--ink3);font-size:14px}
+.pm-dacts{display:grid;gap:8px;max-width:300px;margin:22px auto 0}
+.pm-dacts .btn{padding:14px;font-size:14px}
+.pm-hint{margin:10px 0 0;text-align:center;font-size:11.5px;color:var(--ink3)}
+.o-pack{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:14px 0 4px;padding:15px;border:0;border-radius:18px;font-family:var(--f-s);font-size:15px;font-weight:700}
+.o-pack svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -925,6 +997,7 @@ body:has(#fab:not([hidden])) .toast{bottom:calc(152px + env(safe-area-inset-bott
     <div class="cv-in"><textarea id="cvT" rows="1" aria-label="Message"></textarea><button class="cv-send" id="cvSend" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>
   </footer>
 </div>
+<div class="pm" id="pm" hidden role="dialog" aria-modal="true" aria-label="Packing"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -996,7 +1069,7 @@ const GEO = { "Sanne de Vries": [53.21695, 6.56729], "Daan Bakker": [53.20398, 6
   "Emma Smit": [53.21763, 6.56898], "Jesse Meijer": [53.22886, 6.57689], "Noor Hendriks": [53.17850, 6.60660], "Milan de Boer": [53.22545, 6.59250],
   "Yara Kok": [53.22514, 6.52724], "Thijs Jansen": [53.23980, 6.60200], "Fleur Peters": [53.19264, 6.55666] };
 const DEPOT = [53.21890, 6.58290];
-const STATUS = { new: "New", paid: "Paid", packing: "Packing", out: "Out for delivery", done: "Delivered", fail: "Not home", cancelled: "Cancelled" };
+const STATUS = { new: "New", paid: "Paid", packing: "Packed", out: "Out for delivery", done: "Delivered", fail: "Not home", cancelled: "Cancelled" };
 const FLOW = ["new", "paid", "packing", "out", "done"];
 const pickItems = (i) => [[PRODUCTS[i % 6], 1 + (i % 3 === 0)], ...(i % 2 ? [[PRODUCTS[(i + 2) % 6], 1]] : [])];
 const ORDERS = [
@@ -1055,9 +1128,9 @@ function sheet(html){
 }
 function hideSheet(){ sheetOpen = false; $("scrim").classList.remove("on"); $("sheet").classList.remove("on"); $("sheet").style.transform = ""; document.documentElement.classList.remove("locked"); }
 function closeSheet(){ if (!sheetOpen) return; if (history.state && history.state.sheet) history.back(); else hideSheet(); }
-addEventListener("popstate", () => { if (CV.open) { hideChat(); return; } if (sheetOpen) hideSheet(); });
+addEventListener("popstate", () => { if (CV.open) { hideChat(); return; } if (sheetOpen) { hideSheet(); return; } if (PM.on) pmHide(); });
 $("scrim").onclick = closeSheet; $("shX").onclick = closeSheet;
-addEventListener("keydown", e => { if (e.key !== "Escape") return; if (CV.open) closeChat(); else if (sheetOpen) closeSheet(); });
+addEventListener("keydown", e => { if (e.key !== "Escape") return; if (CV.open) closeChat(); else if (sheetOpen) closeSheet(); else if (PM.on) pmClose(); });
 (() => {
   const sh = $("sheet"); let y0 = null, dy = 0, t0 = 0, fromTop = false;
   const start = (y, onTop) => { if (!onTop && sh.scrollTop > 0) return; y0 = y; dy = 0; t0 = Date.now(); fromTop = onTop; };
@@ -1456,8 +1529,9 @@ function renderOrders(){
     const todo = ORDERS.filter(isToDo), n = amsParts(Date.now()), now = +n.hour * 60 + +n.minute, groups = {};
     todo.forEach(o => (groups[winOf(o)] = groups[winOf(o)] || []).push(o));
     const rank = o => ({ fail: 0, new: 1, paid: 2, packing: 3, out: 4 })[o.st];
-    const left = todo.length, pay = todo.filter(o => !o.paid).length, pack = todo.filter(o => o.st === "paid" || o.st === "packing" || o.st === "new").length;
+    const left = todo.length, pay = todo.filter(o => !o.paid).length, pack = todo.filter(o => o.st === "paid" || o.st === "new").length;
     $("orders").innerHTML = left ? `<div class="o-sum"><b class="num">${left}</b><span>to handle today${pack ? ` · ${pack} to pack` : ""}${pay ? ` · <em>${pay} not paid</em>` : ""}</span></div>` +
+      (pack ? `<button class="o-pack go" onclick="pmOpen()"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Start packing · ${pack} order${pack > 1 ? "s" : ""}</button>` : "") +
       Object.entries(groups).sort((x, y) => winMin(x[0])[0] - winMin(y[0])[0]).map(([w, os]) => { const [a, b] = winMin(w), tag = now >= b ? ["late", "Window over"] : now >= a ? ["now", "Now"] : ["next", "Starts " + w.slice(0, 5)];
         return `<div class="og ${tag[0]}"><b class="num">${esc(w)}</b><span>${tag[1]}</span><i class="num">${os.length}</i></div>` + os.sort((x, y) => rank(x) - rank(y)).map(orderCard).join(""); }).join("")
       : `<div class="o-done"><b>All done for today</b><span class="sub">Nothing left to pack or deliver.</span><button class="btn ghost sm" onclick="setFilter('all')">Show all orders</button></div>`;
@@ -1470,7 +1544,7 @@ function renderOrders(){
 }
 $("oq").oninput = renderOrders;
 const QI = {"msg": '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>', "call": '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>', "nav": '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>', "plus": '<svg viewBox="0 0 24 24"><path d="M6 3h12l1 18H5zM12 10v6M9 13h6"/></svg>', "gift": '<svg viewBox="0 0 24 24"><path d="M4 9h16v11H4zM3 9h18M12 9v11M12 9C10 5 6.5 5 6.5 7.2S12 9 12 9c2-4 5.5-4 5.5-1.8S12 9 12 9"/></svg>', "home": '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 15l4 4M14 15l-4 4"/></svg>'};
-const NEXT_LABEL = o => ({ new: o.paid ? "Start packing" : "Mark as paid", cancelled: "Restore order", paid: "Start packing", packing: "Hand to courier", out: "Mark delivered", done: "Send invoice again", fail: "Pick a new time" }[o.st]);
+const NEXT_LABEL = o => ({ new: o.paid ? "Pack it" : "Mark as paid", cancelled: "Restore order", paid: "Pack it", packing: "Hand to courier", out: "Mark delivered", done: "Send invoice again", fail: "Pick a new time" }[o.st]);
 function openOrder(id){
   const o = ORDERS.find(x => x.id === id), step = o.st === "fail" ? 3 : FLOW.indexOf(o.st), ci = ciOf(o.c), u = unreadOf(ci);
   sheet(`<div class="oh"><span class="mono">Order #${o.id} · today ${o.at}</span><span class="st ${o.st}">${STATUS[o.st]}</span></div>
@@ -1490,6 +1564,88 @@ function openOrder(id){
     ${o.st !== "done" && o.st !== "cancelled" ? `<button class="link danger" onclick="cancelOrder(${o.id})">Cancel this order</button>` : ""}
     <div class="sh-foot"><button class="btn wide go" onclick="orderNext(${o.id})">${NEXT_LABEL(o)}</button></div>`);
 }
+
+
+/* ---------- packing mode: today's orders one at a time, items in shelf order; tick each into the bag, then "Packed" moves on.
+   Swipe left/right between orders. Packed = status "packing" (the courier takes it from there). ---------- */
+var PM = { on: false, i: 0, ticks: {}, dir: 0, end: false };
+const SHELF = { P1: "A1", P2: "A2", P3: "A3", P4: "B1", P5: "B2", P6: "B3", P7: "C1" };   // demo shelf codes (the real admin keeps one per variant)
+const pmQueue = () => ORDERS.filter(o => isTodayWin(o) && ["new", "paid", "packing"].includes(o.st)).sort((a, b) => winMin(winOf(a))[0] - winMin(winOf(b))[0] || a.id - b.id);
+const pmLines = o => o.items.map(([p, q], k) => ({ k: String(k), p, q })).sort((a, b) => (SHELF[a.p.id] || "Z").localeCompare(SHELF[b.p.id] || "Z"));
+function pmOpen(id){
+  const q = pmQueue(); if (!q.length) return toast("Nothing to pack today");
+  const at = id ? q.findIndex(o => o.id === id) : q.findIndex(o => o.st !== "packing");
+  Object.assign(PM, { i: Math.max(0, at), ticks: {}, dir: 0, end: false });
+  if (sheetOpen) { hideSheet(); try { history.replaceState({ pm: 1 }, ""); } catch {} } else if (!PM.on) { try { history.pushState({ pm: 1 }, ""); } catch {} }
+  PM.on = true; $("pm").hidden = false; document.documentElement.classList.add("pm-on"); pmDraw();
+}
+function pmHide(){ PM.on = false; $("pm").hidden = true; document.documentElement.classList.remove("pm-on"); refresh(); }
+function pmClose(){ if (!PM.on) return; if (history.state && history.state.pm) history.back(); else pmHide(); }
+function pmDraw(){
+  const el = $("pm"), q = pmQueue(), left = q.filter(o => o.st !== "packing").length;
+  if (!q.length) return pmClose();
+  PM.i = Math.min(PM.i, q.length - 1);
+  const head = `<header class="pm-top"><button class="pm-x" data-pmclose aria-label="Close packing"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="pm-ttl"><small class="mono">Packing · today</small><b>${PM.end ? "Done" : `Order ${PM.i + 1} of ${q.length}`}</b></div>
+      <span class="pm-left${left ? "" : " all"}">${left ? left + " to go" : "All packed ✓"}</span>
+      <div class="pm-strip">${q.map((o, i) => `<button data-pmto="${i}" class="${o.st === "packing" ? "done" : ""}${!PM.end && i === PM.i ? " cur" : ""}">${o.id}</button>`).join("")}</div></header>`;
+  if (PM.end) {
+    const rest = q.filter(o => o.st !== "packing");
+    el.innerHTML = head + `<div class="pm-stage"><div class="pm-done"><div class="pm-big${rest.length ? " todo" : ""}">${rest.length ? rest.length : "✓"}</div>
+      <h2>${rest.length ? `${rest.length} still to pack` : `All ${q.length} packed`}</h2>
+      <p>${rest.length ? "You skipped these. Pack them now, or come back later." : "Put the bags by the door. The route is ready when the courier is."}</p>
+      <div class="pm-dacts">${rest.length ? `<button class="btn go" data-pmto="${q.indexOf(rest[0])}">Pack #${rest[0].id}</button>` : `<button class="btn go" data-pmroute>Open the route</button>`}<button class="btn ghost" data-pmclose>Back to orders</button></div></div></div>`;
+    return;
+  }
+  const o = q[PM.i], packed = o.st === "packing", lines = pmLines(o), t = PM.ticks[o.id] || (PM.ticks[o.id] = {});
+  const n = lines.filter(l => t[l.k]).length, all = packed || n === lines.length, units = lines.reduce((s, l) => s + l.q, 0), nx = q.find((x, i) => i > PM.i && x.st !== "packing");
+  el.innerHTML = head + `<div class="pm-stage"><article class="pm-card${PM.dir ? (PM.dir > 0 ? " in-r" : " in-l") : ""}${packed ? " packed" : ""}">
+      <div class="pm-oh"><span class="pm-no">#${o.id}</span><span class="pm-win">${esc(winOf(o))}</span>${packed ? `<span class="pm-ok">✓ Packed</span>` : ""}</div>
+      <div class="pm-who"><b>${esc(o.c[0])}</b><span>${esc(o.c[1])} · ${esc(o.c[3])}</span></div>
+      ${!o.paid ? `<div class="pm-flags"><span class="pm-flag bad">Not paid yet · ${esc(o.method)}</span></div>` : ""}
+      <div class="pm-sec"><span class="mono">Put in the bag</span><span class="mono">${units} item${units > 1 ? "s" : ""}</span></div>
+      <ul class="pm-items">${lines.map(({ k, p, q: qty }) => `<li class="${packed || t[k] ? "on" : ""}">
+          <span class="pm-shelf${SHELF[p.id] ? "" : " none"}">${SHELF[p.id] ? `<small>shelf</small>${SHELF[p.id]}` : "–"}</span>
+          <button class="pm-it" data-pmi="${k}" aria-pressed="${!!(packed || t[k])}" ${packed ? "disabled" : ""}>
+            <span class="pm-img">${p.imgs && p.imgs[0] ? `<img src="${p.imgs[0]}" alt="">` : ""}</span>
+            <span class="pm-nm"><b>${esc(p.name)}</b><small>${esc(p.vars[0].n)}</small></span>
+            <span class="pm-q num">×${qty}</span><span class="pm-tick">✓</span></button></li>`).join("")}</ul>
+      <div class="pm-end"><a href="#" data-pmord="${o.id}">Order details</a>${nx ? `<button class="pm-nx" data-pmto="${q.indexOf(nx)}">Next <b>#${nx.id}</b> ›</button>` : ""}</div>
+    </article><p class="pm-hint">Tap each item as it goes in the bag · swipe for the next order</p></div>
+    <footer class="pm-foot"><button class="pm-nav" data-pmstep="-1" ${PM.i ? "" : "disabled"} aria-label="Previous order">‹</button>
+      ${packed ? `<button class="pm-go" data-pmundo>Not packed after all</button>` : `<button class="pm-go${all ? " ready" : ""}" data-pmdone>${all ? "Packed · next order →" : `Tick each item · ${n} of ${lines.length}`}</button>`}
+      <button class="pm-nav" data-pmstep="1" aria-label="Next order">›</button></footer>`;
+}
+function pmStep(dir){
+  const q = pmQueue();
+  if (PM.end) { if (dir < 0) { PM.end = false; PM.i = q.length - 1; PM.dir = -1; pmDraw(); } return; }
+  const j = PM.i + dir; if (j < 0) return;
+  if (j >= q.length) { PM.end = true; return pmDraw(); }
+  PM.i = j; PM.dir = dir; pmDraw();
+}
+$("pm").addEventListener("click", e => {
+  if (e.target.closest("[data-pmclose]")) return pmClose();
+  if (e.target.closest("[data-pmroute]")) { pmClose(); return setTimeout(() => go("delivery"), 60); }
+  const od = e.target.closest("[data-pmord]"); if (od) { e.preventDefault(); return openOrder(+od.dataset.pmord); }
+  const to = e.target.closest("[data-pmto]"); if (to) { const j = +to.dataset.pmto; PM.dir = PM.end ? 1 : Math.sign(j - PM.i); PM.end = false; PM.i = j; return pmDraw(); }
+  const st = e.target.closest("[data-pmstep]"); if (st) return pmStep(+st.dataset.pmstep);
+  const q = pmQueue(), o = q[PM.i]; if (!o) return;
+  const it = e.target.closest("[data-pmi]"); if (it && !it.disabled) { const t = PM.ticks[o.id]; t[it.dataset.pmi] = !t[it.dataset.pmi]; if (t[it.dataset.pmi] && navigator.vibrate) navigator.vibrate(12); PM.dir = 0; return pmDraw(); }
+  if (e.target.closest("[data-pmdone]")) {
+    const lines = pmLines(o), t = PM.ticks[o.id];
+    if (!lines.every(l => t[l.k])) { t[lines.find(l => !t[l.k]).k] = true; PM.dir = 0; return pmDraw(); }   // a tap on the button ticks the next item
+    o.st = "packing"; if (navigator.vibrate) navigator.vibrate([20, 40, 30]);
+    toast(`#${o.id} packed ✓` + (o.paid ? "" : " · not paid yet"));
+    const nx = q.findIndex((x, i) => i > PM.i && x.st !== "packing"), any = q.findIndex(x => x.st !== "packing");
+    if (nx >= 0) { PM.i = nx; PM.dir = 1; } else if (any >= 0) { PM.i = any; PM.dir = 1; } else PM.end = true;
+    return pmDraw();
+  }
+  if (e.target.closest("[data-pmundo]")) { o.st = o.paid ? "paid" : "new"; PM.ticks[o.id] = {}; PM.dir = 0; toast(`#${o.id} not packed`); return pmDraw(); }
+});
+(() => { let x0 = null, y0 = 0;
+  $("pm").addEventListener("touchstart", e => { const p = e.touches[0]; x0 = p.clientX; y0 = p.clientY; }, { passive: true });
+  $("pm").addEventListener("touchend", e => { if (x0 == null) return; const p = e.changedTouches[0], dx = p.clientX - x0, dy = p.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) pmStep(dx < 0 ? 1 : -1); }, { passive: true }); })();
 
 /* ---------- delivery ---------- */
 const STOPS = [
@@ -1805,7 +1961,7 @@ function refresh(){ saveCatalog(); renderOrders(); renderStock(); renderCustomer
 function orderNext(id, quiet){
   const o = ORDERS.find(x => x.id === id);
   if (o.st === "new" && !o.paid) { o.paid = true; o.st = "paid"; toast("Marked as paid ✓"); }
-  else if (o.st === "new" || o.st === "paid") { o.st = "packing"; toast("Packing started ✓"); }
+  else if (o.st === "new" || o.st === "paid") return pmOpen(id);
   else if (o.st === "packing") { o.st = "out"; toast("Out for delivery · customer gets a message ✓"); }
   else if (o.st === "out") { o.st = "done"; o.paid = true; const st = STOPS.find(s => s[0] === id); if (st) st[2] = true; toast("Delivered ✓"); }
   else if (o.st === "fail") return reschedule(id);
