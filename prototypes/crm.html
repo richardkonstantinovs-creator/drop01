@@ -850,6 +850,79 @@ html.pm-on,html.pm-on body{overflow:hidden}
 .pm-hint{margin:10px 0 0;text-align:center;font-size:11.5px;color:var(--ink3)}
 .o-pack{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:14px 0 4px;padding:15px;border:0;border-radius:18px;font-family:var(--f-s);font-size:15px;font-weight:700}
 .o-pack svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===================== stock room: shelves, labels and a full count ===================== */
+.sr-in{max-width:520px}
+.sr-hero{padding:26px 4px 6px}
+.sr-hero h2{margin:0;font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;text-transform:uppercase;font-size:40px;line-height:.9}
+.sr-hero p{margin:12px 0 0;color:var(--ink2);font-size:14.5px;line-height:1.45}
+.sr-steps{display:grid;gap:8px;margin-top:20px}
+.sr-steps div{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;padding:14px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.sr-steps i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--f-d);font-variation-settings:"wdth" 80;font-weight:800;font-size:18px;background:rgba(243,238,228,.08);color:#F3EEE4}
+.sr-steps b{display:block;font-family:var(--f-s);font-weight:600;font-size:15px}
+.sr-steps small{display:block;margin-top:2px;color:var(--ink3);font-size:12.5px}
+.sr-lb{margin:20px 2px 8px;font-size:12px;font-weight:700;color:var(--ink2)}
+.sr-gen{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sr-gen > div{padding:12px 14px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.03)}
+.sr-gen span{display:block;font-size:12px;color:var(--ink3);margin-bottom:8px}
+.sr-gen .step{justify-content:space-between;background:none;border:0}
+.sr-gen .step b{font-family:var(--f-d);font-variation-settings:"wdth" 80;font-weight:800;font-size:24px}
+.sr-codes{display:flex;flex-wrap:wrap;gap:6px}
+.sr-code{display:inline-flex;align-items:center;gap:6px;padding:7px 8px 7px 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(168,220,255,.07);color:#CFEAFF;font-family:var(--f-d);font-variation-settings:"wdth" 80;font-weight:800;font-size:16px}
+.sr-code button{width:22px;height:22px;border:0;border-radius:50%;background:rgba(255,255,255,.06);color:var(--ink3);font-size:14px;line-height:1;padding:0}
+.sr-add{display:flex;gap:8px;margin-top:10px}.sr-add .in{flex:1}
+.sr-note{margin:14px 2px 0;font-size:12.5px;color:var(--ink3);line-height:1.45}
+.sr-labels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.sr-labels div{aspect-ratio:1.3;display:grid;place-items:center;border-radius:14px;border:1.5px dashed var(--line2);background:#F3EEE4;color:#121216;font-family:var(--f-d);font-variation-settings:"wdth" 80;font-weight:800;font-size:30px}
+.sr-shelf{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.sr-big{font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;font-size:76px;line-height:.8;color:#CFEAFF}
+.sr-shelf small{font-size:12.5px;color:var(--ink3);text-align:right}
+.sr-list{display:grid;gap:8px;margin-top:14px}
+.sr-it{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:8px 10px 8px 8px;border-radius:18px;border:1px solid var(--line2);background:rgba(255,255,255,.03)}
+.sr-it .pm-img{width:52px;height:52px}
+.sr-it b{display:block;font-family:var(--f-s);font-weight:600;font-size:14.5px}
+.sr-it small{display:block;margin-top:2px;font-size:12px;color:var(--ink3)}
+.sr-it small.diff{color:#FFE7A3}
+.sr-st{display:flex;align-items:center;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.04)}
+.sr-st button{width:38px;height:44px;border:0;background:none;color:var(--ink);font-size:20px;padding:0}
+.sr-st input{width:44px;border:0;background:none;color:var(--ink);text-align:center;font-family:var(--f-d);font-variation-settings:"wdth" 80;font-weight:800;font-size:22px;outline:none;padding:0}
+.sr-empty{padding:26px 10px;text-align:center;color:var(--ink3);font-size:14px;border-radius:18px;border:1.5px dashed var(--line2)}
+.sr-addp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:14px;border-radius:16px;border:1px dashed rgba(243,238,228,.3);background:none;color:var(--ink);font-family:var(--f-s);font-size:14px;font-weight:600}
+.sr-pick .search{margin-top:10px}
+.sr-pr{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left}
+.sr-pr:first-child{border-top:0}
+.sr-pr .pm-img{width:48px;height:48px}
+.sr-pr b{display:block;font-size:14.5px;font-weight:600}
+.sr-pr small{display:block;font-size:12px;color:var(--ink3);margin-top:2px}
+.sr-pr em{font-style:normal;font-family:var(--f-m);font-size:10px;letter-spacing:.1em;padding:4px 8px;border-radius:99px;background:rgba(168,220,255,.1);color:#CFEAFF}
+.sr-pr em.here{background:#B8FFD9;color:#0B2016}
+.sr-pr em.free{background:rgba(255,231,163,.1);color:#FFE7A3}
+.sr-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.sr-sum div{padding:12px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.sr-sum b{display:block;font-family:var(--f-d);font-variation-settings:"wdth" 80;font-weight:800;font-size:28px;line-height:1}
+.sr-sum span{display:block;margin-top:4px;font-size:11.5px;color:var(--ink3)}
+.sr-ch{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
+.sr-ch:first-child{border-top:0}
+.sr-ch small{grid-column:1;color:var(--ink3);font-size:12px}
+.sr-ch b{grid-row:1/3;grid-column:2;align-self:center;font-family:var(--f-s);font-weight:600}
+.sr-ch b.plus{color:#B8FFD9}.sr-ch b.minus{color:#FF9AA2}
+.sr-card{margin-top:14px;padding:4px 14px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+/* stock screen: the stock room card */
+.srb{position:relative;display:block;width:100%;margin-top:14px;padding:16px;border-radius:22px;border:1px solid var(--line2);background:rgba(16,16,21,.72);color:var(--ink);text-align:left;overflow:hidden}
+.srb::after{content:"";position:absolute;right:-60px;top:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(closest-side,rgba(168,220,255,.14),transparent);pointer-events:none}
+.srb h3{margin:0;font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;text-transform:uppercase;font-size:26px;line-height:.92}
+.srb p{margin:8px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.4;max-width:300px}
+.srb .row{gap:8px;margin-top:14px}
+.srb .btn{padding:11px 14px}
+.srb.slim{display:flex;align-items:center;gap:12px;padding:13px 14px}
+.srb.slim .mn-ic{flex:none}
+.srb.slim span{flex:1;min-width:0}
+.srb.slim b{display:block;font-family:var(--f-s);font-weight:600;font-size:15px}
+.srb.slim small{display:block;margin-top:2px;font-size:12px;color:var(--ink3)}
+.vrow{grid-template-columns:1fr auto auto 34px}
+.vsh{height:38px;border-radius:12px;border:1px solid var(--line2);background:rgba(168,220,255,.07);color:#CFEAFF;font-family:var(--f-d);font-weight:800;font-size:14px;padding:0 6px;max-width:74px}
+button.pm-shelf{border:0;cursor:pointer}
+button.pm-shelf.none{border:1.5px dashed var(--line2)}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -929,6 +1002,7 @@ html.pm-on,html.pm-on body{overflow:hidden}
 
   <!-- ============ STOCK ============ -->
   <div class="screen" id="s-stock">
+    <div id="srBox"></div>
     <section class="grid2">
       <div class="card kpi"><div class="mono">Stock value</div><div class="v num">€6,480</div><span class="sub">at purchase price</span></div>
       <div class="card kpi"><div class="mono">Running low</div><div class="v num" style="color:var(--warn)">3</div><span class="sub">1 sold out</span></div>
@@ -997,6 +1071,7 @@ html.pm-on,html.pm-on body{overflow:hidden}
     <div class="cv-in"><textarea id="cvT" rows="1" aria-label="Message"></textarea><button class="cv-send" id="cvSend" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>
   </footer>
 </div>
+<div class="pm" id="sr" hidden role="dialog" aria-modal="true" aria-label="Stock room"></div>
 <div class="pm" id="pm" hidden role="dialog" aria-modal="true" aria-label="Packing"></div>
 <div class="toast" id="toast"></div>
 
@@ -1111,6 +1186,7 @@ function openMore(){
     ${tile("customers", "Customers", `${CUSTOMERS.length} people · ${regs} regulars`, "", "#A8DCFF", '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/>')}
     ${tile("settings", "Settings", st.paused ? "Shop paused" : "Taking orders", st.paused ? "bad" : "ok", "#E7A8FF", '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')}
     </div><div class="mr-l">
+    <button class="mr-r" data-mr="room"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.5h16M4 15h16M12 4v16"/></svg><span>Stock room</span><small>${srGet().codes.length ? srGet().codes.length + " shelves · count" : "Set up shelves"}</small></button>
     <button class="mr-r" data-mr="inbox"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Messages</span>${unreadAll() ? `<em>${unreadAll()} new</em>` : `<small>Email · Telegram</small>`}</button>
     <a class="mr-r" href="shop.html" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></svg><span>Open your shop</span><small>↗</small></a>
     <button class="mr-r" data-mr="add"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add an expense</span><small>Money</small></button>
@@ -1119,6 +1195,7 @@ function openMore(){
     if (k === "settings") return openQuick();
     if (k === "add") return mnEdit();
     if (k === "inbox") return openInbox();
+    if (k === "room") return srOpen(srGet().codes.length ? "count" : null);
     closeSheet(); go(k); });
 }
 function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1800); }
@@ -1131,9 +1208,9 @@ function sheet(html){
 }
 function hideSheet(){ sheetOpen = false; $("scrim").classList.remove("on"); $("sheet").classList.remove("on"); $("sheet").style.transform = ""; document.documentElement.classList.remove("locked"); }
 function closeSheet(){ if (!sheetOpen) return; if (history.state && history.state.sheet) history.back(); else hideSheet(); }
-addEventListener("popstate", () => { if (CV.open) { hideChat(); return; } if (sheetOpen) { hideSheet(); return; } if (PM.on) pmHide(); });
+addEventListener("popstate", () => { if (CV.open) { hideChat(); return; } if (sheetOpen) { hideSheet(); return; } if (PM.on) { pmHide(); return; } if (SR.on) srHide(); });
 $("scrim").onclick = closeSheet; $("shX").onclick = closeSheet;
-addEventListener("keydown", e => { if (e.key !== "Escape") return; if (CV.open) closeChat(); else if (sheetOpen) closeSheet(); else if (PM.on) pmClose(); });
+addEventListener("keydown", e => { if (e.key !== "Escape") return; if (CV.open) closeChat(); else if (sheetOpen) closeSheet(); else if (PM.on) pmClose(); else if (SR.on) srClose(); });
 (() => {
   const sh = $("sheet"); let y0 = null, dy = 0, t0 = 0, fromTop = false;
   const start = (y, onTop) => { if (!onTop && sh.scrollTop > 0) return; y0 = y; dy = 0; t0 = Date.now(); fromTop = onTop; };
@@ -1572,9 +1649,9 @@ function openOrder(id){
 /* ---------- packing mode: today's orders one at a time, items in shelf order; tick each into the bag, then "Packed" moves on.
    Swipe left/right between orders. Packed = status "packing" (the courier takes it from there). ---------- */
 var PM = { on: false, i: 0, ticks: {}, dir: 0, end: false };
-const SHELF = { P1: "A1", P2: "A2", P3: "A3", P4: "B1", P5: "B2", P6: "B3", P7: "C1" };   // demo shelf codes (the real admin keeps one per variant)
+const shelfOf = p => (p.vars[0] && p.vars[0].sh) || "";   // the order lines here are the first variant (the real admin keeps the variant per line)
 const pmQueue = () => ORDERS.filter(o => isTodayWin(o) && ["new", "paid", "packing"].includes(o.st)).sort((a, b) => winMin(winOf(a))[0] - winMin(winOf(b))[0] || a.id - b.id);
-const pmLines = o => o.items.map(([p, q], k) => ({ k: String(k), p, q })).sort((a, b) => (SHELF[a.p.id] || "Z").localeCompare(SHELF[b.p.id] || "Z"));
+const pmLines = o => o.items.map(([p, q], k) => ({ k: String(k), p, q })).sort((a, b) => (shelfOf(a.p) || "~").localeCompare(shelfOf(b.p) || "~", "en", { numeric: true }));
 function pmOpen(id){
   const q = pmQueue(); if (!q.length) return toast("Nothing to pack today");
   const at = id ? q.findIndex(o => o.id === id) : q.findIndex(o => o.st !== "packing");
@@ -1608,13 +1685,13 @@ function pmDraw(){
       ${!o.paid ? `<div class="pm-flags"><span class="pm-flag bad">Not paid yet · ${esc(o.method)}</span></div>` : ""}
       <div class="pm-sec"><span class="mono">Put in the bag</span><span class="mono">${units} item${units > 1 ? "s" : ""}</span></div>
       <ul class="pm-items">${lines.map(({ k, p, q: qty }) => `<li class="${packed || t[k] ? "on" : ""}">
-          <span class="pm-shelf${SHELF[p.id] ? "" : " none"}">${SHELF[p.id] ? `<small>shelf</small>${SHELF[p.id]}` : "–"}</span>
+          <button class="pm-shelf${shelfOf(p) ? "" : " none"}" data-pmsh="${PRODUCTS.indexOf(p)}" aria-label="${shelfOf(p) ? "Shelf " + shelfOf(p) + ", change" : "Set a shelf"}">${shelfOf(p) ? `<small>shelf</small>${shelfOf(p)}` : `<small>shelf</small>+`}</button>
           <button class="pm-it" data-pmi="${k}" aria-pressed="${!!(packed || t[k])}" ${packed ? "disabled" : ""}>
             <span class="pm-img">${p.imgs && p.imgs[0] ? `<img src="${p.imgs[0]}" alt="">` : ""}</span>
             <span class="pm-nm"><b>${esc(p.name)}</b><small>${esc(p.vars[0].n)}</small></span>
             <span class="pm-q num">×${qty}</span><span class="pm-tick">✓</span></button></li>`).join("")}</ul>
       <div class="pm-end"><a href="#" data-pmord="${o.id}">Order details</a>${nx ? `<button class="pm-nx" data-pmto="${q.indexOf(nx)}">Next <b>#${nx.id}</b> ›</button>` : ""}</div>
-    </article><p class="pm-hint">Tap each item as it goes in the bag · swipe for the next order</p></div>
+    </article><p class="pm-hint">${srGet().codes.length ? "Tap each item as it goes in the bag · swipe for the next order" : `No shelves yet · <a href="#" data-pmroom style="color:var(--ink2)">set up your stock room</a> to see where each item lies`}</p></div>
     <footer class="pm-foot"><button class="pm-nav" data-pmstep="-1" ${PM.i ? "" : "disabled"} aria-label="Previous order">‹</button>
       ${packed ? `<button class="pm-go" data-pmundo>Not packed after all</button>` : `<button class="pm-go${all ? " ready" : ""}" data-pmdone>${all ? "Packed · next order →" : `Tick each item · ${n} of ${lines.length}`}</button>`}
       <button class="pm-nav" data-pmstep="1" aria-label="Next order">›</button></footer>`;
@@ -1629,6 +1706,8 @@ function pmStep(dir){
 $("pm").addEventListener("click", e => {
   if (e.target.closest("[data-pmclose]")) return pmClose();
   if (e.target.closest("[data-pmroute]")) { pmClose(); return setTimeout(() => go("delivery"), 60); }
+  if (e.target.closest("[data-pmroom]")) { e.preventDefault(); pmClose(); return setTimeout(() => srOpen(), 80); }
+  const psh = e.target.closest("[data-pmsh]"); if (psh) return pickShelf(PRODUCTS[+psh.dataset.pmsh], 0, () => pmDraw());
   const od = e.target.closest("[data-pmord]"); if (od) { e.preventDefault(); return openOrder(+od.dataset.pmord); }
   const to = e.target.closest("[data-pmto]"); if (to) { const j = +to.dataset.pmto; PM.dir = PM.end ? 1 : Math.sign(j - PM.i); PM.end = false; PM.i = j; return pmDraw(); }
   const st = e.target.closest("[data-pmstep]"); if (st) return pmStep(+st.dataset.pmstep);
@@ -1649,6 +1728,160 @@ $("pm").addEventListener("click", e => {
   $("pm").addEventListener("touchstart", e => { const p = e.touches[0]; x0 = p.clientX; y0 = p.clientY; }, { passive: true });
   $("pm").addEventListener("touchend", e => { if (x0 == null) return; const p = e.changedTouches[0], dx = p.clientX - x0, dy = p.clientY - y0; x0 = null;
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) pmStep(dx < 0 ? 1 : -1); }, { passive: true }); })();
+
+
+/* ---------- stock room: the owner names the shelves (A1, A2… or anything), labels them, then counts shelf by shelf.
+   Saving puts every counted item on its shelf (one shelf per variant) and sets the stock to what was counted.
+   Kept on this phone (d01.shelves); the shelf of each variant is saved with the products. ---------- */
+var SR = { on: false };
+const SH_KEY = "d01.shelves";
+const srGet = () => { try { return Object.assign({ codes: [], last: null }, JSON.parse(localStorage.getItem(SH_KEY)) || {}); } catch { return { codes: [], last: null }; } };
+const srPut = x => { try { localStorage.setItem(SH_KEY, JSON.stringify(x)); } catch {} };
+const allVars = () => PRODUCTS.flatMap((p, pi) => p.vars.map((v, vi) => ({ p, v, pi, vi, key: pi + ":" + vi })));
+const vLabel = x => x.p.vars.length > 1 || !/^one size$/i.test(x.v.n) ? x.v.n : "";
+const LETTERS = "ABCDEFGHIJKL";
+const genCodes = (rows, per) => { const out = []; for (let r = 0; r < rows; r++) for (let n = 1; n <= per; n++) out.push(LETTERS[r] + n); return out; };
+function srOpen(step){
+  if (SR.draft && (!step || step === "count")) {   // an unfinished count picks up where it was left
+    if (sheetOpen) { hideSheet(); try { history.replaceState({ sr: 1 }, ""); } catch {} } else if (!SR.on) { try { history.pushState({ sr: 1 }, ""); } catch {} }
+    SR.on = true; SR.dir = 0; $("sr").hidden = false; document.documentElement.classList.add("pm-on"); srDraw(); return toast("Picking up where you left off");
+  }
+  const sh = srGet(), place = {}, cnt = {};
+  allVars().forEach(x => { if (x.v.sh && sh.codes.includes(x.v.sh)) { place[x.key] = x.v.sh; cnt[x.key] = x.v.s; } });
+  const rows = Math.max(1, new Set(sh.codes.filter(c => /^[A-L]\d+$/.test(c)).map(c => c[0])).size || 3), per = Math.max(1, ...sh.codes.filter(c => /^[A-L]\d+$/.test(c)).map(c => +c.slice(1)), 4);
+  Object.assign(SR, { draft: (step || (sh.codes.length ? "count" : "intro")) === "count", step: step || (sh.codes.length ? "count" : "intro"), codes: sh.codes.length ? [...sh.codes] : genCodes(3, 4), rows, per, cur: 0, place, cnt, done: new Set(), picking: false, q: "", dir: 0 });
+  if (sheetOpen) { hideSheet(); try { history.replaceState({ sr: 1 }, ""); } catch {} } else if (!SR.on) { try { history.pushState({ sr: 1 }, ""); } catch {} }
+  SR.on = true; $("sr").hidden = false; document.documentElement.classList.add("pm-on"); srDraw();
+}
+function srHide(){ if (SR.draft && SR.step !== "done") toast("Count not saved yet · open Stock room to carry on"); SR.on = false; $("sr").hidden = true; document.documentElement.classList.remove("pm-on"); refresh(); }
+function srClose(){ if (!SR.on) return; if (history.state && history.state.sr) history.back(); else srHide(); }
+const srHead = (title, sub, right) => `<header class="pm-top"><button class="pm-x" data-srclose aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="pm-ttl"><small class="mono">${sub}</small><b>${title}</b></div>${right || ""}</header>`;
+function srDraw(){
+  const el = $("sr"), st = SR.step;
+  if (st === "intro") {
+    el.innerHTML = srHead("Stock room", "Set up") + `<div class="pm-stage"><div class="sr-hero"><h2>Know where everything lies</h2>
+      <p>Do this once, then packing shows the shelf next to every item. It takes about 15 minutes for a small stock room.</p></div>
+      <div class="sr-steps"><div><i>1</i><span><b>Name your shelves</b><small>A1, A2, B1… or your own names</small></span></div>
+        <div><i>2</i><span><b>Label them</b><small>Print stickers, or write them on tape</small></span></div>
+        <div><i>3</i><span><b>Count shelf by shelf</b><small>Add what lies there and how many</small></span></div></div></div>
+      <footer class="pm-foot" style="grid-template-columns:1fr"><button class="pm-go ready" data-srgo="shelves">Start</button></footer>`;
+  } else if (st === "shelves") {
+    el.innerHTML = srHead("Your shelves", "Step 1 of 3") + `<div class="pm-stage">
+      <p class="sr-note" style="margin-top:6px">Rows get a letter, places in a row get a number. Change it until it matches your room, or add your own spots.</p>
+      <div class="sr-gen"><div><span>Rows (A, B, C…)</span><div class="step"><button data-srrows="-1" ${SR.rows > 1 ? "" : "disabled"}>−</button><b class="num">${SR.rows}</b><button data-srrows="1" ${SR.rows < 12 ? "" : "disabled"}>+</button></div></div>
+        <div><span>Places per row</span><div class="step"><button data-srper="-1" ${SR.per > 1 ? "" : "disabled"}>−</button><b class="num">${SR.per}</b><button data-srper="1" ${SR.per < 20 ? "" : "disabled"}>+</button></div></div></div>
+      <div class="sr-lb">${SR.codes.length} shelves</div>
+      <div class="sr-codes">${SR.codes.map((c, k) => `<span class="sr-code">${esc(c)}<button data-srrm="${k}" aria-label="Remove ${esc(c)}">×</button></span>`).join("")}</div>
+      <div class="sr-add"><input class="in" id="srNew" maxlength="12" placeholder="Own spot, e.g. Box 1, Floor"><button class="btn" data-sradd>Add</button></div>
+      <p class="sr-note">Items on a shelf you remove go back to “not on a shelf”.</p></div>
+      <footer class="pm-foot" style="grid-template-columns:1fr"><button class="pm-go ready" data-srgo="labels" ${SR.codes.length ? "" : "disabled"}>Next: labels →</button></footer>`;
+  } else if (st === "labels") {
+    el.innerHTML = srHead("Label them", "Step 2 of 3") + `<div class="pm-stage">
+      <p class="sr-note" style="margin-top:6px">Put one label on each shelf, where you see it while packing. Print these (A4, cut along the lines) or write them on tape.</p>
+      <div class="sr-labels">${SR.codes.map(c => `<div>${esc(c)}</div>`).join("")}</div></div>
+      <footer class="pm-foot" style="grid-template-columns:1fr 1fr"><button class="pm-go" data-srprint>Print labels</button><button class="pm-go ready" data-srgo="count">Labels are on →</button></footer>`;
+  } else if (st === "count") srCount(el);
+  else if (st === "review") srReview(el);
+  else if (st === "done") {
+    const sh = srGet(), placed = allVars().filter(x => x.v.sh).length;
+    el.innerHTML = srHead("Done", "Stock room") + `<div class="pm-stage"><div class="pm-done"><div class="pm-big">✓</div><h2>Stock room ready</h2>
+      <p>${sh.codes.length} shelves · ${placed} item${placed === 1 ? "" : "s"} placed. Packing now shows the shelf for each item.</p>
+      <div class="pm-dacts"><button class="btn go" data-srclose>Back to stock</button><button class="btn ghost" data-srgo="shelves">Change shelves</button></div></div></div>`;
+  }
+  const ni = $("srNew"); if (ni) ni.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); el.querySelector("[data-sradd]").click(); } };
+}
+function srCount(el){
+  const code = SR.codes[SR.cur], here = allVars().filter(x => SR.place[x.key] === code), left = SR.codes.length - SR.done.size;
+  const strip = `<div class="pm-strip">${SR.codes.map((c, k) => `<button data-srto="${k}" class="${SR.done.has(c) ? "done" : ""}${k === SR.cur ? " cur" : ""}">${esc(c)}</button>`).join("")}</div>`;
+  const head = srHead(SR.picking ? "Add to " + esc(code) : "Counting", SR.picking ? "Pick what lies here" : "Step 3 of 3 · shelf " + (SR.cur + 1) + " of " + SR.codes.length,
+    SR.picking ? "" : `<span class="pm-left${left ? "" : " all"}">${left ? left + " to go" : "All counted ✓"}</span>`).replace("</header>", SR.picking ? "</header>" : strip + "</header>");
+  if (SR.picking) {
+    const q = SR.q.toLowerCase(), list = allVars().filter(x => !q || (x.p.name + " " + x.v.n).toLowerCase().includes(q));
+    el.innerHTML = head.replace("data-srclose", "data-srpickdone") + `<div class="pm-stage sr-pick"><div class="search" style="margin-top:4px"><input id="srQ" type="search" placeholder="Search products" value="${esc(SR.q)}"></div>
+      <div class="sr-card">${list.map(x => { const at = SR.place[x.key]; return `<button class="sr-pr" data-srpick="${x.key}"><span class="pm-img">${x.p.imgs[0] ? `<img src="${x.p.imgs[0]}" alt="">` : ""}</span>
+        <span><b>${esc(x.p.name)}</b><small>${vLabel(x) ? esc(vLabel(x)) + " · " : ""}${x.v.s} in the system</small></span>${at === code ? `<em class="here">Here ✓</em>` : at ? `<em>on ${esc(at)}</em>` : `<em class="free">No shelf</em>`}</button>`; }).join("") || `<div class="cv-none">Nothing found.</div>`}</div>
+      <p class="sr-note">One shelf per item: picking one that lies elsewhere moves it here.</p></div>
+      <footer class="pm-foot" style="grid-template-columns:1fr"><button class="pm-go ready" data-srpickdone>Done</button></footer>`;
+    const qi = $("srQ"); qi.oninput = () => { SR.q = qi.value; const pos = qi.selectionStart; srDraw(); const n = $("srQ"); n.focus(); n.setSelectionRange(pos, pos); };
+    return;
+  }
+  el.innerHTML = head + `<div class="pm-stage"><article class="pm-card${SR.dir ? (SR.dir > 0 ? " in-r" : " in-l") : ""}">
+      <div class="sr-shelf"><span class="sr-big">${esc(code)}</span><small>${here.length ? here.length + " item" + (here.length > 1 ? "s" : "") : "Nothing yet"}<br>${SR.done.has(code) ? "✓ counted" : "count each one"}</small></div>
+      <div class="sr-list">${here.length ? here.map(x => `<div class="sr-it"><span class="pm-img">${x.p.imgs[0] ? `<img src="${x.p.imgs[0]}" alt="">` : ""}</span>
+        <span style="min-width:0"><b>${esc(x.p.name)}</b><small class="${SR.cnt[x.key] !== x.v.s ? "diff" : ""}">${vLabel(x) ? esc(vLabel(x)) + " · " : ""}${SR.cnt[x.key] !== x.v.s ? "system says " + x.v.s : "matches the system"}</small></span>
+        <div class="sr-st"><button data-srm="${x.key}" aria-label="One less">−</button><input inputmode="numeric" data-srn="${x.key}" value="${SR.cnt[x.key]}" aria-label="Counted"><button data-srp="${x.key}" aria-label="One more">+</button></div></div>`).join("")
+        : `<div class="sr-empty">What lies on shelf ${esc(code)}?<br>Add each product and count it.</div>`}</div>
+      <button class="sr-addp" data-srpicker>+ Add a product to ${esc(code)}</button>
+    </article><p class="pm-hint">Swipe or use the arrows to move between shelves</p></div>
+    <footer class="pm-foot"><button class="pm-nav" data-srstep="-1" ${SR.cur ? "" : "disabled"} aria-label="Previous shelf">‹</button>
+      <button class="pm-go ready" data-srshelfdone>${here.length ? "Shelf counted" : "Shelf is empty"} · ${SR.cur < SR.codes.length - 1 ? "next →" : "review"}</button>
+      <button class="pm-nav" data-srstep="1" aria-label="Next shelf">›</button></footer>`;
+}
+function srReview(el){
+  const vars = allVars(), placed = vars.filter(x => SR.place[x.key]), free = vars.filter(x => !SR.place[x.key]);
+  const changes = placed.filter(x => SR.cnt[x.key] !== x.v.s), moved = placed.filter(x => x.v.sh !== SR.place[x.key]);
+  el.innerHTML = srHead("Check and save", "Stocktake") + `<div class="pm-stage">
+    <div class="sr-sum"><div><b class="num">${SR.done.size}/${SR.codes.length}</b><span>shelves counted</span></div><div><b class="num">${placed.length}</b><span>items placed</span></div><div><b class="num">${changes.length}</b><span>counts changed</span></div></div>
+    ${changes.length ? `<div class="sr-lb">Stock that changes</div><div class="sr-card">${changes.map(x => { const d = SR.cnt[x.key] - x.v.s;
+      return `<div class="sr-ch"><span>${esc(x.p.name)}${vLabel(x) ? " · " + esc(vLabel(x)) : ""}</span><small>${x.v.s} → ${SR.cnt[x.key]} · on ${esc(SR.place[x.key])}</small><b class="${d > 0 ? "plus" : "minus"}">${d > 0 ? "+" : ""}${d}</b></div>`; }).join("")}</div>` : `<p class="sr-note">Every count matches the system.</p>`}
+    ${free.length ? `<div class="sr-lb">Not on a shelf (${free.length})</div><div class="sr-card">${free.map(x => `<div class="sr-ch"><span>${esc(x.p.name)}${vLabel(x) ? " · " + esc(vLabel(x)) : ""}</span><small>${x.v.s} in the system · stays as it is</small><b></b></div>`).join("")}</div>
+      <p class="sr-note">Didn’t find these? Leave them, or go back and add them to a shelf. Sold-out items don’t need a shelf.</p>` : ""}
+    ${moved.length && !changes.length ? `<p class="sr-note">${moved.length} item${moved.length > 1 ? "s get" : " gets"} a new shelf.</p>` : ""}</div>
+    <footer class="pm-foot"><button class="pm-nav" data-srback aria-label="Back to counting">‹</button><button class="pm-go ready" data-srsave>Save stocktake</button><span></span></footer>`;
+}
+function srNextShelf(){
+  SR.done.add(SR.codes[SR.cur]);
+  const nx = SR.codes.findIndex((c, k) => k > SR.cur && !SR.done.has(c)), any = SR.codes.findIndex(c => !SR.done.has(c));
+  if (nx >= 0) { SR.cur = nx; SR.dir = 1; } else if (any >= 0) { SR.cur = any; SR.dir = 1; } else { SR.step = "review"; }
+  srDraw();
+}
+$("sr").addEventListener("click", e => {
+  const t = e.target, c = sel => t.closest(sel);
+  if (c("[data-srclose]")) return srClose();
+  const g = c("[data-srgo]"); if (g && !g.disabled) { if (g.dataset.srgo === "count") { SR.cur = 0; SR.done = new Set(); SR.draft = true; } SR.step = g.dataset.srgo; SR.dir = 0; return srDraw(); }
+  const rw = c("[data-srrows]"), pr = c("[data-srper]");
+  if (rw || pr) { if (rw) SR.rows = Math.max(1, Math.min(12, SR.rows + +rw.dataset.srrows)); else SR.per = Math.max(1, Math.min(20, SR.per + +pr.dataset.srper));
+    const own = SR.codes.filter(x => !/^[A-L]\d+$/.test(x)); SR.codes = [...genCodes(SR.rows, SR.per), ...own]; return srDraw(); }
+  const rm = c("[data-srrm]"); if (rm) { SR.codes.splice(+rm.dataset.srrm, 1); return srDraw(); }
+  if (c("[data-sradd]")) { const v = $("srNew").value.trim().replace(/\s+/g, " "); if (!v) return $("srNew").focus();
+    if (SR.codes.some(x => x.toLowerCase() === v.toLowerCase())) return toast(v + " is already there"); SR.codes.push(v); return srDraw(); }
+  if (c("[data-srprint]")) { const w = open("", "_blank"); if (!w) return toast("Allow pop-ups to print");
+    w.document.write(`<title>Shelf labels</title><style>@page{margin:10mm}body{margin:0;font-family:Arial,sans-serif}div{display:grid;grid-template-columns:repeat(3,1fr)}span{display:grid;place-items:center;height:48mm;border:1px dashed #999;font-size:64pt;font-weight:900;letter-spacing:-2pt}</style><div>${SR.codes.map(x => `<span>${esc(x)}</span>`).join("")}</div><script>onload=()=>print()<\/script>`); w.document.close(); return; }
+  const to = c("[data-srto]"); if (to) { const j = +to.dataset.srto; SR.dir = Math.sign(j - SR.cur); SR.cur = j; return srDraw(); }
+  const stp = c("[data-srstep]"); if (stp) { const j = SR.cur + +stp.dataset.srstep; if (j < 0) return; if (j >= SR.codes.length) { SR.step = "review"; return srDraw(); } SR.dir = Math.sign(+stp.dataset.srstep); SR.cur = j; return srDraw(); }
+  if (c("[data-srpicker]")) { SR.picking = true; SR.q = ""; return srDraw(); }
+  if (c("[data-srpickdone]")) { SR.picking = false; SR.dir = 0; return srDraw(); }
+  const pk = c("[data-srpick]"); if (pk) { const k = pk.dataset.srpick, code = SR.codes[SR.cur];
+    if (SR.place[k] === code) { delete SR.place[k]; delete SR.cnt[k]; }
+    else { const x = allVars().find(y => y.key === k); SR.place[k] = code; if (SR.cnt[k] == null) SR.cnt[k] = x.v.s; if (navigator.vibrate) navigator.vibrate(10); }
+    return srDraw(); }
+  const m = c("[data-srm]"), pl = c("[data-srp]");
+  if (m || pl) { const k = (m || pl).dataset[m ? "srm" : "srp"]; SR.cnt[k] = Math.max(0, (SR.cnt[k] || 0) + (m ? -1 : 1)); SR.dir = 0; return srDraw(); }
+  if (c("[data-srshelfdone]")) return srNextShelf();
+  if (c("[data-srback]")) { SR.step = "count"; SR.dir = 0; return srDraw(); }
+  if (c("[data-srsave]")) {
+    // save: shelves, then every variant — counted ones get their shelf and the counted stock; the rest keep their stock and lose a removed shelf
+    const sh = srGet(); sh.codes = [...SR.codes]; sh.last = Date.now(); srPut(sh);
+    allVars().forEach(x => { if (SR.place[x.key]) { x.v.sh = SR.place[x.key]; x.v.s = SR.cnt[x.key]; } else if (x.v.sh && !SR.codes.includes(x.v.sh)) delete x.v.sh; });
+    PRODUCTS.forEach(p => p.stock = p.vars.reduce((t, v) => t + v.s, 0));
+    saveCatalog(); SR.step = "done"; SR.draft = false; toast("Stocktake saved ✓"); return srDraw(); }
+});
+$("sr").addEventListener("change", e => { const n = e.target.closest("[data-srn]"); if (n) { SR.cnt[n.dataset.srn] = Math.max(0, parseInt(n.value.replace(/\D/g, ""), 10) || 0); SR.dir = 0; srDraw(); } });
+$("sr").addEventListener("focusin", e => { const n = e.target.closest("[data-srn]"); if (n) setTimeout(() => n.select(), 0); });
+(() => { let x0 = null, y0 = 0;
+  $("sr").addEventListener("touchstart", e => { if (SR.step !== "count" || SR.picking || e.target.closest("input")) return; const p = e.touches[0]; x0 = p.clientX; y0 = p.clientY; }, { passive: true });
+  $("sr").addEventListener("touchend", e => { if (x0 == null) return; const p = e.changedTouches[0], dx = p.clientX - x0, dy = p.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { const j = SR.cur + (dx < 0 ? 1 : -1); if (j >= 0 && j < SR.codes.length) { SR.dir = dx < 0 ? 1 : -1; SR.cur = j; srDraw(); } } }, { passive: true }); })();
+/* one item's shelf, picked from a small sheet (packing, product page) */
+function pickShelf(p, vi, after){
+  const codes = srGet().codes, v = p.vars[vi];
+  if (!codes.length) return toast("Set up your shelves first: Stock → Stock room");
+  sheet(`<div class="mr"><h2>Shelf for ${esc(p.name)}</h2><p class="sub" style="margin:6px 0 0">${v.sh ? "Now on " + esc(v.sh) + ". " : ""}Where does it lie?</p>
+    <div class="sr-codes" style="margin-top:16px">${codes.map(c => `<button class="sr-code" data-pks="${esc(c)}" style="padding:10px 16px;${v.sh === c ? "background:#F3EEE4;color:#121216" : ""}">${esc(c)}</button>`).join("")}</div>
+    ${v.sh ? `<button class="link danger" data-pks="">No shelf</button>` : ""}</div>`);
+  $("sheetBody").querySelectorAll("[data-pks]").forEach(b => b.onclick = () => { if (b.dataset.pks) v.sh = b.dataset.pks; else delete v.sh; saveCatalog(); closeSheet(); toast(v.sh ? `${p.name} → shelf ${v.sh}` : "Shelf removed"); if (after) setTimeout(after, 50); });
+}
 
 /* ---------- delivery ---------- */
 const STOPS = [
@@ -1759,7 +1992,11 @@ function drawMap(done){
 
 /* ---------- stock ---------- */
 function renderStock(){
-  const q = $("pq").value.toLowerCase();
+  const q = $("pq").value.toLowerCase(), sh = srGet(), placed = allVars().filter(x => x.v.sh).length, total = allVars().length;
+  $("srBox").innerHTML = !sh.codes.length ? `<div class="srb"><span class="mono kick">Start here</span><h3 style="margin-top:8px">Set up your stock room</h3>
+      <p>Name your shelves, stick a label on each, then count what lies where. Packing shows the shelf for every item after that.</p>
+      <div class="row"><button class="btn" onclick="srOpen()">Start · about 15 min</button></div></div>`
+    : `<button class="srb slim" onclick="srOpen('count')">${mnIco({ id: "x", c: "#A8DCFF" }, '<path d="M4 4h16v16H4zM4 9.5h16M4 15h16M12 4v16"/>')}<span><b>Stock room · ${sh.codes.length} shelves</b><small>${placed} of ${total} items on a shelf${sh.last ? " · counted " + new Date(sh.last).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : " · not counted yet"}</small></span><span class="btn sm ghost" style="flex:none">Count</span></button>`;
   $("prods").innerHTML = PRODUCTS.map((p, i) => [p, i]).filter(([p]) => !q || p.name.toLowerCase().includes(q)).map(([p, i]) => { const m = Math.round((p.price - p.cost) / p.price * 100);
     return `<div class="prod" data-i="${i}" role="button"><div class="thumb">${p.imgs[0] ? `<img src="${p.imgs[0]}" alt="">` : p.id.slice(1).padStart(2, "0")}</div><div><div class="n">${esc(p.name)}</div><div class="m">${esc(varText(p))} · ${eur(p.price)} · ${m}% margin</div></div>
       <div class="qty"><b class="num">${p.stock}</b>${p.stock === 0 ? `<span class="out0">✕ Sold out</span>` : p.stock <= p.low ? `<span class="low">▲ Low</span>` : `<span class="sub">in stock</span>`}</div></div>`; }).join("");
@@ -2087,9 +2324,11 @@ function editProduct(i){
   };
   const drawVars = () => {
     $("epVars").innerHTML = ed.vars.map((v, k) => `<div class="vrow"><input class="in" data-vn="${k}" value="${esc(v.n)}" placeholder="e.g. Black · M">
+      <select class="vsh" data-vsh="${k}" aria-label="Shelf"><option value="">Shelf</option>${srGet().codes.map(c => `<option ${v.sh === c ? "selected" : ""}>${c}</option>`).join("")}</select>
       <div class="step"><button data-vm="${k}" ${v.s ? "" : "disabled"} aria-label="Less">−</button><b class="num" contenteditable="true" inputmode="numeric" data-vs="${k}">${v.s}</b><button data-vp="${k}" aria-label="More">+</button></div>
       <button class="x" data-vx="${k}" ${ed.vars.length > 1 ? "" : "disabled"} aria-label="Remove variant">×</button></div>`).join("");
     $("epVars").querySelectorAll("[data-vn]").forEach(x => x.oninput = () => { ed.vars[x.dataset.vn].n = x.value; });
+    $("epVars").querySelectorAll("[data-vsh]").forEach(x => x.onchange = () => { if (x.value) ed.vars[x.dataset.vsh].sh = x.value; else delete ed.vars[x.dataset.vsh].sh; });
     $("epVars").querySelectorAll("[data-vm]").forEach(x => x.onclick = () => { ed.vars[x.dataset.vm].s = Math.max(0, ed.vars[x.dataset.vm].s - 1); drawVars(); });
     $("epVars").querySelectorAll("[data-vp]").forEach(x => x.onclick = () => { ed.vars[x.dataset.vp].s++; drawVars(); });
     $("epVars").querySelectorAll("[data-vs]").forEach(x => { x.onfocus = () => getSelection().selectAllChildren(x);
