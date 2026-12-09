@@ -768,7 +768,7 @@ html.introlock,html.introlock body{overflow:hidden;overscroll-behavior:none}
       <div class="stage" id="stage"><div class="fan" id="fan"></div><div class="dots" id="dots"></div></div>
       <div class="promise"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>
         <div id="promise"></div></div>
-      <button class="cta" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop the drop ↓</button>
+      <button class="cta" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop now ↓</button>
       <div class="trust">
         <div><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>Same-evening delivery</div>
         <div><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>14-day free returns</div>
@@ -787,7 +787,7 @@ html.introlock,html.introlock body{overflow:hidden;overscroll-behavior:none}
       <div class="pcres" id="pcRes" hidden></div>
     </div>
 
-    <div class="sec" id="shop"><div><span class="mono kick">Groningen · Nº 001</span><h2>The drop</h2></div><span class="sub" id="countLbl"></span></div>
+    <div class="sec" id="shop"><div><span class="mono kick">Groningen · ready to deliver</span><h2>The collection</h2></div><span class="sub" id="countLbl"></span></div>
     <div class="chips" id="cats"></div>
     <div class="grid" id="grid"></div>
 
@@ -896,7 +896,7 @@ const BUNDLE = { ids: [1, 3, 6], off: .15 };
 const LOOKS = [{ tint: "#F06BAA", deep: "#7A1E4E", ink: "#3A0722" }, { tint: "#5C8FF2", deep: "#1C3A8C", ink: "#061536" }, { tint: "#2FC7A4", deep: "#0E5A4C", ink: "#04261F" },
   { tint: "#9B6BFF", deep: "#1A1030", ink: "#F3EAFF", dark: true }, { tint: "#E8A93A", deep: "#7A4A0E", ink: "#2E1A02" }, null];
 const lk = p => (p.id - 1) % LOOKS.length;
-const art = (p, big, k) => `<div class="art${p.imgs && p.imgs.length ? " ph" : ""}${LOOKS[lk(p)] && LOOKS[lk(p)].dark ? " dk" : ""}" style="--a:${ARTS[(p.id - 1) % ARTS.length]};--f:var(--foil${lk(p)});--ink:${LOOKS[lk(p)] ? LOOKS[lk(p)].ink : "#121216"}"><i class="fl"></i>${p.imgs && p.imgs.length ? `<img src="${p.imgs[k || 0] || p.imgs[0]}" alt="${esc(p.name)}" decoding="async" onload="this.classList.add('in')">` : `<div class="perf"></div><span class="ptop">Drop/01 · Sealed</span><div class="shape" style="--sh:${p.sh};--rot:${p.rot}deg"></div><span class="no">${String(p.id).padStart(2, "0")}</span><span class="pno">Nº ${String(p.id).padStart(3, "0")}</span>`}<i class="gl"></i>${p.vid && !big ? `<span class="vbd" aria-label="Has a video"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>` : ""}${p.stock === 0 && !big ? `<div class="sold">Sold out</div>` : ""}</div>`;
+const art = (p, big, k) => `<div class="art${p.imgs && p.imgs.length ? " ph" : ""}${LOOKS[lk(p)] && LOOKS[lk(p)].dark ? " dk" : ""}" style="--a:${ARTS[(p.id - 1) % ARTS.length]};--f:var(--foil${lk(p)});--ink:${LOOKS[lk(p)] ? LOOKS[lk(p)].ink : "#121216"}"><i class="fl"></i>${p.imgs && p.imgs.length ? `<img src="${p.imgs[k || 0] || p.imgs[0]}" alt="${esc(p.name)}" decoding="async" onload="this.classList.add('in')">` : `<div class="perf"></div><span class="ptop">Sealed</span><div class="shape" style="--sh:${p.sh};--rot:${p.rot}deg"></div><span class="no">${String(p.id).padStart(2, "0")}</span><span class="pno">Nº ${String(p.id).padStart(3, "0")}</span>`}<i class="gl"></i>${p.vid && !big ? `<span class="vbd" aria-label="Has a video"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>` : ""}${p.stock === 0 && !big ? `<div class="sold">Sold out</div>` : ""}</div>`;
 const stockBadge = p => p.stock === 0 ? "" : p.stock <= 10 ? `<span class="badge low">Only ${p.stock} left</span>` : p.cat === "new" ? `<span class="badge">New</span>` : p.cat === "best" ? `<span class="badge">Bestseller</span>` : "";
 const firstSize = p => p.sizes.find(s => !p.out.includes(s));
 
@@ -1412,7 +1412,7 @@ function paid(){
       <div class="tst"><div class="d"></div><div><b>Delivered</b><span>${co.zone ? co.zone.name : "Groningen"}</span></div></div>
     </div>
     <div class="card refer"><h3>Give €5, get €5</h3><p class="sub" style="margin:0">Send this code to a friend in Groningen — you both get €5 off.</p><div class="code">LOTTE-D01</div><br><button class="btn" onclick="toast('Opening WhatsApp…')">Share on WhatsApp</button></div>
-    <div style="display:grid;gap:8px;margin:14px 16px 0"><button class="cta dark" onclick="toast('Added to calendar')">Add delivery to calendar</button><button class="btn ghost" style="padding:15px" onclick="go('home')">Back to the drop</button></div>`;
+    <div style="display:grid;gap:8px;margin:14px 16px 0"><button class="cta dark" onclick="toast('Added to calendar')">Add delivery to calendar</button><button class="btn ghost" style="padding:15px" onclick="go('home')">Back to the shop</button></div>`;
   go("ok"); vib([20, 40, 60]); confetti();
 }
 
@@ -1480,7 +1480,7 @@ const logoOf = n => { const w = String(n || "").trim().toUpperCase().split(/\s+/
   document.querySelectorAll(".foot-mark").forEach(x => x.textContent = a + (b ? "/" + b : ""));
   document.querySelectorAll(".foot-c").forEach(x => x.textContent = `© ${new Date().getFullYear()} ${d.brand} · ${d.city || ""}${d.city ? ", NL" : "NL"}`);
   document.querySelectorAll(".foot-line").forEach(x => x.innerHTML = `<i></i>${e(d.city || "Your city")} · Same-evening delivery`);
-  const k = document.querySelector("#shop .kick"); if (k) k.textContent = `${d.city || ""} · Nº 001`.replace(/^ · /, "");
+  const k = document.querySelector("#shop .kick"); if (k) k.textContent = d.city ? d.city + " · ready to deliver" : "Ready to deliver";
   const h = document.querySelector("#v-home .hero h1"); if (h) h.innerHTML = `${e(d.h1)}${d.h2 ? `<br><span class="holo-t">${e(d.h2)}</span>` : ""}`;
   const an = document.querySelector(".ann > div"); if (an && d.ann.length) { const one = d.ann.map((x, i) => `<span>${i ? "✦ " : ""}${e(x)}</span>`).join(""); an.innerHTML = one + one; }
   const tr = document.querySelector("#v-home .hero .trust"); if (tr && d.trust && d.trust.length) tr.innerHTML = d.trust.map(x => `<div><svg class="ic" viewBox="0 0 24 24">${TRUST_IC[x.ic] || TRUST_IC.star}</svg>${e(x.t)}</div>`).join("");
