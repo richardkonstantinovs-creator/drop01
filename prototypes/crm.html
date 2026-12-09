@@ -1002,6 +1002,7 @@ html.pm-on,html.pm-on body{overflow:hidden}
 
 <script>
 const $ = id => document.getElementById(id);
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";   // closing a sheet (a history step) must not scroll the page back
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const eur = n => "€" + n.toFixed(2).replace(/\.00$/, "");
 const ICON = {
@@ -1091,7 +1092,9 @@ function go(s){
   if (s === "delivery" && LMAP) setTimeout(() => { LMAP.invalidateSize(); if (!LMAP._shown) { LMAP._shown = true; LMAP._fitted = false; renderRoute(); } }, 30);
   if (s === "orders") { ofilter = "today"; $("oq").value = ""; renderOrders(); }
   $("scrTitle").textContent = TITLES[s]; $("fab").hidden = !["orders", "customers", "money"].includes(s); $("fab").textContent = s === "money" ? "+ Add expense" : "+ New order";
-  if (s === "money") { MP = mnNow(); MF = "all"; mnRender(); } scrollTo(0, 0);
+  if (s === "money") { MP = mnNow(); MF = "all"; mnRender(); }
+  // every screen opens at the top, also when a sheet was just closed (its history step lands a moment later)
+  scrollTo(0, 0); requestAnimationFrame(() => scrollTo(0, 0)); setTimeout(() => scrollTo(0, 0), 120);
 }
 document.querySelectorAll(".nav button[data-s]").forEach(b => b.onclick = () => go(b.dataset.s));
 /* ---------- More: the screens used less often, each with the one fact worth knowing before opening it, plus settings and the shop ---------- */
