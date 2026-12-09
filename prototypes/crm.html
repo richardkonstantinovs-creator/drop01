@@ -649,6 +649,83 @@ section{margin-top:12px}
 .mr-r .ic{color:var(--ink2)}
 .mr-r span{flex:1}
 .mr-r small{color:var(--ink3);font-weight:500;font-size:12px}
+
+/* ===================== conversations: email + Telegram, right inside the order and the customer ===================== */
+.chb{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-m);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--c);white-space:nowrap}
+.chb svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chb.email{--c:#FFE7A3}.chb.tg{--c:#7CCBFF}
+.cv-prev{display:block;width:100%;text-align:left;border:1px solid var(--line2);background:rgba(255,255,255,.03);border-radius:18px;padding:4px 14px 0;color:var(--ink);overflow:hidden}
+.cv-pm{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:11px 0;border-top:1px solid var(--line)}
+.cv-pm:first-child{border-top:0}
+.cv-pm p{grid-column:1/3;margin:0;font-size:13.5px;line-height:1.35;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cv-pm.rx p{color:var(--ink)}
+.cv-pm.u p{font-weight:600}
+.cv-pm time{font-size:11.5px;color:var(--ink3)}
+.cv-pm .who{font-size:11.5px;color:var(--ink3);margin-left:6px}
+.cv-pw{display:flex;align-items:center;gap:10px;margin:0 -14px;padding:12px 14px;border-top:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--ink3);font-size:14px}
+.cv-pw span{flex:1}
+.cv-pw b{font-family:var(--f-s);font-weight:600;font-size:12.5px;color:#121216;background:#F3EEE4;border-radius:99px;padding:6px 12px}
+.cv-pw em{font-style:normal;font-family:var(--f-m);font-size:10px;font-weight:600;background:#7CCBFF;color:#06121C;border-radius:99px;padding:3px 7px}
+.cv-none{padding:14px 0;color:var(--ink3);font-size:13.5px}
+.cv-unr{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-family:var(--f-m);font-size:10px;font-weight:600;color:#06121C;background:#7CCBFF;border-radius:99px;padding:2px 7px;vertical-align:2px}
+/* the chat itself: a full-screen layer over the card it was opened from */
+.cv{position:fixed;inset:0;z-index:26;display:flex;flex-direction:column;background:#060608;max-width:520px;margin:0 auto}
+.cv[hidden]{display:none}
+.cv::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 60% at 100% 0,rgba(124,203,255,.07),transparent 60%),radial-gradient(100% 50% at 0 100%,rgba(255,231,163,.05),transparent 60%);pointer-events:none}
+.cv-h{position:relative;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid var(--line)}
+.cv-h::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--foilW,var(--holo));background-size:cover;opacity:.3}
+.cv-x{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--ink);font-size:22px;line-height:1;padding:0 0 2px}
+.cv-who{flex:1;min-width:0;border:0;background:none;color:var(--ink);text-align:left;padding:0;display:flex;align-items:center;gap:10px}
+.cv-who .av{flex:none}
+.cv-who b{display:block;font-family:var(--f-s);font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-who small{display:flex;gap:10px;margin-top:3px}
+.cv-ctx{position:relative;display:flex;align-items:center;gap:10px;margin:10px 12px 0;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);text-align:left;font-size:13px}
+.cv-ctx[hidden]{display:none}
+.cv-ctx span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-ctx .st{flex:none}
+.cv-list{position:relative;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px 16px;display:flex;flex-direction:column;gap:6px}
+.cv-day{align-self:center;margin:14px 0 4px;font-family:var(--f-m);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.cv-m{max-width:82%;padding:10px 13px 8px;border-radius:18px;font-size:14.5px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.cv-m.rx{align-self:flex-start;background:rgba(255,255,255,.065);border:1px solid var(--line);border-bottom-left-radius:6px}
+.cv-m.tx{align-self:flex-end;background:#F3EEE4;color:#121216;border-bottom-right-radius:6px}
+.cv-m .sj{display:block;font-weight:700;font-size:12.5px;margin-bottom:3px;opacity:.75}
+.cv-m footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:5px;font-size:11px;opacity:.6}
+.cv-m.tx .chb{--c:#121216}
+.cv-m.rx.tg{box-shadow:inset 2px 0 0 rgba(124,203,255,.6)}
+.cv-m.rx.email{box-shadow:inset 2px 0 0 rgba(255,231,163,.55)}
+.cv-auto{align-self:center;display:flex;align-items:center;gap:8px;max-width:92%;margin:4px 0;padding:6px 12px;border-radius:99px;border:1px dashed var(--line2);font-size:12px;color:var(--ink3)}
+.cv-auto b{color:var(--ink2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-f{position:relative;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:rgba(8,8,11,.96)}
+.cv-tpl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -10px 8px;padding:0 10px}
+.cv-tpl::-webkit-scrollbar{display:none}
+.cv-tpl button{flex:none;border:1px solid var(--line2);background:rgba(255,255,255,.035);color:var(--ink2);border-radius:99px;padding:7px 12px;font-family:var(--f-s);font-size:12.5px;font-weight:600}
+.cv-chs{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;color:var(--ink3)}
+.cv-chs button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:none;color:var(--ink3);border-radius:99px;padding:6px 11px;font-size:12.5px;font-weight:600}
+.cv-chs button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cv-chs button[aria-pressed=true].email{color:#121216;background:#FFE7A3;border-color:#FFE7A3}
+.cv-chs button[aria-pressed=true].tg{color:#06121C;background:#7CCBFF;border-color:#7CCBFF}
+.cv-chs button:disabled{opacity:.35}
+.cv-chs small{margin-left:auto;font-size:11.5px;text-align:right}
+.cv-sj{width:100%;margin-bottom:8px;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:12px;padding:9px 12px;color:var(--ink);font-size:14px;outline:none}
+.cv-sj[hidden]{display:none}
+.cv-in{display:flex;align-items:flex-end;gap:8px}
+.cv-in textarea{flex:1;min-width:0;max-height:140px;resize:none;border:1px solid var(--line2);background:rgba(255,255,255,.05);border-radius:20px;padding:11px 14px;color:var(--ink);font:16px/1.35 var(--f-b);outline:none}
+.cv-in textarea:focus{border-color:rgba(243,238,228,.35)}
+.cv-send{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#F3EEE4;color:#121216;display:grid;place-items:center;box-shadow:0 0 24px rgba(255,231,163,.2)}
+.cv-send svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cv-send:disabled{opacity:.35;box-shadow:none}
+.cv-typing{align-self:flex-start;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.05);color:var(--ink3);font-size:12.5px}
+/* the inbox list (More → Messages) */
+.ib-r{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left}
+.ib-r:first-child{border-top:0}
+.ib-r .av{width:44px;height:44px}
+.ib-r b{display:block;font-size:14.5px;font-weight:600}
+.ib-r p{margin:3px 0 0;font-size:13px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib-r.u p{color:var(--ink);font-weight:600}
+.ib-r aside{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:11.5px;color:var(--ink3)}
+.ib-r aside i{width:9px;height:9px;border-radius:50%;background:#7CCBFF;box-shadow:0 0 10px #7CCBFF}
+.order .cvb{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-family:var(--f-m);font-size:10px;font-weight:600;color:#06121C;background:#7CCBFF;border-radius:99px;padding:2px 7px;vertical-align:1px}
+.mr-r em{font-style:normal;font-family:var(--f-m);font-size:10.5px;font-weight:600;background:#7CCBFF;color:#06121C;border-radius:99px;padding:3px 8px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -785,6 +862,17 @@ section{margin-top:12px}
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sh-top" id="shTop"><div class="grab"></div><button class="sh-x" id="shX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="sheetBody"></div></div>
+<div class="cv" id="chat" hidden role="dialog" aria-modal="true" aria-label="Conversation">
+  <header class="cv-h"><button class="cv-x" id="cvX" aria-label="Back">‹</button><button class="cv-who" id="cvWho"><span class="av" id="cvAv"></span><span style="min-width:0"><b id="cvName"></b><small id="cvOn"></small></span></button></header>
+  <button class="cv-ctx" id="cvCtx" hidden></button>
+  <div class="cv-list" id="cvList"></div>
+  <footer class="cv-f">
+    <div class="cv-tpl" id="cvTpl"></div>
+    <div class="cv-chs" id="cvChs"></div>
+    <input class="cv-sj" id="cvSj" maxlength="120" aria-label="Email subject" hidden>
+    <div class="cv-in"><textarea id="cvT" rows="1" aria-label="Message"></textarea><button class="cv-send" id="cvSend" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>
+  </footer>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -895,12 +983,14 @@ function openMore(){
     ${tile("customers", "Customers", `${CUSTOMERS.length} people · ${regs} regulars`, "", "#A8DCFF", '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/>')}
     ${tile("settings", "Settings", st.paused ? "Shop paused" : "Taking orders", st.paused ? "bad" : "ok", "#E7A8FF", '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')}
     </div><div class="mr-l">
+    <button class="mr-r" data-mr="inbox"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Messages</span>${unreadAll() ? `<em>${unreadAll()} new</em>` : `<small>Email · Telegram</small>`}</button>
     <a class="mr-r" href="shop.html" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></svg><span>Open your shop</span><small>↗</small></a>
     <button class="mr-r" data-mr="add"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add an expense</span><small>Money</small></button>
     </div></div>`);
   $("sheetBody").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const k = b.dataset.mr;
     if (k === "settings") return openQuick();
     if (k === "add") return mnEdit();
+    if (k === "inbox") return openInbox();
     closeSheet(); go(k); });
 }
 function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1800); }
@@ -913,9 +1003,9 @@ function sheet(html){
 }
 function hideSheet(){ sheetOpen = false; $("scrim").classList.remove("on"); $("sheet").classList.remove("on"); $("sheet").style.transform = ""; document.documentElement.classList.remove("locked"); }
 function closeSheet(){ if (!sheetOpen) return; if (history.state && history.state.sheet) history.back(); else hideSheet(); }
-addEventListener("popstate", () => { if (sheetOpen) hideSheet(); });
+addEventListener("popstate", () => { if (CV.open) { hideChat(); return; } if (sheetOpen) hideSheet(); });
 $("scrim").onclick = closeSheet; $("shX").onclick = closeSheet;
-addEventListener("keydown", e => { if (e.key === "Escape" && sheetOpen) closeSheet(); });
+addEventListener("keydown", e => { if (e.key !== "Escape") return; if (CV.open) closeChat(); else if (sheetOpen) closeSheet(); });
 (() => {
   const sh = $("sheet"); let y0 = null, dy = 0, t0 = 0, fromTop = false;
   const start = (y, onTop) => { if (!onTop && sh.scrollTop > 0) return; y0 = y; dy = 0; t0 = Date.now(); fromTop = onTop; };
@@ -1224,13 +1314,18 @@ function buildNotes(){
   if (unpaid.length) out.push({ id: "unpaid:" + unpaid.map(o => o.id).join(","), k: "w", ic: ICON.card,
     t: unpaid.length === 1 ? "1 order not paid yet" : unpaid.length + " orders not paid yet", s: unpaid.map(o => "#" + o.id).join(", ") + " · " + unpaid[0].method + " sent " + ago(unpaid[unpaid.length - 1].at),
     body: () => `<p class="nt-p">Waiting for the payment. Send a friendly reminder, or mark it paid once the money is in.</p>` + unpaid.map(o => `<div class="nt-o"><div><b>#${o.id} · ${esc(o.c[0])}</b><small>${eur(o.total)} · ${esc(o.method)} · ${esc(o.win)} · ordered ${ago(o.at)}</small></div>
-      <div class="nt-a"><a class="btn sm ghost" target="_blank" rel="noopener" href="${waLink(o.c, `Hi ${first(o.c)}! A small reminder about the ${o.method} for your order #${o.id} (${eur(o.total)}). Once it’s paid, we’ll bring it ${/tomorrow/i.test(o.win) ? "tomorrow" : "tonight"}.`)}">Remind</a><button class="btn sm ghost" data-paid="${o.id}">Paid ✓</button><button class="btn sm ghost" data-ord="${o.id}">Open</button></div></div>`).join(""),
+      <div class="nt-a"><button class="btn sm ghost" data-chat="${ciOf(o.c)}" data-chato="${o.id}" data-tpl="pay">Remind</button><button class="btn sm ghost" data-paid="${o.id}">Paid ✓</button><button class="btn sm ghost" data-ord="${o.id}">Open</button></div></div>`).join(""),
     act: ["Show in Orders", () => { closeSheet(); go("orders"); setFilter("new"); }] });
   ORDERS.filter(o => o.st === "fail").forEach(o => out.push({ id: "fail:" + o.id, k: "b", ic: ICON.home, t: "Nobody home at #" + o.id, s: `${o.c[0]}, ${o.c[3]} · needs a new time`,
     body: () => `<dl class="nt-kv"><dt>Customer</dt><dd>${esc(o.c[0])}</dd><dt>Address</dt><dd>${esc(o.c[1])}, ${esc(o.c[2])}</dd><dt>Was due</dt><dd>${esc(o.win)}</dd><dt>Items</dt><dd>${o.items.map(([p, q]) => `${q}× ${esc(p.name)}`).join(", ")}</dd></dl>
       <p class="nt-p">The customer got a message with a link to pick a new time. Call if you’d rather sort it now.</p>
-      <div class="nt-a"><button class="btn sm ghost" data-resched="${o.id}">Pick new time</button><a class="btn sm ghost" href="tel:${phoneOf(o.c).replace(/\s/g, "")}">Call</a><a class="btn sm ghost" target="_blank" rel="noopener" href="${waLink(o.c, `Hi ${first(o.c)}, we just missed you with order #${o.id}. When suits you?`)}">WhatsApp</a></div>`,
+      <div class="nt-a"><button class="btn sm ghost" data-resched="${o.id}">Pick new time</button><a class="btn sm ghost" href="tel:${phoneOf(o.c).replace(/\s/g, "")}">Call</a><button class="btn sm ghost" data-chat="${ciOf(o.c)}" data-chato="${o.id}" data-tpl="miss">Message</button></div>`,
     act: ["Open order", () => openOrder(o.id)] }));
+  const unr = convList().filter(x => x.unread);
+  if (unr.length) { const n = unr.reduce((s, x) => s + x.unread, 0);
+    out.push({ id: "msg:" + unr.map(x => x.i + "=" + x.last.id).join(","), k: "n", ic: CHAT_IC, t: n === 1 ? "1 new message" : n + " new messages", s: unr.map(x => first(CUSTOMERS[x.i])).join(", ") + " · " + ago(amsHM(unr[0].last.at)),
+      body: () => unr.map(x => `<div class="nt-o"><div><b>${esc(CUSTOMERS[x.i][0])} ${chBadge(x.last.ch)}</b><small>${esc(x.last.t.slice(0, 90))}</small></div><div class="nt-a"><button class="btn sm ghost" data-chat="${x.i}">Reply</button></div></div>`).join(""),
+      act: ["Open messages", () => openInbox()] }); }
   const low = PRODUCTS.filter(p => p.stock <= p.low).sort((a, b) => a.stock - b.stock);
   if (low.length) out.push({ id: "low:" + low.map(p => p.id + "=" + p.stock).join(","), k: "w", ic: ICON.box,
     t: low.length === 1 ? "1 product running low" : low.length + " products running low", s: low.map(p => p.stock ? p.name : p.name + " sold out").join(" · "),
@@ -1263,6 +1358,7 @@ function openNotes(){
   body.querySelectorAll(".nt-go").forEach(b => b.onclick = () => find(b).act[1]());
   if ($("ntAll")) $("ntAll").onclick = () => { mark(act.map(x => x.id), true); toast("All marked as done"); };
   body.querySelectorAll("[data-ord]").forEach(b => b.onclick = () => openOrder(+b.dataset.ord));
+  body.querySelectorAll("[data-chat]").forEach(b => b.onclick = () => openChat(+b.dataset.chat, b.dataset.chato ? +b.dataset.chato : null, b.dataset.tpl ? { tpl: b.dataset.tpl } : undefined));
   body.querySelectorAll("[data-paid]").forEach(b => b.onclick = () => { const o = ORDERS.find(x => x.id === +b.dataset.paid); o.paid = true; o.st = "paid"; refresh(); toast(`#${o.id} marked as paid ✓`); openNotes(); });
   body.querySelectorAll("[data-resched]").forEach(b => b.onclick = () => reschedule(+b.dataset.resched));
   body.querySelectorAll("[data-prod]").forEach(b => b.onclick = () => editProduct(+b.dataset.prod));
@@ -1295,7 +1391,7 @@ const winOf = o => o.win.replace(/^today\s*/i, "");
 const winMin = w => { const m = w.match(/(\d{1,2})(?::(\d{2}))?\D+(\d{1,2})(?::(\d{2}))?/); return m ? [m[1] * 60 + +(m[2] || 0), m[3] * 60 + +(m[4] || 0)] : [0, 0]; };
 const orderCard = o => `<button class="order ${o.st}" data-id="${o.id}">
     <div class="row"><span class="id">#${o.id} · ${o.at}</span><span class="st ${o.st}">${STATUS[o.st]}</span></div>
-    <div class="row"><div><div class="who">${esc(o.c[0])}</div><div class="meta">${esc(o.c[3])} · ${esc(o.win)}</div></div><div style="text-align:right"><div class="sum num">${eur(o.total)}</div><div class="pay ${o.paid ? "" : "unpaid"}">${o.paid ? "Paid · " + o.method : "Awaiting " + o.method}</div></div></div>
+    <div class="row"><div><div class="who">${esc(o.c[0])}${unreadOf(ciOf(o.c)) ? `<span class="cvb">💬 ${unreadOf(ciOf(o.c))}</span>` : ""}</div><div class="meta">${esc(o.c[3])} · ${esc(o.win)}</div></div><div style="text-align:right"><div class="sum num">${eur(o.total)}</div><div class="pay ${o.paid ? "" : "unpaid"}">${o.paid ? "Paid · " + o.method : "Awaiting " + o.method}</div></div></div>
     <div class="items">${o.items.map(([p, q]) => `${q}× ${esc(p.name)}`).join(" · ")}</div></button>`;
 function renderOrders(){
   const counts = { today: ORDERS.filter(isToDo).length, all: ORDERS.length }; ORDERS.forEach(o => counts[o.st] = (counts[o.st] || 0) + 1);
@@ -1331,12 +1427,9 @@ function openOrder(id){
     <div class="card" style="padding:12px 14px"><div class="lines">${o.items.map(([p, q]) => `<div class="row"><span>${q}× ${p.name} <span class="sub">${esc(p.vars[0].n)}</span></span><span class="num">${eur(p.price * q)}</span></div>`).join("")}
       <div class="row"><span class="sub">Delivery</span><span class="num">${o.del ? eur(o.del) : "Free"}</span></div>
       <div class="row"><b>Total</b><b class="num">${eur(o.total)}</b></div></div></div>
-    <div class="mono" style="margin:18px 0 8px">Messages sent automatically</div>
-    <div class="msg"><b>WhatsApp</b> · Order received, thanks ${o.c[0].split(" ")[0]}! ✓✓</div>
-    ${o.paid ? `<div class="msg"><b>Email</b> · Payment confirmed + invoice PDF</div>` : `<div class="msg"><b>WhatsApp</b> · Tikkie payment link</div>`}
-    ${step >= 3 ? `<div class="msg"><b>WhatsApp</b> · Courier is on the way, arriving ~19:10</div>` : ""}
+    ${chatPreview(ciOf(o.c), o.id)}
     <div class="acts2"><button class="btn wide" onclick="orderNext(${o.id})">${next}</button>
-      <a class="btn ghost" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${waLink(o.c, `Hi ${o.c[0].split(" ")[0]}, about your order #${o.id}: `)}">WhatsApp</a><a class="btn ghost" style="text-align:center;text-decoration:none" href="tel:${phoneOf(o.c).replace(/\s/g, "")}">Call</a></div>
+      <button class="btn ghost" onclick="openChat(${ciOf(o.c)}, ${o.id})">Message</button><a class="btn ghost" style="text-align:center;text-decoration:none" href="tel:${phoneOf(o.c).replace(/\s/g, "")}">Call</a></div>
     ${o.st !== "done" && o.st !== "cancelled" ? `<button class="link danger" onclick="cancelOrder(${o.id})">Cancel this order</button>` : ""}`);
 }
 
@@ -1466,18 +1559,162 @@ function openCustomer(i){
   const c = CUSTOMERS[i], mine = ORDERS.filter(o => o.c === c);
   sheet(`<div class="row"><div class="av" style="width:52px;height:52px;font-size:18px">${c[0].split(" ").map(w => w[0].toUpperCase()).filter((_, k, a) => k === 0 || k === a.length - 1).join("")}</div><div><h2 style="margin:0;font-size:20px">${c[0]}</h2><div class="sub">${c[1]}, ${c[2]} · ${c[3]}</div></div></div>
     <div class="grid2" style="margin-top:16px"><div class="card kpi"><div class="mono">Spent</div><div class="v num">${eur(c[5])}</div></div><div class="card kpi"><div class="mono">Orders</div><div class="v num">${c[4]}</div><span class="sub">avg ${eur(c[5] / c[4])}</span></div></div>
-    <dl class="kv"><dt>Phone</dt><dd>${phoneOf(c)}</dd><dt>Email</dt><dd>${c[0].split(" ")[0].toLowerCase()}@gmail.com</dd>
+    <dl class="kv"><dt>Phone</dt><dd>${phoneOf(c)}</dd><dt>Email</dt><dd>${esc(emailOf(i))}</dd><dt>Telegram</dt><dd>${tgOf(i) ? esc(tgOf(i)) : `<span class="sub">not connected</span>`}</dd>
       <dt>Came from</dt><dd>${["Instagram", "Waitlist", "TikTok", "Friend referral"][i % 4]}</dd><dt>Marketing consent</dt><dd>${i % 3 ? "✓ Yes · 2 Oct 2026" : "✕ No"}</dd></dl>
-    <div class="mono" style="margin:6px 0 8px">Recent orders</div>
+    ${chatPreview(i)}
+    <div class="mono" style="margin:18px 0 8px">Recent orders</div>
     ${mine.length ? mine.map(o => `<div class="row" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:13px"><span>#${o.id} · today</span><span class="st ${o.st}">${STATUS[o.st]}</span><span class="num">${eur(o.total)}</span></div>`).join("") : `<p class="sub">Older orders are in the full history.</p>`}
     <div class="acts2"><button class="btn wide" onclick="newOrder(${i})">+ New order for ${c[0].split(" ")[0]}</button>
-      <a class="btn ghost" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${waLink(c, `Hi ${c[0].split(" ")[0]}! `)}">WhatsApp</a><button class="btn ghost" onclick="sendDiscount(${i})">Send discount</button></div>`);
+      <button class="btn ghost" onclick="openChat(${i})">Message</button><button class="btn ghost" onclick="sendDiscount(${i})">Send discount</button></div>`);
 }
 
 /* ---------- helpers ---------- */
 const initials = n => n.split(" ").filter(Boolean).map(w => w[0].toUpperCase()).filter((_, k, a) => k === 0 || k === a.length - 1).join("").slice(0, 2);
 function phoneOf(c){ if (c.phone) return c.phone; const i = Math.max(0, CUSTOMERS.indexOf(c)); return "+31 6 " + String(12345678 + i * 1111).replace(/(\d{2})(\d{3})(\d{3})/, "$1 $2 $3"); }
-const waLink = (c, text) => "https://wa.me/" + phoneOf(c).replace(/\D/g, "") + "?text=" + encodeURIComponent(text);
+
+/* ---------- conversations: email and Telegram only, in one thread per customer, inside the order and the customer card.
+   Every message carries where it came from. The automatic emails (order received, paid, on the way…) sit in the thread as small notes.
+   Demo: kept on this phone (d01.chats); a customer answers a few seconds after your first message. The real admin sends by SMTP and the bot. ---------- */
+var CV = { open: false, i: null, oid: null, ch: "email" }, CHATS;
+const CHAT_KEY = "d01.chats";
+const CHAT_IC = '<svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>';
+const CH_SVG = { email: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6 8.5-6"/></svg>', tg: '<svg viewBox="0 0 24 24"><path d="M21 4L3 11.2l6.2 2.3L11.5 20l3.2-4.2 4.8 3.4z"/><path d="M9.2 13.5L21 4"/></svg>' };
+const CH_NAME = { email: "Email", tg: "Telegram" };
+const chBadge = ch => `<span class="chb ${ch}">${CH_SVG[ch]}${CH_NAME[ch]}</span>`;
+const ciOf = c => CUSTOMERS.indexOf(c);
+const emailOf = i => CUSTOMERS[i][0].split(" ")[0].toLowerCase() + "@gmail.com";
+const tgOf = i => i % 4 === 3 ? null : "@" + CUSTOMERS[i][0].toLowerCase().replace(/[^a-z ]/g, "").split(" ").filter(Boolean).map((w, k, a) => k === 0 ? w : k === a.length - 1 ? w[0] : "").join("_").replace(/_+/g, "_");
+const amsHM = ms => { const n = amsParts(ms); return n.hour + ":" + n.minute; };
+const ordersOf = i => ORDERS.filter(o => o.c === CUSTOMERS[i]);
+function chatData(){
+  if (CHATS) return CHATS;
+  try { const d = JSON.parse(localStorage.getItem(CHAT_KEY)); if (d && d.v === 1) return CHATS = d; } catch {}
+  const now = Date.now(), m = min => now - min * 6e4, by = {};
+  const add = (i, dir, ch, min, t, x = {}) => (by[i] = by[i] || []).push({ id: "s" + i + "_" + (by[i].length), dir, ch, at: m(min), t, ...x });
+  add(0, "in", "email", 1500, "Hi! Is the Navy Tote real leather? And does a 14\" laptop fit in it?", { sj: "Question about the Navy Tote" });
+  add(0, "out", "email", 1440, "Hi Sanne! Yes, it’s smooth full-grain leather, and a 14\" laptop fits easily (there’s a padded sleeve inside). Want me to keep one for you?", { sj: "Re: Question about the Navy Tote" });
+  add(0, "in", "email", 300, "Great, just ordered it 😊 Thanks for the quick answer!", { sj: "Re: Question about the Navy Tote" });
+  add(1, "in", "email", 170, "Hello, could you bring my order to my office instead? Grote Markt 1, 3rd floor. Same time is fine.", { sj: "Order #1058 address", u: 1 });
+  add(2, "in", "tg", 26, "Hi! Can I pay the Tikkie a bit later tonight? I’m at work until 18:00 🙏", { u: 1 });
+  add(9, "in", "tg", 11, "Sorry!! I was at the door 2 min too late 😩 Can you come back tomorrow after 17:00?", { u: 1 });
+  add(4, "out", "tg", 2900, "Hi Emma, thanks for your first order! Here’s a little tip: the Cream Clutch also comes in sand next week ✨");
+  add(4, "in", "tg", 2880, "Ooh nice, let me know when it’s in!");
+  return CHATS = { v: 1, by };
+}
+function chatSave(){ try { localStorage.setItem(CHAT_KEY, JSON.stringify(CHATS)); } catch {} }
+/* the automatic emails for this customer's orders, from the order's state (the real admin reads them from the message log) */
+function autoMsgs(i){
+  const t0 = isoDay(amsDate(0)), out = [];
+  ordersOf(i).forEach(o => { const now = Date.now(), tg = !!tgOf(i); let at = amsAt(t0, o.at.padStart(5, "0")); if (at > now - 18e5) at -= 864e5;   // demo times: always in the past
+    const push = (min, t, ch = "email") => { const x = at + min * 6e4; out.push({ id: "a" + o.id + t, auto: 1, ch, at: x, t, oid: o.id }); };
+    push(0, `Order received #${o.id}`);
+    if (!o.paid) push(1, `${o.method} payment link · ${eur(o.total)}`);
+    else push(2, `Payment confirmed · invoice #${o.id}`);
+    if (["out", "done", "fail"].includes(o.st)) push(Math.max(5, Math.round((now - at) / 6e4) - 50), "Out for delivery · ETA in the order page", tg ? "tg" : "email");
+    if (o.st === "done") push(Math.max(6, Math.round((now - at) / 6e4) - 20), "Delivered ✓", tg ? "tg" : "email");
+    if (o.st === "fail") push(Math.max(6, Math.round((now - at) / 6e4) - 15), "We missed you · link to pick a new time", tg ? "tg" : "email"); });
+  return out;
+}
+const thread = i => [...(chatData().by[i] || []), ...autoMsgs(i)].sort((a, b) => a.at - b.at);
+const unreadOf = i => i < 0 ? 0 : (chatData().by[i] || []).filter(m => m.u).length;
+const unreadAll = () => Object.keys(chatData().by).reduce((s, i) => s + unreadOf(+i), 0);
+function convList(){
+  return Object.keys(chatData().by).map(Number).map(i => { const real = chatData().by[i]; return { i, last: real[real.length - 1], unread: unreadOf(i) }; })
+    .filter(x => x.last).sort((a, b) => (b.unread > 0) - (a.unread > 0) || b.last.at - a.last.at);
+}
+const whenOf = ms => { const d = isoDay(new Date(Date.UTC(+amsParts(ms).year, amsParts(ms).month - 1, +amsParts(ms).day))), t = isoDay(amsDate(0)), y = isoDay(amsDate(-1));
+  return d === t ? amsHM(ms) : d === y ? "Yesterday" : new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short" }); };
+/* the last messages, shown in the order and the customer card; tapping opens the chat */
+function chatPreview(i, oid){
+  const real = (chatData().by[i] || []).slice(-2), u = unreadOf(i), f = CUSTOMERS[i][0].split(" ")[0];
+  return `<div class="mono" style="margin:18px 0 8px">Messages${u ? `<span class="cv-unr">${u} new</span>` : ""}</div>
+    <button class="cv-prev" onclick="openChat(${i}, ${oid || "null"})">
+      ${real.length ? real.map(m => `<div class="cv-pm ${m.dir === "in" ? "rx" : "tx"}${m.u ? " u" : ""}"><span>${chBadge(m.ch)}<span class="who">${m.dir === "out" ? "You" : esc(f)}</span></span><time>${whenOf(m.at)}</time><p>${esc(m.t)}</p></div>`).join("")
+        : `<div class="cv-none">No messages yet. Automatic emails about orders show up in the chat too.</div>`}
+      <div class="cv-pw"><span>${u ? "Reply to " + esc(f) + "…" : "Write to " + esc(f) + "…"}</span>${u ? `<em>${u}</em>` : ""}<b>Open chat</b></div>
+    </button>`;
+}
+/* ready-made texts, picked by the order's state */
+function chatTemplates(i, oid){
+  const f = CUSTOMERS[i][0].split(" ")[0], o = oid ? ORDERS.find(x => x.id === oid) : ordersOf(i).find(x => !["done", "cancelled"].includes(x.st)), list = [];
+  if (o && !o.paid) list.push(["pay", "Payment reminder", `Hi ${f}! A small reminder about the ${o.method} for order #${o.id} (${eur(o.total)}). Once it’s paid, we’ll bring it ${/tomorrow/i.test(o.win) ? "tomorrow" : "tonight"}.`]);
+  if (o && o.st === "fail") list.push(["miss", "Pick a new time", `Hi ${f}, sorry we missed you with order #${o.id}! When suits you? I can come tomorrow between 15:00 and 18:00.`]);
+  if (o && ["paid", "packing", "out"].includes(o.st)) list.push(["way", "On my way", `Hi ${f}, I’m on my way with order #${o.id}. See you in about 10 minutes!`]);
+  if (o && o.st === "out") list.push(["door", "At the door", `Hi ${f}, I’m at your door with order #${o.id} 🙂`]);
+  list.push(["ok", "Sure, no problem", `Sure, no problem ${f}! 👍`], ["thx", "Thank you", `Thank you so much, ${f}! Enjoy it ✨`]);
+  return list;
+}
+function openChat(i, oid, pre){
+  if (i < 0 || !CUSTOMERS[i]) return;
+  const c = CUSTOMERS[i], f = c[0].split(" ")[0], tg = tgOf(i), real = chatData().by[i] || [];
+  const lastIn = [...real].reverse().find(m => m.dir === "in");
+  CV.i = i; CV.oid = oid || null; CV.ch = lastIn ? lastIn.ch : tg ? "tg" : "email";
+  if (!tg) CV.ch = "email";
+  $("cvAv").textContent = initials(c[0]); $("cvName").textContent = c[0];
+  $("cvOn").innerHTML = chBadge("email") + (tg ? chBadge("tg") : "");
+  const o = CV.oid ? ORDERS.find(x => x.id === CV.oid) : null;
+  $("cvCtx").hidden = !o;
+  if (o) $("cvCtx").innerHTML = `<span><b>#${o.id}</b> · ${eur(o.total)} · ${esc(o.win)}</span><span class="st ${o.st}">${STATUS[o.st]}</span>`;
+  const tpl = typeof pre === "object" && pre ? pre.tpl : null, text = typeof pre === "string" ? pre : "";
+  $("cvT").value = text;
+  if (tpl) { const x = chatTemplates(i, CV.oid).find(t => t[0] === tpl); if (x) $("cvT").value = x[2]; }
+  const subj = [...real].reverse().find(m => m.sj);
+  $("cvSj").value = subj ? (subj.sj.startsWith("Re: ") ? subj.sj : "Re: " + subj.sj) : o ? `Your order #${o.id}` : "Drop 01";
+  real.forEach(m => delete m.u); chatSave();
+  if (!CV.open) { CV.open = true; try { history.pushState({ chat: 1 }, ""); } catch {} }
+  $("chat").hidden = false; document.documentElement.classList.add("locked");
+  drawChat(); fitT(); setTimeout(() => { if (text || tpl) $("cvT").focus(); }, 60);
+  refresh();
+}
+function drawChat(){
+  const i = CV.i, f = CUSTOMERS[i][0].split(" ")[0], tg = tgOf(i); let day = "", html = "";
+  thread(i).forEach(m => { const d = whenOf(m.at).includes(":") ? "Today" : whenOf(m.at);
+    if (d !== day) { day = d; html += `<div class="cv-day">${d}</div>`; }
+    if (m.auto) html += `<div class="cv-auto">${chBadge(m.ch)}<b>${esc(m.t)}</b><span>${amsHM(m.at)}</span></div>`;
+    else html += `<div class="cv-m ${m.dir === "in" ? "rx" : "tx"} ${m.ch}">${m.ch === "email" && m.sj ? `<span class="sj">${esc(m.sj)}</span>` : ""}${esc(m.t)}<footer>${chBadge(m.ch)}<span>${amsHM(m.at)}${m.dir === "out" ? " · Sent" : ""}</span></footer></div>`; });
+  if (CV.typing) html += `<div class="cv-typing">${esc(f)} is typing…</div>`;
+  $("cvList").innerHTML = html || `<div class="cv-day">No messages yet</div>`;
+  $("cvTpl").innerHTML = chatTemplates(i, CV.oid).map(([k, l]) => `<button data-t="${k}">${l}</button>`).join("");
+  $("cvChs").innerHTML = `<span>Send by</span><button class="tg" data-ch="tg" aria-pressed="${CV.ch === "tg"}" ${tg ? "" : "disabled"}>${CH_SVG.tg}Telegram</button><button class="email" data-ch="email" aria-pressed="${CV.ch === "email"}">${CH_SVG.email}Email</button>
+    <small>${CV.ch === "tg" ? esc(tg) : tg ? esc(emailOf(i)) : "Not on Telegram yet"}</small>`;
+  $("cvSj").hidden = CV.ch !== "email";
+  $("cvT").placeholder = CV.ch === "tg" ? "Message on Telegram" : "Write an email to " + f;
+  $("cvSend").disabled = !$("cvT").value.trim();
+  $("cvList").scrollTop = $("cvList").scrollHeight;
+}
+const fitT = () => { const t = $("cvT"); t.style.height = "auto"; t.style.height = Math.min(140, t.scrollHeight) + "px"; $("cvSend").disabled = !t.value.trim(); };
+$("cvT").oninput = fitT;
+$("cvT").onkeydown = e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("cvSend").click(); } };
+$("cvTpl").onclick = e => { const b = e.target.closest("[data-t]"); if (!b) return; const x = chatTemplates(CV.i, CV.oid).find(t => t[0] === b.dataset.t); $("cvT").value = x[2]; fitT(); $("cvT").focus(); };
+$("cvChs").onclick = e => { const b = e.target.closest("[data-ch]"); if (!b || b.disabled) return; CV.ch = b.dataset.ch; const v = $("cvT").value; drawChat(); $("cvT").value = v; fitT(); };
+$("cvSend").onclick = () => {
+  const t = $("cvT").value.trim(), i = CV.i; if (!t) return;
+  const by = chatData().by; by[i] = by[i] || [];
+  by[i].push({ id: "m" + Date.now().toString(36), dir: "out", ch: CV.ch, at: Date.now(), t, ...(CV.ch === "email" ? { sj: $("cvSj").value.trim() || "Drop 01" } : {}) });
+  chatSave(); $("cvT").value = ""; fitT(); drawChat(); toast(CV.ch === "tg" ? "Sent on Telegram ✓" : "Email sent ✓");
+  // demo only: the customer answers once, on the same channel
+  if (!CV.replied) CV.replied = {};
+  if (!CV.replied[i]) { CV.replied[i] = 1; const ch = CV.ch, f = CUSTOMERS[i][0].split(" ")[0];
+    setTimeout(() => { if (CV.open && CV.i === i) { CV.typing = true; drawChat(); } }, 1500);
+    setTimeout(() => { CV.typing = false; const here = CV.open && CV.i === i;
+      by[i].push({ id: "r" + Date.now().toString(36), dir: "in", ch, at: Date.now(), t: ["Perfect, thank you! 🙏", "Great, see you then!", "Thanks a lot 😊"][i % 3], ...(here ? {} : { u: 1 }), ...(ch === "email" ? { sj: "Re: " + ($("cvSj").value || "Drop 01").replace(/^Re: /, "") } : {}) });
+      chatSave(); if (here) drawChat(); else toast(`${f} replied on ${CH_NAME[ch]}`); refresh(); }, 4500); }
+};
+function hideChat(){ CV.open = false; CV.typing = false; $("chat").hidden = true; if (!sheetOpen) document.documentElement.classList.remove("locked");
+  // the card underneath shows the new messages
+  const b = $("sheetBody"); if (sheetOpen && b) { if (b.querySelector(".ib-list")) openInbox(); else if (CV.oid && b.querySelector(".cv-prev")) openOrder(CV.oid); else if (b.querySelector(".cv-prev")) openCustomer(CV.i); } }
+function closeChat(){ if (!CV.open) return; if (history.state && history.state.chat) history.back(); else hideChat(); }
+$("cvX").onclick = closeChat;
+$("cvWho").onclick = () => { const i = CV.i; closeChat(); setTimeout(() => openCustomer(i), 80); };
+$("cvCtx").onclick = () => { const id = CV.oid; closeChat(); setTimeout(() => openOrder(id), 80); };
+/* all conversations (More → Messages), unread first */
+function openInbox(){
+  const list = convList();
+  sheet(`<div class="mr"><h2>Messages</h2><p class="sub" style="margin:6px 0 0">Email and Telegram in one place. Customers find Telegram on their order page.</p>
+    <div class="card ib-list" style="margin-top:14px;padding:0 14px">${list.length ? list.map(x => { const c = CUSTOMERS[x.i];
+      return `<button class="ib-r${x.unread ? " u" : ""}" data-chat="${x.i}"><span class="av">${initials(c[0])}</span><span style="min-width:0"><b>${esc(c[0])}</b><p>${x.last.dir === "out" ? "You: " : ""}${esc(x.last.t)}</p></span><aside><span>${whenOf(x.last.at)}</span>${chBadge(x.last.ch)}${x.unread ? "<i></i>" : ""}</aside></button>`; }).join("") : `<div class="cv-none">No messages yet.</div>`}</div></div>`);
+  $("sheetBody").querySelectorAll("[data-chat]").forEach(b => b.onclick = () => openChat(+b.dataset.chat));
+}
 const mapsLink = c => "https://www.google.com/maps/dir/?api=1&travelmode=bicycling&destination=" + encodeURIComponent(`${c[1]}, ${c[2]} Groningen`);
 function openRouteMaps(){
   const left = STOPS.filter(s => !s[2]).map(s => ORDERS.find(o => o.id === s[0]).c);
@@ -1495,7 +1732,7 @@ function orderNext(id){
   const o = ORDERS.find(x => x.id === id);
   if (o.st === "new" && !o.paid) { o.paid = true; o.st = "paid"; toast("Marked as paid ✓"); }
   else if (o.st === "new" || o.st === "paid") { o.st = "packing"; toast("Packing started ✓"); }
-  else if (o.st === "packing") { o.st = "out"; toast("Out for delivery · customer gets a WhatsApp ✓"); }
+  else if (o.st === "packing") { o.st = "out"; toast("Out for delivery · customer gets a message ✓"); }
   else if (o.st === "out") { o.st = "done"; o.paid = true; const st = STOPS.find(s => s[0] === id); if (st) st[2] = true; toast("Delivered ✓"); }
   else if (o.st === "fail") return reschedule(id);
   else if (o.st === "cancelled") { o.st = o.paid ? "paid" : "new"; toast("Order restored"); }
@@ -1517,16 +1754,16 @@ function cancelOrder(id){
   $("cxGo").onclick = () => { o.items.forEach(([p, q]) => p.stock += q); o.st = "cancelled"; refresh(); closeSheet(); toast(`Order #${id} cancelled`); };
 }
 
-/* ---------- new order (WhatsApp, Instagram, phone, in person) ---------- */
+/* ---------- new order (Telegram, email, Instagram, phone, in person) ---------- */
 const WINDOWS = ["Today 18:00–21:00", "Tomorrow 12:00–15:00", "Tomorrow 15:00–18:00", "Tomorrow 18:00–21:00"];
 function newOrder(ci){
-  const N = { ch: "WhatsApp", cust: ci == null ? null : CUSTOMERS[ci], fresh: false, qty: {}, win: 0, pay: "Tikkie" };
+  const N = { ch: "Telegram", cust: ci == null ? null : CUSTOMERS[ci], fresh: false, qty: {}, win: 0, pay: "Tikkie" };
   const draw = () => {
     const lines = PRODUCTS.filter(p => N.qty[p.id]), sub = lines.reduce((s, p) => s + p.price * N.qty[p.id], 0);
     const zone = N.cust ? N.cust[3] : N.fresh ? zoneOf($("ncPc") ? $("ncPc").value : "") : "", fee = N.cust || N.fresh ? feeFor(sub, zone) : 0;
     const keep = N.fresh && $("ncName") ? { n: $("ncName").value, ph: $("ncPh").value, st: $("ncSt").value, pc: $("ncPc").value } : null;
     sheet(`<h2 style="margin:0 0 2px;font-size:22px">New order</h2><div class="sub">For orders that come in by message or phone.</div>
-      <div class="fl"><span>Where did it come from?</span><div class="chips in-sheet" id="noCh">${["WhatsApp", "Instagram", "Phone", "In person"].map(c => `<button class="chip" aria-pressed="${c === N.ch}">${c}</button>`).join("")}</div></div>
+      <div class="fl"><span>Where did it come from?</span><div class="chips in-sheet" id="noCh">${["Telegram", "Email", "Instagram", "Phone", "In person"].map(c => `<button class="chip" aria-pressed="${c === N.ch}">${c}</button>`).join("")}</div></div>
       <div class="fl"><span>Customer</span>${N.cust ? `<div class="pick"><div class="av">${initials(N.cust[0])}</div><div style="flex:1">${esc(N.cust[0])}<small>${esc(N.cust[1])} · ${esc(N.cust[3])}</small></div><button class="btn sm ghost" id="noChg">Change</button></div>`
         : N.fresh ? `<div class="two"><input class="in" id="ncName" placeholder="Name" autocomplete="off"><input class="in" id="ncPh" placeholder="06 1234 5678" inputmode="tel"></div>
             <div class="two"><input class="in" id="ncSt" placeholder="Street and number"><input class="in" id="ncPc" placeholder="Postcode" maxlength="7"></div><button class="link" id="noOld" style="text-align:left;padding-top:4px">Pick an existing customer instead</button>`
@@ -1799,8 +2036,8 @@ function sendDiscount(i){
   const draw = () => sheet(`<h2 style="margin:0 0 2px;font-size:22px">Discount for ${esc(c[0].split(" ")[0])}</h2><div class="sub">A one-time code for their next order.</div>
     <div class="fl"><span>How much?</span><div class="chips in-sheet" id="dcP">${[5, 10, 15, 20].map(v => `<button class="chip" data-v="${v}" aria-pressed="${v === pct}">${v}% off</button>`).join("")}</div></div>
     <div class="sumbox" style="text-align:center"><div class="mono">Code</div><div style="font-family:var(--f-m);font-size:26px;font-weight:600;margin-top:4px">${code}</div></div>
-    <a class="btn go" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" id="dcGo" href="${waLink(c, `Hi ${c[0].split(" ")[0]}! Here’s ${pct}% off your next order: ${code} 🎁`)}">Send by WhatsApp</a>`);
-  const wire = () => { $("dcP").querySelectorAll(".chip").forEach(b => b.onclick = () => { pct = +b.dataset.v; draw(); wire(); }); $("dcGo").onclick = () => setTimeout(() => { closeSheet(); toast("Code " + code + " ready"); }, 300); };
+    <button class="btn go" id="dcGo">Write the message ›</button>`);
+  const wire = () => { $("dcP").querySelectorAll(".chip").forEach(b => b.onclick = () => { pct = +b.dataset.v; draw(); wire(); }); $("dcGo").onclick = () => openChat(i, null, `Hi ${c[0].split(" ")[0]}! Here’s ${pct}% off your next order: ${code} 🎁 Just type it at checkout.`); };
   draw(); wire();
 }
 
