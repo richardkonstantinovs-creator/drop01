@@ -1001,6 +1001,58 @@ button.pm-shelf.none{border:1.5px dashed var(--line2)}
 .lmap .leaflet-popup-content-wrapper{border-radius:16px;background:#0C0C10}
 .lmap .leaflet-popup-tip{background:#0C0C10}
 .stop.hl{background:rgba(255,231,163,.05);border-radius:14px}
+
+/* ===================== chat v2: calmer, simpler ===================== */
+.cv{background:#060608}
+.cv::before{background:radial-gradient(90% 40% at 50% 0,rgba(255,240,214,.05),transparent 70%)}
+.cv-h{padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;border-bottom:0;background:rgba(6,6,8,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.cv-h::after{opacity:0}
+.cv-x{border:0;background:none;font-size:30px;width:36px}
+.cv-who .av{width:38px;height:38px;font-size:14px}
+.cv-who b{font-size:16.5px}
+.cv-who small{display:block;margin-top:2px;font-size:12px;color:var(--ink3)}
+.cv-who small i{font-style:normal;color:var(--c)}
+.cv-ctx{margin:2px 12px 0;padding:8px 12px;border-radius:12px;font-size:12.5px;color:var(--ink2);background:rgba(255,255,255,.035);border-color:transparent}
+.cv-ctx .st{transform:scale(.9);transform-origin:right}
+.cv-list{gap:2px;padding:10px 14px 18px}
+.cv-day{margin:18px 0 8px;font-family:var(--f-s);font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--ink3)}
+.cv-sys{align-self:center;max-width:88%;margin:6px 0;font-size:11.5px;color:var(--ink3);text-align:center;line-height:1.4}
+.cv-sys svg{width:11px;height:11px;vertical-align:-1px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cv-sw{align-self:center;display:inline-flex;align-items:center;gap:6px;margin:12px 0 6px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.cv-sw svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cv-m{max-width:80%;padding:9px 13px;border-radius:20px;font-size:15px;line-height:1.38;box-shadow:none!important;border:0!important}
+.cv-m.rx{background:#17171C;border-bottom-left-radius:20px}
+.cv-m.tx{background:#F3EEE4;color:#121216;border-bottom-right-radius:20px}
+.cv-m.rx.last{border-bottom-left-radius:6px}
+.cv-m.tx.last{border-bottom-right-radius:6px}
+.cv-m.first{margin-top:8px}
+.cv-m .sj{font-size:12px;font-weight:600;opacity:.55;margin-bottom:2px}
+.cv-tm{font-size:10.5px;color:var(--ink3);margin:3px 6px 6px}
+.cv-tm.rx{align-self:flex-start}.cv-tm.tx{align-self:flex-end}
+.cv-typing{margin-top:6px;padding:10px 14px;border-radius:20px;background:#17171C;display:inline-flex;gap:4px}
+.cv-typing i{width:6px;height:6px;border-radius:50%;background:var(--ink3);animation:tdot 1.2s infinite}
+.cv-typing i:nth-child(2){animation-delay:.15s}.cv-typing i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.cv-empty{margin:auto;text-align:center;padding:30px 20px;color:var(--ink3);font-size:14px}
+.cv-empty .av{width:64px;height:64px;font-size:22px;margin:0 auto 14px}
+.cv-empty b{display:block;color:var(--ink);font-family:var(--f-s);font-size:17px;font-weight:600;margin-bottom:4px}
+.cv-f{padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px));border-top:0;background:linear-gradient(to bottom,rgba(6,6,8,0),#060608 20%)}
+.cv-f.typing .cv-tpl{display:none}
+.cv-tpl{margin:0 -10px 8px;padding:2px 10px}
+.cv-tpl button{background:none;border-color:var(--line2);color:var(--ink2);font-size:13px;padding:8px 13px}
+.cv-sjr{display:flex;align-items:center;gap:8px;margin:0 4px 8px;padding:0 4px;font-size:12px;color:var(--ink3)}
+.cv-sjr[hidden]{display:none}
+.cv-sjr input{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line2);background:none;color:var(--ink);font-size:13.5px;padding:6px 0;outline:none}
+.cv-in{align-items:flex-end;gap:6px;padding:4px;border-radius:26px;background:#141418;border:1px solid var(--line2)}
+.cv-in textarea{border:0;background:none;padding:10px 4px;font-size:16px}
+.cv-in textarea:focus{border:0}
+.cv-chb{width:40px;height:40px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:0;position:relative}
+.cv-chb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cv-chb.sw::after{content:"";position:absolute;right:1px;bottom:1px;width:11px;height:11px;border-radius:50%;background:#141418 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5h6M7 2.5l2 2-2 2M9 7.5H3M5 9.5l-2-2 2-2' fill='none' stroke='%23999' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/9px no-repeat}
+.cv-send{width:40px;height:40px;box-shadow:none;transition:transform .15s,opacity .15s}
+.cv-send:disabled{opacity:.18}
+.cv-send:not(:disabled):active{transform:scale(.9)}
+body:has(#chat:not([hidden])) .toast{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1147,11 +1199,10 @@ button.pm-shelf.none{border:1.5px dashed var(--line2)}
   <header class="cv-h"><button class="cv-x" id="cvX" aria-label="Back">‹</button><button class="cv-who" id="cvWho"><span class="av" id="cvAv"></span><span style="min-width:0"><b id="cvName"></b><small id="cvOn"></small></span></button></header>
   <button class="cv-ctx" id="cvCtx" hidden></button>
   <div class="cv-list" id="cvList"></div>
-  <footer class="cv-f">
+  <footer class="cv-f" id="cvF">
     <div class="cv-tpl" id="cvTpl"></div>
-    <div class="cv-chs" id="cvChs"></div>
-    <input class="cv-sj" id="cvSj" maxlength="120" aria-label="Email subject" hidden>
-    <div class="cv-in"><textarea id="cvT" rows="1" aria-label="Message"></textarea><button class="cv-send" id="cvSend" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>
+    <label class="cv-sjr" id="cvSjr" hidden><span>Subject</span><input id="cvSj" maxlength="120" aria-label="Email subject"></label>
+    <div class="cv-in"><button class="cv-chb" id="cvCh" aria-label="Switch channel"></button><textarea id="cvT" rows="1" aria-label="Message"></textarea><button class="cv-send" id="cvSend" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
   </footer>
 </div>
 <div class="pm" id="sr" hidden role="dialog" aria-modal="true" aria-label="Stock room"></div>
@@ -2299,26 +2350,39 @@ function openChat(i, oid, pre){
   refresh();
 }
 function drawChat(){
-  const i = CV.i, f = CUSTOMERS[i][0].split(" ")[0], tg = tgOf(i); let day = "", html = "";
-  thread(i).forEach(m => { const d = whenOf(m.at).includes(":") ? "Today" : whenOf(m.at);
+  const i = CV.i, c = CUSTOMERS[i], f = c[0].split(" ")[0], tg = tgOf(i), list = thread(i), real = list.filter(m => !m.auto); let day = "", html = "", lastCh = null, lastSj = null;
+  const C = { tg: "#7CCBFF", email: "#FFE7A3" }, mini = ch => CH_SVG[ch];
+  $("cvOn").innerHTML = `<i style="--c:${C[CV.ch]}">${CH_NAME[CV.ch]}</i> · ${esc(CV.ch === "tg" ? tg : emailOf(i) || "no email yet")}`;
+  list.forEach((m, k) => { const d = whenOf(m.at).includes(":") ? "Today" : whenOf(m.at);
     if (d !== day) { day = d; html += `<div class="cv-day">${d}</div>`; }
-    if (m.auto) html += `<div class="cv-auto">${chBadge(m.ch)}<b>${esc(m.t)}</b><span>${amsHM(m.at)}</span></div>`;
-    else html += `<div class="cv-m ${m.dir === "in" ? "rx" : "tx"} ${m.ch}">${m.ch === "email" && m.sj ? `<span class="sj">${esc(m.sj)}</span>` : ""}${esc(m.t)}<footer>${chBadge(m.ch)}<span>${amsHM(m.at)}${m.dir === "out" ? " · Sent" : ""}</span></footer></div>`; });
-  if (CV.typing) html += `<div class="cv-typing">${esc(f)} is typing…</div>`;
-  $("cvList").innerHTML = html || `<div class="cv-day">No messages yet</div>`;
+    if (m.auto) { html += `<div class="cv-sys">${mini(m.ch)}${esc(m.t)} · ${amsHM(m.at)}</div>`; return; }
+    // a quiet note when the conversation moves to another channel (and at the start)
+    if (m.ch !== lastCh) { html += `<div class="cv-sw" style="--c:${C[m.ch]}">${mini(m.ch)}${CH_NAME[m.ch]}</div>`; lastCh = m.ch; }
+    const prev = list[k - 1], next = list[k + 1], same = x => x && !x.auto && x.dir === m.dir && x.ch === m.ch && Math.abs(x.at - m.at) < 5 * 6e4;
+    const first = !same(prev), last = !same(next), cls = m.dir === "in" ? "rx" : "tx";
+    const sj = m.ch === "email" && m.sj && m.sj.replace(/^Re: /, "") !== (lastSj || "").replace(/^Re: /, "") ? m.sj : ""; if (m.ch === "email" && m.sj) lastSj = m.sj;
+    html += `<div class="cv-m ${cls}${first ? " first" : ""}${last ? " last" : ""}">${sj ? `<span class="sj">${esc(sj)}</span>` : ""}${esc(m.t)}</div>`;
+    if (last) html += `<div class="cv-tm ${cls}">${amsHM(m.at)}${m.dir === "out" ? " · Sent" : ""}</div>`; });
+  if (CV.typing) html += `<div class="cv-typing" aria-label="${esc(f)} is typing"><i></i><i></i><i></i></div>`;
+  if (!real.length) html += `<div class="cv-empty"><div class="av">${initials(c[0])}</div><b>Say hi to ${esc(f)}</b>${tg ? "They’re on Telegram, so it arrives right away." : "This goes by email."}</div>`;
+  $("cvList").innerHTML = html;
   $("cvTpl").innerHTML = chatTemplates(i, CV.oid).map(([k, l]) => `<button data-t="${k}">${l}</button>`).join("");
-  $("cvChs").innerHTML = `<span>Send by</span><button class="tg" data-ch="tg" aria-pressed="${CV.ch === "tg"}" ${tg ? "" : "disabled"}>${CH_SVG.tg}Telegram</button><button class="email" data-ch="email" aria-pressed="${CV.ch === "email"}">${CH_SVG.email}Email</button>
-    <small>${CV.ch === "tg" ? esc(tg) : tg ? esc(emailOf(i)) : "Not on Telegram yet"}</small>`;
-  $("cvSj").hidden = CV.ch !== "email";
-  $("cvT").placeholder = CV.ch === "tg" ? "Message on Telegram" : "Write an email to " + f;
+  const ch = $("cvCh"); ch.style.setProperty("--c", C[CV.ch]); ch.innerHTML = CH_SVG[CV.ch]; ch.classList.toggle("sw", !!tg);
+  ch.ariaLabel = tg ? `Sending by ${CH_NAME[CV.ch]} · tap to switch` : "Sending by email";
+  $("cvSjr").hidden = CV.ch !== "email";
+  $("cvT").placeholder = CV.ch === "tg" ? "Message" : "Email to " + f;
+  $("cvF").classList.toggle("typing", !!$("cvT").value.trim());
   $("cvSend").disabled = !$("cvT").value.trim();
   $("cvList").scrollTop = $("cvList").scrollHeight;
 }
-const fitT = () => { const t = $("cvT"); t.style.height = "auto"; t.style.height = Math.min(140, t.scrollHeight) + "px"; $("cvSend").disabled = !t.value.trim(); };
+
+const fitT = () => { const t = $("cvT"); t.style.height = "auto"; t.style.height = Math.min(140, t.scrollHeight) + "px"; $("cvSend").disabled = !t.value.trim(); $("cvF").classList.toggle("typing", !!t.value.trim()); };
 $("cvT").oninput = fitT;
 $("cvT").onkeydown = e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("cvSend").click(); } };
 $("cvTpl").onclick = e => { const b = e.target.closest("[data-t]"); if (!b) return; const x = chatTemplates(CV.i, CV.oid).find(t => t[0] === b.dataset.t); $("cvT").value = x[2]; fitT(); $("cvT").focus(); };
-$("cvChs").onclick = e => { const b = e.target.closest("[data-ch]"); if (!b || b.disabled) return; CV.ch = b.dataset.ch; const v = $("cvT").value; drawChat(); $("cvT").value = v; fitT(); };
+$("cvCh").onclick = () => { const i = CV.i, tg = tgOf(i);
+  if (!tg) return toast(`${CUSTOMERS[i][0].split(" ")[0]} isn’t on Telegram yet · this goes by email`);
+  CV.ch = CV.ch === "tg" ? "email" : "tg"; const v = $("cvT").value; drawChat(); $("cvT").value = v; fitT(); toast(`Now sending by ${CH_NAME[CV.ch]}`); };
 $("cvSend").onclick = () => {
   const t = $("cvT").value.trim(), i = CV.i; if (!t) return;
   if (CV.ch === "email" && !emailOf(i)) return toast(`No email for ${CUSTOMERS[i][0].split(" ")[0]} yet`);
