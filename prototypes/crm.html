@@ -1101,14 +1101,7 @@ body:has(#chat:not([hidden])) .toast{bottom:auto;top:calc(76px + env(safe-area-i
 .se-ptr svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .se-auto{margin:20px 2px 0;font-size:12.5px;line-height:1.5;color:var(--ink3)}
 /* Email sending setup (More → Email) */
-.ml-st{display:flex;align-items:center;gap:12px;border:1px solid var(--line2);border-radius:16px;padding:14px;background:var(--card)}
-.ml-st > i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ink3)}
-.ml-st.ok{border-color:rgba(91,201,140,.3);background:rgba(91,201,140,.07)}
-.ml-st.ok > i{background:var(--good);box-shadow:0 0 0 4px rgba(91,201,140,.18)}
-.ml-st b{display:block;font-size:15px;word-break:break-all}
-.ml-st small{display:block;font-size:12px;color:var(--ink3);margin-top:2px}
 .ml-f{display:block;margin-top:14px}
-.ml-f > span{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:6px}
 .ml-pw{position:relative}
 .ml-pw .in{padding-right:64px}
 .ml-pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--ink2);font:600 12px var(--f-m,inherit);padding:8px}
@@ -1124,12 +1117,29 @@ body:has(#chat:not([hidden])) .toast{bottom:auto;top:calc(76px + env(safe-area-i
 .ml-adv{margin-top:16px;font-size:13px;color:var(--ink3)}
 .ml-adv summary{cursor:pointer;padding:6px 0}
 .ml-adv .row2{display:grid;grid-template-columns:1fr 96px;gap:8px;margin-top:8px}
-.ml-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.ml-acts .btn{padding:12px}
-.ml-list{margin:14px 0 0;padding:0;list-style:none;font-size:13px;color:var(--ink2)}
-.ml-list li{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
-.ml-list li:first-child{border-top:0}
-.ml-list li::before{content:"✓";color:var(--good);font-weight:700}
+.al-step{border:1px solid var(--line2);border-radius:16px;padding:14px;background:var(--card);margin-bottom:10px}
+.al-step.done{border-color:rgba(91,201,140,.3);background:rgba(91,201,140,.06)}
+.al-step.dim{opacity:.5}
+.al-h{display:flex;align-items:center;gap:12px}
+.al-h > i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--f-m,inherit);font-style:normal;border:1px solid var(--line2);color:var(--ink2)}
+.al-step.done .al-h > i{background:var(--good);border-color:var(--good);color:#06150D}
+.al-h > span{flex:1;min-width:0}
+.al-h b{display:block;font-size:15px}
+.al-h small{display:block;font-size:12px;color:var(--ink3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.al-b .ml-f:first-child{margin-top:12px}
+.al-t{margin-top:10px}
+.al-tg{display:flex;align-items:center;justify-content:center;gap:8px;background:#2AABEE;color:#fff}
+.al-tg svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round}
+.tgp{position:fixed;z-index:200;left:10px;right:10px;top:10px;max-width:420px;margin:0 auto;display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:rgba(38,38,42,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:inherit;box-shadow:0 14px 40px rgba(0,0,0,.5);transform:translateY(-140%);transition:transform .45s cubic-bezier(.2,.9,.2,1.1)}
+.tgp.on{transform:none}
+.tgp-i{flex:none;width:38px;height:38px;border-radius:10px;background:#2AABEE;display:grid;place-items:center}
+.tgp-i svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round}
+.tgp-b{flex:1;min-width:0;font-size:13px;line-height:1.35}
+.tgp-b > *{display:block}
+.tgp-a{display:flex!important;justify-content:space-between;font-size:10.5px;color:rgba(255,255,255,.55);letter-spacing:.04em;margin-bottom:1px}
+.tgp-a b{font-weight:600}
+.tgp-b > span:not(.tgp-a){color:rgba(255,255,255,.85);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tgp-b em{font-style:normal;font-weight:700;color:#7CCBFF;margin-top:4px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1408,7 +1418,7 @@ function openMore(){
     </div><div class="mr-l">
     <button class="mr-r" data-mr="site"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 13h6M7 16h4"/></svg><span>Shop page</span><small>Brand, header, FAQ</small></button>
     <button class="mr-r" data-mr="room"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.5h16M4 15h16M12 4v16"/></svg><span>Stock room</span><small>${srGet().codes.length ? srGet().codes.length + " shelves · count" : "Set up shelves"}</small></button>
-    <button class="mr-r" data-mr="mail"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>Email</span>${mlGet() ? `<small>${esc(mlGet().email)}</small>` : `<em>Set up</em>`}</button>
+    <button class="mr-r" data-mr="mail"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>Email & alerts</span>${mlGet() && alGet() ? `<small>Pings on</small>` : `<em>Set up</em>`}</button>
     <button class="mr-r" data-mr="inbox"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Messages</span>${unreadAll() ? `<em>${unreadAll()} new</em>` : `<small>Email · Telegram</small>`}</button>
     <a class="mr-r" href="shop.html" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></svg><span>Open your shop</span><small>↗</small></a>
     <button class="mr-r" data-mr="add"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add an expense</span><small>Money</small></button>
@@ -1516,67 +1526,84 @@ function openQuick(){
 }
 drawStrip();
 
-/* ---------- Email sending: the owner types the address and its password once; the server settings come from the address.
-   Demo: nothing is sent and the password is never stored; only the address and server are kept on this phone (d01.mail). ---------- */
-const ML_KEY = "d01.mail";
+/* ---------- Email & alerts: 1) connect the shop's mailbox, so customers' emails land in Messages;
+   2) connect the owner's Telegram, so every new message (email or Telegram) pings it with a button that opens that chat here.
+   Demo: nothing is sent and the password is never stored; d01.mail keeps the address, d01.alerts the Telegram link. ---------- */
+const ML_KEY = "d01.mail", AL_KEY = "d01.alerts";
 const mlGet = () => { try { return JSON.parse(localStorage.getItem(ML_KEY)) || null; } catch { return null; } };
+const alGet = () => { try { return JSON.parse(localStorage.getItem(AL_KEY)) || null; } catch { return null; } };
+const alPut = a => { try { a ? localStorage.setItem(AL_KEY, JSON.stringify(a)) : localStorage.removeItem(AL_KEY); } catch {} };
 const ML_PROV = [
-  { re: /^(gmail|googlemail)\.com$/, n: "Gmail", host: "smtp.gmail.com", port: 465, app: true,
-    how: `<b>Gmail needs an app password</b>, not your normal one.<ol><li>Turn on 2-Step Verification in your Google account.</li><li>Open <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Google → App passwords</a>, name it “Shop”.</li><li>Copy the 16 letters here.</li></ol>` },
-  { re: /^(icloud|me|mac)\.com$/, n: "iCloud", host: "smtp.mail.me.com", port: 587, app: true,
-    how: `<b>iCloud needs an app-specific password.</b><ol><li>Open <a href="https://account.apple.com" target="_blank" rel="noopener">Apple Account</a> → Sign-In and Security → App-Specific Passwords.</li><li>Make one called “Shop” and paste it here.</li></ol>` },
-  { re: /^(yahoo|ymail)\.[a-z.]+$/, n: "Yahoo", host: "smtp.mail.yahoo.com", port: 465, app: true,
-    how: `<b>Yahoo needs an app password.</b> Yahoo account → Account security → Generate app password.` },
-  { re: /^(outlook|hotmail|live|msn)\.[a-z.]+$/, n: "Outlook", host: "smtp-mail.outlook.com", port: 587, app: false, warn: true,
-    how: `<b>Outlook often blocks shops from sending.</b> It may work, but an address on your own domain (e.g. <b>shop@yourshop.nl</b>) is far more reliable.` },
+  { re: /^(gmail|googlemail)\.com$/, n: "Gmail", host: "imap.gmail.com", port: 993, app: true,
+    how: `Gmail needs an <b>app password</b>: turn on 2-Step Verification, then <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">make one here</a> and paste the 16 letters.` },
+  { re: /^(icloud|me|mac)\.com$/, n: "iCloud", host: "imap.mail.me.com", port: 993, app: true,
+    how: `iCloud needs an <b>app-specific password</b>: <a href="https://account.apple.com" target="_blank" rel="noopener">Apple Account</a> → Sign-In and Security.` },
+  { re: /^(yahoo|ymail)\.[a-z.]+$/, n: "Yahoo", host: "imap.mail.yahoo.com", port: 993, app: true,
+    how: `Yahoo needs an <b>app password</b>: Account security → Generate app password.` },
+  { re: /^(outlook|hotmail|live|msn)\.[a-z.]+$/, n: "Outlook", host: "outlook.office365.com", port: 993, warn: true,
+    how: `Outlook often blocks apps from reading mail. A mailbox on your own domain works best.` },
 ];
 const mlProv = email => { const d = (email.split("@")[1] || "").toLowerCase().trim(); if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) return null;
-  return ML_PROV.find(p => p.re.test(d)) || { n: "Your domain", host: "mail." + d, port: 465, own: true,
-    how: `<b>Best choice.</b> Use the password of this mailbox. Don’t have it yet? GoDaddy → cPanel → <b>Email Accounts</b> → Create, e.g. <b>shop@${esc(d)}</b>.` }; };
+  return ML_PROV.find(p => p.re.test(d)) || { n: "Your domain", host: "mail." + d, port: 993, own: true, how: `Use this mailbox’s password (cPanel → Email Accounts).` }; };
 function openMail(edit){
-  const m = mlGet(), brand = siteGet().brand;
-  if (m && !edit) {
-    sheet(`<h2 class="t">Email</h2><div class="qk">
-      <div class="ml-st ok"><i></i><span><b>${esc(m.email)}</b><small>Connected ${esc(m.at)} · ${esc(m.prov)}</small></span></div>
-      <ul class="ml-list"><li>Customers see “${esc(m.from)}” as the sender</li><li>Order emails, payment links and newsletters go from here</li><li>Customers’ replies land in Messages</li></ul>
-      <div class="ml-acts"><button class="btn ghost" id="mlTest">Send me a test</button><button class="btn ghost" id="mlEdit">Change</button></div>
-      <button class="btn sm ghost" id="mlOff" style="margin-top:18px;color:var(--bad)">Disconnect</button></div>`);
-    $("mlTest").onclick = () => toast("Test email sent to " + m.email);
-    $("mlEdit").onclick = () => openMail(true);
-    $("mlOff").onclick = () => { if (!window.confirm("Disconnect this email?\nThe shop stops sending emails until you connect one again.")) return; localStorage.removeItem(ML_KEY); drawStrip(); openMail(); toast("Email disconnected"); };
-    return;
+  const m = mlGet(), a = alGet();
+  const mailForm = `<label class="ml-f"><input class="in" id="mlE" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="shop@yourshop.nl" value="${esc(m ? m.email : "")}" aria-label="Email address"></label>
+      <div id="mlPv"></div>
+      <label class="ml-f"><div class="ml-pw"><input class="in" id="mlP" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Password" aria-label="Password"><button type="button" id="mlEye">Show</button></div></label>
+      <details class="ml-adv"><summary>Server (filled in for you)</summary><div class="row2"><input class="in" id="mlH" aria-label="Server"><input class="in" id="mlPo" inputmode="numeric" aria-label="Port"></div></details>
+      <div id="mlErr"></div><button class="btn ml-go" id="mlGo" disabled>Connect</button>${m ? `<button class="btn sm ghost" id="mlBack" style="margin-top:8px">Cancel</button>` : ""}`;
+  const mailDone = m && !edit;
+  sheet(`<h2 class="t">Email & alerts</h2><div class="qk al">
+    <p class="hint" style="margin:0 0 14px;font-size:13px">Customers write to your email or Telegram. You get a ping on your phone, tap it, and answer right here.</p>
+    <div class="al-step${mailDone ? " done" : ""}"><div class="al-h"><i>${mailDone ? "✓" : "1"}</i><span><b>Your shop’s email</b><small>${mailDone ? esc(m.email) : "So customers’ emails show up in Messages"}</small></span>${mailDone ? `<button class="btn sm ghost" id="mlEdit">Change</button>` : ""}</div>
+      ${mailDone ? "" : `<div class="al-b">${mailForm}</div>`}</div>
+    <div class="al-step${a ? " done" : ""}${mailDone ? "" : " dim"}"><div class="al-h"><i>${a ? "✓" : "2"}</i><span><b>Ping me on Telegram</b><small>${a ? "Pings go to " + esc(a.who) : "A message from your shop’s bot for every new message"}</small></span>${a ? `<button class="btn sm ghost" id="alOff">Turn off</button>` : ""}</div>
+      <div class="al-b">${a ? `
+        <label class="qk-shop al-t"><span><b>New messages</b><small>Email and Telegram</small></span><input type="checkbox" checked disabled><i></i></label>
+        <label class="qk-shop al-t"><span><b>New orders</b><small>With the total and the time window</small></span><input type="checkbox" id="alOrd" ${a.orders ? "checked" : ""}><i></i></label>
+        <button class="btn ml-go" id="alTest">Send me a test ping</button>`
+      : `<button class="btn ml-go al-tg" id="alGo" ${mailDone ? "" : "disabled"}><svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/></svg>Connect Telegram</button>
+        <p class="hint" style="margin:8px 0 0">Telegram opens, you tap <b>Start</b> — that’s it.</p>`}</div></div></div>`);
+  if (mailDone) $("mlEdit").onclick = () => openMail(true);
+  else {
+    let touched = false;
+    const upd = () => { const e = $("mlE").value.trim(), p = mlProv(e), ok = /^[^\s@]+@[^\s@]+$/.test(e) && p;
+      $("mlPv").innerHTML = ok ? `<div class="ml-pv${p.warn ? " warn" : ""}">${p.how}</div>` : "";
+      $("mlP").placeholder = ok && p.app ? "App password" : "Password";
+      if (ok && !touched) { $("mlH").value = p.host; $("mlPo").value = p.port; }
+      $("mlGo").disabled = !(ok && $("mlP").value.length); };
+    $("mlE").oninput = upd; $("mlP").oninput = upd;
+    $("mlH").oninput = $("mlPo").oninput = () => { touched = true; };
+    $("mlEye").onclick = () => { const p = $("mlP"), on = p.type === "password"; p.type = on ? "text" : "password"; $("mlEye").textContent = on ? "Hide" : "Show"; };
+    if ($("mlBack")) $("mlBack").onclick = () => openMail();
+    upd();
+    $("mlGo").onclick = () => { const e = $("mlE").value.trim(), p = mlProv(e), pw = $("mlP").value.replace(/\s/g, "");
+      $("mlErr").innerHTML = ""; $("mlGo").disabled = true; $("mlGo").textContent = "Checking…";
+      setTimeout(() => {
+        // demo: a password under 8 characters plays the "wrong password" answer the real check gives
+        if (pw.length < 8) { $("mlGo").disabled = false; $("mlGo").textContent = "Try again";
+          $("mlErr").innerHTML = `<div class="ml-err"><b>The password didn’t work.</b> ${p.app ? "Use the app password, not your normal one." : "Check it in cPanel → Email Accounts."}</div>`; return; }
+        try { localStorage.setItem(ML_KEY, JSON.stringify({ email: e, prov: p.n, host: $("mlH").value.trim() || p.host, port: +$("mlPo").value || p.port })); } catch {}
+        openMail(); toast("Email connected · new emails come into Messages"); }, 1000); };
   }
-  sheet(`<h2 class="t">Email</h2><div class="qk">
-    <p class="hint" style="margin:0 0 4px;font-size:13px">The address your shop sends order emails and newsletters from. Set it once — it takes a minute.</p>
-    <label class="ml-f"><span>Email address</span><input class="in" id="mlE" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="shop@yourshop.nl" value="${esc(m ? m.email : "")}"></label>
-    <div id="mlPv"></div>
-    <label class="ml-f"><span id="mlPl">Password</span><div class="ml-pw"><input class="in" id="mlP" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"><button type="button" id="mlEye">Show</button></div></label>
-    <label class="ml-f"><span>Name customers see</span><input class="in" id="mlN" maxlength="60" value="${esc(m ? m.from : brand)}"></label>
-    <details class="ml-adv"><summary>Server settings (filled in for you)</summary><div class="row2"><input class="in" id="mlH" aria-label="Server" placeholder="mail.yourshop.nl"><input class="in" id="mlPo" inputmode="numeric" aria-label="Port"></div></details>
-    <div id="mlErr"></div>
-    <button class="btn ml-go" id="mlGo" disabled>Connect & send a test</button>
-    ${m ? `<button class="btn sm ghost" id="mlBack" style="margin-top:10px">Cancel</button>` : ""}</div>`);
-  let touched = false;
-  const upd = () => { const e = $("mlE").value.trim(), p = mlProv(e), ok = /^[^\s@]+@[^\s@]+$/.test(e) && p;
-    $("mlPv").innerHTML = ok ? `<div class="ml-pv${p.warn ? " warn" : ""}">${p.how}</div>` : "";
-    $("mlPl").textContent = ok && p.app ? "App password" : "Password";
-    if (ok && !touched) { $("mlH").value = p.host; $("mlPo").value = p.port; }
-    $("mlGo").disabled = !(ok && $("mlP").value.length); };
-  $("mlE").oninput = upd; $("mlP").oninput = upd;
-  $("mlH").oninput = $("mlPo").oninput = () => { touched = true; };
-  $("mlEye").onclick = () => { const p = $("mlP"), on = p.type === "password"; p.type = on ? "text" : "password"; $("mlEye").textContent = on ? "Hide" : "Show"; };
-  if ($("mlBack")) $("mlBack").onclick = () => openMail();
-  upd();
-  $("mlGo").onclick = () => { const e = $("mlE").value.trim(), p = mlProv(e), pw = $("mlP").value.replace(/\s/g, "");
-    $("mlErr").innerHTML = ""; $("mlGo").disabled = true; $("mlGo").textContent = "Checking…";
-    setTimeout(() => {
-      // demo: a too-short password plays the "wrong password" answer the real check gives
-      if (pw.length < 8) { $("mlGo").disabled = false; $("mlGo").textContent = "Try again";
-        $("mlErr").innerHTML = `<div class="ml-err"><b>The password didn’t work.</b><br>${p.app ? "Use the app password from the steps above, not your normal password." : "Check it in cPanel → Email Accounts, or reset it there."}</div>`; return; }
-      const now = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-      try { localStorage.setItem(ML_KEY, JSON.stringify({ email: e, from: $("mlN").value.trim() || brand, prov: p.n, host: $("mlH").value.trim() || p.host, port: +$("mlPo").value || p.port, at: now })); } catch {}
-      drawStrip(); openMail(); toast("Connected · test email sent to " + e);
-    }, 1100); };
+  if ($("alGo")) $("alGo").onclick = () => { const b = $("alGo");
+    // real admin: opens t.me/<shop bot>?start=<signed code>; the bot learns this chat when the owner taps Start
+    b.disabled = true; b.innerHTML = "Waiting for you to tap Start…";
+    setTimeout(() => { alPut({ who: "your Telegram", orders: true }); openMail(); toast("Telegram connected · you’ll get a ping for new messages"); }, 1600); };
+  if ($("alOff")) $("alOff").onclick = () => { alPut(null); openMail(); toast("Telegram pings off"); };
+  if ($("alOrd")) $("alOrd").onchange = e => { alPut({ ...alGet(), orders: e.target.checked }); toast(e.target.checked ? "Pings for new orders on" : "Pings for new orders off"); };
+  if ($("alTest")) $("alTest").onclick = () => { closeSheet(); setTimeout(alDemo, 900); };
+}
+/* demo of what happens when a customer writes: the message lands in Messages and Telegram shows a ping; tapping it opens the chat */
+function alDemo(){
+  const i = CUSTOMERS.findIndex((c, k) => k > 4 && c.email), c = CUSTOMERS[i], f = c[0].split(" ")[0];
+  const t = "Hi! Do you still have the Sand Bucket Bag? I’d like to order one for Saturday.";
+  const by = chatData().by; (by[i] = by[i] || []).push({ id: "s" + i + "_" + by[i].length, dir: "in", ch: "email", at: Date.now(), t, sj: "Sand Bucket Bag", u: 1 }); chatSave();
+  try { updateBell(); } catch {}
+  let el = $("tgPing"); if (!el) { el = document.createElement("button"); el.id = "tgPing"; el.className = "tgp"; document.body.appendChild(el); }
+  el.innerHTML = `<span class="tgp-i"><svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/></svg></span><span class="tgp-b"><span class="tgp-a"><b>TELEGRAM</b><time>now</time></span><b>${esc(siteGet().brand)} bot</b><span>✉️ New email from ${esc(c[0])}: “${esc(t)}”</span><em>Open chat →</em></span>`;
+  el.onclick = () => { el.classList.remove("on"); openChat(i); };
+  requestAnimationFrame(() => el.classList.add("on")); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 8000);
 }
 
 /* ---------- home ---------- */
