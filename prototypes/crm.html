@@ -726,6 +726,58 @@ section{margin-top:12px}
 .ib-r aside i{width:9px;height:9px;border-radius:50%;background:#7CCBFF;box-shadow:0 0 10px #7CCBFF}
 .order .cvb{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-family:var(--f-m);font-size:10px;font-weight:600;color:#06121C;background:#7CCBFF;border-radius:99px;padding:2px 7px;vertical-align:1px}
 .mr-r em{font-style:normal;font-family:var(--f-m);font-size:10.5px;font-weight:600;background:#7CCBFF;color:#06121C;border-radius:99px;padding:3px 8px}
+
+/* ===================== polish: actions where the thumb is, one primary button per card ===================== */
+/* quick actions under a name (order, customer): round buttons with a word under each */
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:16px 0 4px}
+.qa > *{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px 10px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--ink);text-decoration:none;font-family:var(--f-s);font-size:12px;font-weight:600}
+.qa > *:active{transform:scale(.96);background:rgba(255,255,255,.06)}
+.qa svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.qa em{position:absolute;top:6px;right:calc(50% - 22px);font-style:normal;font-family:var(--f-m);font-size:9.5px;font-weight:600;background:#7CCBFF;color:#06121C;border-radius:99px;padding:2px 6px}
+/* the one big button of a card stays at the bottom while you scroll */
+.sh-foot{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom,0px));z-index:2;margin:18px -18px calc(-22px - env(safe-area-inset-bottom,0px));padding:22px 18px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,rgba(12,12,16,0),#0C0C10 34%)}
+.sh-foot .btn.wide,.sh-foot .go{display:block;width:100%;margin:0;padding:16px;font-size:15px}
+.sh-foot .acts2{margin:0}
+.oh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.oh-n{margin:14px 0 2px;font-family:var(--f-d);font-variation-settings:"wdth" 78;font-weight:800;font-size:34px;line-height:.95;letter-spacing:-.01em}
+.oh-a{font-size:13.5px;color:var(--ink3)}
+.oh-k{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.oh-k > div{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.oh-k span{display:block;font-family:var(--f-m);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.oh-k b{display:block;margin-top:5px;font-family:var(--f-s);font-weight:600;font-size:14.5px}
+.oh-k b.warn{color:#FFE7A3}
+.sec-t{margin:22px 0 8px;font-family:var(--f-m);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,236,220,.5)}
+.link.danger{display:block;margin:16px auto 4px}
+/* order cards: the next step right on the card */
+.order{cursor:pointer}
+.order:active{transform:scale(.99)}
+.o-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.o-foot .items{margin:0;padding:0;border:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o-next{flex:none;border:0;border-radius:99px;padding:8px 13px;background:#F3EEE4;color:#121216;font-family:var(--f-s);font-size:12.5px;font-weight:700}
+.o-next.ghost{background:rgba(255,255,255,.06);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.o-next:active{transform:scale(.95)}
+/* delivery: only the next stop is open; tap any other to open it */
+.stop{cursor:pointer}
+.stop .acts{display:none}
+.stop.open .acts{display:grid}
+.stop.done{cursor:default}
+.stop .acts{grid-template-columns:1fr;gap:8px;margin-top:4px}
+.stop .acts .btn.big{padding:13px;font-size:14px}
+.stop .acts .ic4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stop .acts .ic4 > *{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px 8px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink2);font-size:11px;font-weight:600;text-decoration:none}
+.stop .acts .ic4 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.stop .acts .ic4 .bad{color:#FF9AA2}
+.stop.next .n{background:#F3EEE4;color:#121216;border-color:#F3EEE4;box-shadow:0 0 16px rgba(255,231,163,.35)}
+.stop.next .addr::after{content:"Next";margin-left:8px;font-family:var(--f-m);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#FFE7A3;vertical-align:2px}
+.stop:not(.open):not(.done) .meta{margin-bottom:0}
+/* the toast sits above the round button, never on top of it */
+.toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+body:has(#fab:not([hidden])) .toast{bottom:calc(152px + env(safe-area-inset-bottom,0px))}
+.stop.done.fold{display:none}
+.st-done{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;background:none;color:var(--ink2);font-size:13.5px;font-weight:600;text-align:left}
+.st-done i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:rgba(184,255,217,.08);color:#B8FFD9}
+.st-done span{flex:1}.st-done small{color:var(--ink3);font-weight:500}
+.cust:active,.mr-t:active,.bs:active{transform:scale(.985)}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -785,7 +837,7 @@ section{margin-top:12px}
 
   <!-- ============ DELIVERY ============ -->
   <div class="screen" id="s-delivery">
-    <div class="chips" style="margin-top:14px"><button class="chip" aria-pressed="true">Today · Fri 9</button><button class="chip">Tomorrow · Sat 10</button><button class="chip">Sun 11</button></div>
+    <div class="chips" id="dvDays" style="margin-top:14px"></div>
     <section class="card">
       <div class="head"><h2>Route 18:00–21:00</h2><span class="sub num" id="routeProg"></span></div>
       <div class="track" style="margin-bottom:12px"><i id="routeBar"></i></div>
@@ -1389,10 +1441,10 @@ const isTodayWin = o => !/^tomorrow|^(mon|tue|wed|thu|fri|sat|sun)/i.test(o.win)
 const isToDo = o => ACTIVE.includes(o.st) && isTodayWin(o);
 const winOf = o => o.win.replace(/^today\s*/i, "");
 const winMin = w => { const m = w.match(/(\d{1,2})(?::(\d{2}))?\D+(\d{1,2})(?::(\d{2}))?/); return m ? [m[1] * 60 + +(m[2] || 0), m[3] * 60 + +(m[4] || 0)] : [0, 0]; };
-const orderCard = o => `<button class="order ${o.st}" data-id="${o.id}">
+const orderCard = o => `<div class="order ${o.st}" data-id="${o.id}" role="button" tabindex="0">
     <div class="row"><span class="id">#${o.id} · ${o.at}</span><span class="st ${o.st}">${STATUS[o.st]}</span></div>
     <div class="row"><div><div class="who">${esc(o.c[0])}${unreadOf(ciOf(o.c)) ? `<span class="cvb">💬 ${unreadOf(ciOf(o.c))}</span>` : ""}</div><div class="meta">${esc(o.c[3])} · ${esc(o.win)}</div></div><div style="text-align:right"><div class="sum num">${eur(o.total)}</div><div class="pay ${o.paid ? "" : "unpaid"}">${o.paid ? "Paid · " + o.method : "Awaiting " + o.method}</div></div></div>
-    <div class="items">${o.items.map(([p, q]) => `${q}× ${esc(p.name)}`).join(" · ")}</div></button>`;
+    <div class="o-foot"><div class="items">${o.items.map(([p, q]) => `${q}× ${esc(p.name)}`).join(" · ")}</div>${["new", "paid", "packing", "out", "fail"].includes(o.st) ? `<button class="o-next${o.st === "fail" ? " ghost" : ""}" data-next="${o.id}">${o.st === "fail" ? "New time" : NEXT_LABEL(o)}</button>` : ""}</div></div>`;
 function renderOrders(){
   const counts = { today: ORDERS.filter(isToDo).length, all: ORDERS.length }; ORDERS.forEach(o => counts[o.st] = (counts[o.st] || 0) + 1);
   $("ofilters").innerHTML = [["today", "Today"], ["all", "All"], ...Object.entries(STATUS)].filter(([k]) => counts[k] || k === "today").map(([k, l]) => `<button class="chip ${k === "today" ? "tday" : ""}" data-f="${k}" aria-pressed="${k === ofilter}">${l}<i>${counts[k] || 0}</i></button>`).join("");
@@ -1413,24 +1465,30 @@ function renderOrders(){
     const rows = ORDERS.filter(o => (ofilter === "all" || ofilter === "today" || o.st === ofilter) && hit(o));
     $("orders").innerHTML = rows.map(orderCard).join("") || `<p class="sub" style="padding:20px 4px">No orders here.</p>`;
   }
-  $("orders").querySelectorAll(".order").forEach(b => b.onclick = () => openOrder(+b.dataset.id));
+  $("orders").querySelectorAll(".order").forEach(b => { b.onclick = e => { const n = e.target.closest("[data-next]"); if (n) { e.stopPropagation(); return orderNext(+n.dataset.next, true); } openOrder(+b.dataset.id); };
+    b.onkeydown = e => { if (e.key === "Enter" && e.target === b) openOrder(+b.dataset.id); }; });
 }
 $("oq").oninput = renderOrders;
+const QI = {"msg": '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>', "call": '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>', "nav": '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>', "plus": '<svg viewBox="0 0 24 24"><path d="M6 3h12l1 18H5zM12 10v6M9 13h6"/></svg>', "gift": '<svg viewBox="0 0 24 24"><path d="M4 9h16v11H4zM3 9h18M12 9v11M12 9C10 5 6.5 5 6.5 7.2S12 9 12 9c2-4 5.5-4 5.5-1.8S12 9 12 9"/></svg>', "home": '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 15l4 4M14 15l-4 4"/></svg>'};
+const NEXT_LABEL = o => ({ new: o.paid ? "Start packing" : "Mark as paid", cancelled: "Restore order", paid: "Start packing", packing: "Hand to courier", out: "Mark delivered", done: "Send invoice again", fail: "Pick a new time" }[o.st]);
 function openOrder(id){
-  const o = ORDERS.find(x => x.id === id), step = o.st === "fail" ? 3 : FLOW.indexOf(o.st);
-  const next = { new: o.paid ? "Start packing" : "Mark as paid", cancelled: "Restore order", paid: "Start packing", packing: "Hand to courier", out: "Mark delivered", done: "Send invoice again", fail: "Reschedule delivery" }[o.st];
-  sheet(`<div class="row" style="justify-content:space-between"><span class="mono">Order #${o.id} · today ${o.at}</span><span class="st ${o.st}">${STATUS[o.st]}</span></div>
+  const o = ORDERS.find(x => x.id === id), step = o.st === "fail" ? 3 : FLOW.indexOf(o.st), ci = ciOf(o.c), u = unreadOf(ci);
+  sheet(`<div class="oh"><span class="mono">Order #${o.id} · today ${o.at}</span><span class="st ${o.st}">${STATUS[o.st]}</span></div>
+    <div class="oh-n">${esc(o.c[0])}</div><div class="oh-a">${esc(o.c[1])}, ${esc(o.c[2])} · ${esc(o.c[3])}</div>
+    <div class="qa"><button onclick="openChat(${ci}, ${o.id})">${QI.msg}Message${u ? `<em>${u}</em>` : ""}</button>
+      <a href="tel:${phoneOf(o.c).replace(/\s/g, "")}">${QI.call}Call</a>
+      <a target="_blank" rel="noopener" href="${mapsLink(o.c)}">${QI.nav}Route</a></div>
     <div class="steps">${FLOW.map((_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>
     <div class="steps-l"><span>New</span><span>Paid</span><span>Packed</span><span>Out</span><span>Delivered</span></div>
-    <h2 style="margin:18px 0 2px;font-size:20px">${o.c[0]}</h2><div class="sub">${o.c[1]}, ${o.c[2]} Groningen · ${o.c[3]}</div>
-    <dl class="kv"><dt>Delivery</dt><dd>${o.win}</dd><dt>Payment</dt><dd>${o.paid ? "✓ Paid with " + o.method : "⚠ Waiting · " + o.method + " link sent"}</dd><dt>Customer since</dt><dd>${o.c[4]} order${o.c[4] > 1 ? "s" : ""} · ${eur(o.c[5])} spent</dd></dl>
+    <div class="oh-k"><div><span>Delivery</span><b>${esc(o.win)}</b></div><div><span>Payment</span><b class="${o.paid ? "" : "warn"}">${o.paid ? "✓ " + o.method : "Waiting · " + o.method}</b></div></div>
+    <div class="sec-t">Items</div>
     <div class="card" style="padding:12px 14px"><div class="lines">${o.items.map(([p, q]) => `<div class="row"><span>${q}× ${p.name} <span class="sub">${esc(p.vars[0].n)}</span></span><span class="num">${eur(p.price * q)}</span></div>`).join("")}
       <div class="row"><span class="sub">Delivery</span><span class="num">${o.del ? eur(o.del) : "Free"}</span></div>
       <div class="row"><b>Total</b><b class="num">${eur(o.total)}</b></div></div></div>
-    ${chatPreview(ciOf(o.c), o.id)}
-    <div class="acts2"><button class="btn wide" onclick="orderNext(${o.id})">${next}</button>
-      <button class="btn ghost" onclick="openChat(${ciOf(o.c)}, ${o.id})">Message</button><a class="btn ghost" style="text-align:center;text-decoration:none" href="tel:${phoneOf(o.c).replace(/\s/g, "")}">Call</a></div>
-    ${o.st !== "done" && o.st !== "cancelled" ? `<button class="link danger" onclick="cancelOrder(${o.id})">Cancel this order</button>` : ""}`);
+    ${chatPreview(ci, o.id)}
+    <p class="sub" style="margin:14px 2px 0">Customer since: ${o.c[4]} order${o.c[4] > 1 ? "s" : ""} · ${eur(o.c[5])} spent · <a href="#" style="color:var(--ink2)" onclick="event.preventDefault();openCustomer(${ci})">see customer</a></p>
+    ${o.st !== "done" && o.st !== "cancelled" ? `<button class="link danger" onclick="cancelOrder(${o.id})">Cancel this order</button>` : ""}
+    <div class="sh-foot"><button class="btn wide go" onclick="orderNext(${o.id})">${NEXT_LABEL(o)}</button></div>`);
 }
 
 /* ---------- delivery ---------- */
@@ -1439,17 +1497,29 @@ const STOPS = [
   [1058, "18:15", false], [1057, "18:40", false], [1056, "19:05", false], [1061, "19:30", false], [1060, "20:05", false], [1053, "20:30", false],
 ];
 const PTS = [[40, 110], [70, 70], [110, 92], [150, 54], [175, 98], [205, 70], [235, 112], [262, 80], [290, 46], [312, 92], [322, 128]];
+const OPEN_STOPS = new Set(); let SHOW_DONE = false;
 function renderRoute(){
   const done = STOPS.filter(s => s[2]).length;
   $("routeProg").textContent = `${done} of ${STOPS.length} delivered`; $("routeBar").style.width = done / STOPS.length * 100 + "%";
   drawMap(done);
-  $("stops").innerHTML = STOPS.map(([id, eta, d], i) => { const o = ORDERS.find(x => x.id === id);
-    return `<div class="stop ${d ? "done" : ""}"><div class="n">${d ? "✓" : i + 1}</div><div><div class="addr">${o.c[1]}</div>
-      <div class="meta">${o.c[0]} · ${o.c[3]} · ${d ? "delivered " + eta : "ETA " + eta}${o.paid ? "" : " · <span style='color:var(--warn)'>collect payment</span>"}</div>
-      ${d ? "" : `<div class="acts"><button class="btn sm" data-done="${i}">Delivered</button><a class="btn sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="${mapsLink(o.c)}">Navigate</a><a class="btn sm ghost" style="text-decoration:none" href="tel:${phoneOf(o.c).replace(/\s/g, "")}">Call</a><button class="btn sm ghost" data-fail="${i}">Not home</button></div>`}</div></div>`; }).join("");
+  const nx = STOPS.findIndex(st => !st[2]);
+  const nd = STOPS.filter(st => st[2]).length;
+  $("stops").innerHTML = (nd ? `<button class="st-done" id="stDone"><i>✓</i><span>${nd} delivered</span><small>${SHOW_DONE ? "Hide ▴" : "Show ▾"}</small></button>` : "") + STOPS.map(([id, eta, d], i) => { const o = ORDERS.find(x => x.id === id), open = !d && (i === nx || OPEN_STOPS.has(id));
+    return `<div class="stop ${d ? "done" + (SHOW_DONE ? "" : " fold") : ""}${i === nx ? " next" : ""}${open ? " open" : ""}" data-stop="${id}"><div class="n">${d ? "✓" : i + 1}</div><div><div class="addr">${o.c[1]}</div>
+      <div class="meta">${o.c[0]} · ${o.c[3]} · ${d ? "delivered " + eta : "ETA " + eta}${o.paid ? "" : " · <span style='color:var(--warn)'>collect " + eur(o.total) + "</span>"}</div>
+      ${d ? "" : `<div class="acts"><button class="btn big" data-done="${i}">Delivered</button><div class="ic4">
+        <a target="_blank" rel="noopener" href="${mapsLink(o.c)}">${QI.nav}Navigate</a><a href="tel:${phoneOf(o.c).replace(/\s/g, "")}">${QI.call}Call</a>
+        <button data-cv="${ciOf(o.c)}" data-cvo="${o.id}">${QI.msg}Message</button><button class="bad" data-fail="${i}">${QI.home}Not home</button></div></div>`}</div></div>`; }).join("");
+  $("stops").querySelectorAll(".stop:not(.done)").forEach(el => el.onclick = e => { if (e.target.closest("a,button")) return; const id = +el.dataset.stop;
+    if (el.classList.contains("next")) return; OPEN_STOPS.has(id) ? OPEN_STOPS.delete(id) : OPEN_STOPS.add(id); renderRoute(); });
+  if ($("stDone")) $("stDone").onclick = () => { SHOW_DONE = !SHOW_DONE; renderRoute(); };
+  $("stops").querySelectorAll("[data-cv]").forEach(b => b.onclick = () => openChat(+b.dataset.cv, +b.dataset.cvo));
   $("stops").querySelectorAll("[data-done]").forEach(b => b.onclick = () => { const st = STOPS[b.dataset.done]; st[2] = true; const o = ORDERS.find(x => x.id === st[0]); o.st = "done"; o.paid = true; toast("Delivered · customer notified"); renderRoute(); renderOrders(); });
   $("stops").querySelectorAll("[data-fail]").forEach(b => b.onclick = () => { const o = ORDERS.find(x => x.id === STOPS[b.dataset.fail][0]); o.st = "fail"; toast("Marked: nobody home · customer gets a reschedule link"); renderOrders(); openOrder(o.id); });
 }
+$("dvDays").innerHTML = [0, 1, 2].map(k => { const d = amsDate(k), w = d.toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short" }) + " " + d.getUTCDate();
+  return `<button class="chip" aria-pressed="${!k}">${k === 0 ? "Today · " + w : k === 1 ? "Tomorrow · " + w : w}</button>`; }).join("");
+$("dvDays").onclick = e => { const b = e.target.closest(".chip"); if (b && b.getAttribute("aria-pressed") !== "true") toast("In the demo only today has a route"); };
 $("zones").innerHTML = [["Centrum", 14], ["Helpman", 9], ["Paddepoel", 8], ["De Hoogte", 6], ["Oosterpoort", 5], ["Selwerd", 5], ["Vinkhuizen", 4], ["Corpus den Hoorn", 4], ["Beijum", 3], ["Haren", 3]]
   .map(([z, n]) => `<span class="zone">${z}<b class="num">${n}</b></span>`).join("");
 
@@ -1556,16 +1626,20 @@ function renderCustomers(){
 }
 $("cq").oninput = renderCustomers;
 function openCustomer(i){
-  const c = CUSTOMERS[i], mine = ORDERS.filter(o => o.c === c);
-  sheet(`<div class="row"><div class="av" style="width:52px;height:52px;font-size:18px">${c[0].split(" ").map(w => w[0].toUpperCase()).filter((_, k, a) => k === 0 || k === a.length - 1).join("")}</div><div><h2 style="margin:0;font-size:20px">${c[0]}</h2><div class="sub">${c[1]}, ${c[2]} · ${c[3]}</div></div></div>
-    <div class="grid2" style="margin-top:16px"><div class="card kpi"><div class="mono">Spent</div><div class="v num">${eur(c[5])}</div></div><div class="card kpi"><div class="mono">Orders</div><div class="v num">${c[4]}</div><span class="sub">avg ${eur(c[5] / c[4])}</span></div></div>
-    <dl class="kv"><dt>Phone</dt><dd>${phoneOf(c)}</dd><dt>Email</dt><dd>${esc(emailOf(i))}</dd><dt>Telegram</dt><dd>${tgOf(i) ? esc(tgOf(i)) : `<span class="sub">not connected</span>`}</dd>
-      <dt>Came from</dt><dd>${["Instagram", "Waitlist", "TikTok", "Friend referral"][i % 4]}</dd><dt>Marketing consent</dt><dd>${i % 3 ? "✓ Yes · 2 Oct 2026" : "✕ No"}</dd></dl>
+  const c = CUSTOMERS[i], mine = ORDERS.filter(o => o.c === c), u = unreadOf(i), f = c[0].split(" ")[0];
+  sheet(`<div class="row" style="gap:14px"><div class="av" style="width:56px;height:56px;font-size:19px">${initials(c[0])}</div><div style="min-width:0"><div class="oh-n" style="margin:0;font-size:30px">${esc(c[0])}</div><div class="oh-a">${esc(c[3])} · ${c[7] === "regular" ? "Regular" : c[7] === "new" ? "New customer" : "Inactive 30d+"}</div></div></div>
+    <div class="qa"><button onclick="openChat(${i})">${QI.msg}Message${u ? `<em>${u}</em>` : ""}</button>
+      <a href="tel:${phoneOf(c).replace(/\s/g, "")}">${QI.call}Call</a>
+      <button onclick="sendDiscount(${i})">${QI.gift}Discount</button>
+      <button onclick="newOrder(${i})">${QI.plus}Order</button></div>
+    <div class="oh-k"><div><span>Spent</span><b>${eur(c[5])}</b></div><div><span>Orders</span><b>${c[4]} · avg ${eur(c[5] / c[4])}</b></div></div>
     ${chatPreview(i)}
-    <div class="mono" style="margin:18px 0 8px">Recent orders</div>
-    ${mine.length ? mine.map(o => `<div class="row" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:13px"><span>#${o.id} · today</span><span class="st ${o.st}">${STATUS[o.st]}</span><span class="num">${eur(o.total)}</span></div>`).join("") : `<p class="sub">Older orders are in the full history.</p>`}
-    <div class="acts2"><button class="btn wide" onclick="newOrder(${i})">+ New order for ${c[0].split(" ")[0]}</button>
-      <button class="btn ghost" onclick="openChat(${i})">Message</button><button class="btn ghost" onclick="sendDiscount(${i})">Send discount</button></div>`);
+    <div class="sec-t">Orders</div>
+    ${mine.length ? `<div class="card" style="padding:0 14px">${mine.map(o => `<button class="row" style="width:100%;justify-content:space-between;gap:10px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font-size:13.5px" onclick="openOrder(${o.id})"><span>#${o.id} · today</span><span class="st ${o.st}">${STATUS[o.st]}</span><span class="num">${eur(o.total)}</span></button>`).join("").replace('border-top:1px solid var(--line);', "")}</div>` : `<p class="sub">Older orders are in the full history.</p>`}
+    <div class="sec-t">Contact</div>
+    <dl class="kv" style="margin-top:0"><dt>Address</dt><dd>${esc(c[1])}, ${esc(c[2])}</dd><dt>Phone</dt><dd>${phoneOf(c)}</dd><dt>Email</dt><dd>${esc(emailOf(i))}</dd><dt>Telegram</dt><dd>${tgOf(i) ? esc(tgOf(i)) : `<span class="sub">not connected</span>`}</dd>
+      <dt>Came from</dt><dd>${["Instagram", "Waitlist", "TikTok", "Friend referral"][i % 4]}</dd><dt>Marketing consent</dt><dd>${i % 3 ? "✓ Yes · 2 Oct 2026" : "✕ No"}</dd></dl>
+    <div class="sh-foot"><button class="btn wide go" onclick="openChat(${i})">${u ? "Reply to " + esc(f) : "Message " + esc(f)}</button></div>`);
 }
 
 /* ---------- helpers ---------- */
@@ -1728,7 +1802,7 @@ const feeFor = (sub, zone) => sub >= 35 ? 0 : zone === "Haren" ? 5.95 : 3.95;
 function refresh(){ saveCatalog(); renderOrders(); renderStock(); renderCustomers(); renderRoute(); updateBell(); if ($("s-money").classList.contains("on")) mnRender(); else mnHome(); }
 
 /* ---------- order: move it along ---------- */
-function orderNext(id){
+function orderNext(id, quiet){
   const o = ORDERS.find(x => x.id === id);
   if (o.st === "new" && !o.paid) { o.paid = true; o.st = "paid"; toast("Marked as paid ✓"); }
   else if (o.st === "new" || o.st === "paid") { o.st = "packing"; toast("Packing started ✓"); }
@@ -1737,7 +1811,7 @@ function orderNext(id){
   else if (o.st === "fail") return reschedule(id);
   else if (o.st === "cancelled") { o.st = o.paid ? "paid" : "new"; toast("Order restored"); }
   else { toast("Invoice sent again ✓"); return; }
-  refresh(); openOrder(id);
+  refresh(); if (!quiet) openOrder(id);
 }
 function reschedule(id){
   const o = ORDERS.find(x => x.id === id);
