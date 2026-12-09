@@ -1059,7 +1059,7 @@ button.pm-shelf.none{border:1.5px dashed var(--line2)}
   <p class="foot mono">Demo data · Groningen</p>
 </div>
 
-<button class="fab" id="fab" hidden onclick="$('s-money').classList.contains('on') ? mnEdit() : newOrder()">+ New order</button>
+<button class="fab" id="fab" hidden onclick="$('s-money').classList.contains('on') ? mnEdit() : $('s-customers').classList.contains('on') ? newCustomer() : newOrder()">+ New order</button>
 
 <nav class="nav"><div>
   <button data-s="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Today</button>
@@ -1184,7 +1184,7 @@ function go(s){
   $("moreBtn").classList.toggle("on", MORE.includes(s));
   if (s === "delivery" && LMAP) setTimeout(() => { LMAP.invalidateSize(); if (!LMAP._shown) { LMAP._shown = true; LMAP._fitted = false; renderRoute(); } }, 30);
   if (s === "orders") { ofilter = "today"; $("oq").value = ""; renderOrders(); }
-  $("scrTitle").textContent = TITLES[s]; $("fab").hidden = !["orders", "customers", "money"].includes(s); $("fab").textContent = s === "money" ? "+ Add expense" : "+ New order";
+  $("scrTitle").textContent = TITLES[s]; $("fab").hidden = !["orders", "customers", "money"].includes(s); $("fab").textContent = s === "money" ? "+ Add expense" : s === "customers" ? "+ New customer" : "+ New order";
   if (s === "money") { MP = mnNow(); MF = "all"; mnRender(); }
   // every screen opens at the top, also when a sheet was just closed (its history step lands a moment later)
   scrollTo(0, 0); requestAnimationFrame(() => scrollTo(0, 0)); setTimeout(() => scrollTo(0, 0), 120);
@@ -2034,8 +2034,8 @@ function renderCustomers(){
   $("custs").innerHTML = CUSTOMERS.map((c, i) => [c, i]).filter(([c]) => (cfilter === "all" || c[7] === cfilter) && (!q || c.join(" ").toLowerCase().includes(q))).map(([c, i]) =>
     `<button class="cust" data-i="${i}"><div class="av">${c[0].split(" ").map(w => w[0].toUpperCase()).filter((_, k, a) => k === 0 || k === a.length - 1).join("").slice(0, 2)}</div>
       <div><div style="font-weight:700;font-size:14px">${c[0]}${c[7] === "regular" ? '<span class="tag">Regular</span>' : c[7] === "new" ? '<span class="tag" style="background:rgba(74,147,240,.12);color:#8DB9F5">New</span>' : ""}</div>
-      <div class="sub" style="margin-top:2px">${c[3]} · last order ${c[6]}</div></div>
-      <div style="text-align:right"><div class="num" style="font-weight:700">${eur(c[5])}</div><div class="sub">${c[4]} order${c[4] > 1 ? "s" : ""}</div></div></button>`).join("");
+      <div class="sub" style="margin-top:2px">${c[3]} · ${c[4] ? "last order " + c[6] : "no orders yet"}</div></div>
+      <div style="text-align:right"><div class="num" style="font-weight:700">${eur(c[5])}</div><div class="sub">${c[4]} order${c[4] === 1 ? "" : "s"}</div></div></button>`).join("");
   $("custs").querySelectorAll(".cust").forEach(b => b.onclick = () => openCustomer(+b.dataset.i));
 }
 $("cq").oninput = renderCustomers;
@@ -2046,14 +2046,45 @@ function openCustomer(i){
       <a href="tel:${phoneOf(c).replace(/\s/g, "")}">${QI.call}Call</a>
       <button onclick="sendDiscount(${i})">${QI.gift}Discount</button>
       <button onclick="newOrder(${i})">${QI.plus}Order</button></div>
-    <div class="oh-k"><div><span>Spent</span><b>${eur(c[5])}</b></div><div><span>Orders</span><b>${c[4]} · avg ${eur(c[5] / c[4])}</b></div></div>
+    <div class="oh-k"><div><span>Spent</span><b>${eur(c[5])}</b></div><div><span>Orders</span><b>${c[4] ? c[4] + " · avg " + eur(c[5] / c[4]) : "None yet"}</b></div></div>
     ${chatPreview(i)}
     <div class="sec-t">Orders</div>
     ${mine.length ? `<div class="card" style="padding:0 14px">${mine.map(o => `<button class="row" style="width:100%;justify-content:space-between;gap:10px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font-size:13.5px" onclick="openOrder(${o.id})"><span>#${o.id} · today</span><span class="st ${o.st}">${STATUS[o.st]}</span><span class="num">${eur(o.total)}</span></button>`).join("").replace('border-top:1px solid var(--line);', "")}</div>` : `<p class="sub">Older orders are in the full history.</p>`}
     <div class="sec-t">Contact</div>
-    <dl class="kv" style="margin-top:0"><dt>Address</dt><dd>${esc(c[1])}, ${esc(c[2])}</dd><dt>Phone</dt><dd>${phoneOf(c)}</dd><dt>Email</dt><dd>${esc(emailOf(i))}</dd><dt>Telegram</dt><dd>${tgOf(i) ? esc(tgOf(i)) : `<span class="sub">not connected</span>`}</dd>
-      <dt>Came from</dt><dd>${["Instagram", "Waitlist", "TikTok", "Friend referral"][i % 4]}</dd><dt>Marketing consent</dt><dd>${i % 3 ? "✓ Yes · 2 Oct 2026" : "✕ No"}</dd></dl>
+    <dl class="kv" style="margin-top:0"><dt>Address</dt><dd>${esc(c[1])}, ${esc(c[2])}</dd><dt>Phone</dt><dd>${phoneOf(c)}</dd><dt>Email</dt><dd>${emailOf(i) ? esc(emailOf(i)) : `<span class="sub">not added</span>`}</dd><dt>Telegram</dt><dd>${tgOf(i) ? esc(tgOf(i)) : `<span class="sub">not connected</span>`}</dd>
+      <dt>Came from</dt><dd>${c.src || ["Instagram", "Waitlist", "TikTok", "Friend referral"][i % 4]}</dd><dt>Marketing consent</dt><dd>${c.consent != null ? (c.consent ? "✓ Yes · " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "✕ No") : i % 3 ? "✓ Yes · 2 Oct 2026" : "✕ No"}</dd></dl>
     <div class="sh-foot"><button class="btn wide go" onclick="openChat(${i})">${u ? "Reply to " + esc(f) : "Message " + esc(f)}</button></div>`);
+}
+
+
+/* ---------- new customer: someone who ordered by phone or in person, or who you want to message first ---------- */
+function newCustomer(){
+  sheet(`<div class="mr"><h2>New customer</h2><p class="sub" style="margin:6px 0 0">Only the name is needed. Add a phone or email to message them.</p>
+    <label class="fl"><span>Name</span><input class="in" id="nuN" autocomplete="off" placeholder="e.g. Sanne de Vries"></label>
+    <div class="two"><label class="fl"><span>Phone</span><input class="in" id="nuPh" inputmode="tel" placeholder="06 1234 5678"></label>
+      <label class="fl"><span>Email</span><input class="in" id="nuE" type="email" inputmode="email" autocapitalize="off" placeholder="name@mail.com"></label></div>
+    <label class="fl"><span>Telegram <small class="sub" style="font-weight:500">· optional, they can also connect from their order page</small></span><input class="in" id="nuT" autocapitalize="off" placeholder="@username"></label>
+    <div class="two"><label class="fl"><span>Street and number</span><input class="in" id="nuS" placeholder="Herestraat 41"></label>
+      <label class="fl"><span>Postcode</span><input class="in" id="nuPc" placeholder="9711 LD" autocapitalize="characters"></label></div>
+    <div class="sub" id="nuZ" style="margin-top:6px"></div>
+    <label class="fl" style="display:flex;align-items:center;gap:10px;margin-top:14px"><input type="checkbox" id="nuM" style="width:20px;height:20px"><span style="font-weight:500">Agreed to get news and offers</span></label>
+    <div class="sh-foot"><button class="btn wide go" id="nuGo">Add customer</button></div></div>`);
+  setTimeout(() => $("nuN") && $("nuN").focus(), 300);
+  $("nuPc").oninput = () => { const v = $("nuPc").value.replace(/\s/g, ""); $("nuZ").textContent = v.length >= 4 ? "Delivery area: " + zoneOf(v) : ""; };
+  $("nuGo").onclick = () => {
+    const n = $("nuN").value.trim().replace(/\s+/g, " "), ph = $("nuPh").value.trim(), em = $("nuE").value.trim().toLowerCase(), tg = $("nuT").value.trim().replace(/^@?/, ""), st = $("nuS").value.trim(), pc = $("nuPc").value.trim().toUpperCase();
+    if (n.length < 2) { $("nuN").focus(); return toast("Type their name"); }
+    if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { $("nuE").focus(); return toast("That email doesn’t look right"); }
+    if (pc && !/^\d{4}\s?[A-Z]{2}$/.test(pc)) { $("nuPc").focus(); return toast("Postcode looks like 9711 LD"); }
+    const dupe = CUSTOMERS.findIndex(c => c[0].toLowerCase() === n.toLowerCase() || (ph && phoneOf(c).replace(/\D/g, "").endsWith(ph.replace(/\D/g, "").slice(-8))));
+    if (dupe >= 0 && !$("nuGo").dataset.sure) { $("nuGo").dataset.sure = 1; $("nuGo").textContent = "Add anyway"; return toast(`${CUSTOMERS[dupe][0]} is already a customer`); }
+    const c = [n, st, pc.replace(/^(\d{4})\s?/, "$1 "), pc ? zoneOf(pc) : "—", 0, 0, "never", "new"]; c.src = "Added by you";
+    if (ph) c.phone = ph; c.email = em || ""; c.tg = tg ? "@" + tg : null; c.consent = $("nuM").checked;
+    CUSTOMERS.unshift(c);
+    // the chats are kept by position: shift them along with the new first row
+    const by = chatData().by, moved = {}; Object.keys(by).forEach(k => moved[+k + 1] = by[k]); chatData().by = moved; chatSave();
+    renderCustomers(); toast(n + " added ✓"); openCustomer(0);
+  };
 }
 
 /* ---------- helpers ---------- */
@@ -2070,9 +2101,10 @@ const CH_SVG = { email: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" h
 const CH_NAME = { email: "Email", tg: "Telegram" };
 const chBadge = ch => `<span class="chb ${ch}">${CH_SVG[ch]}${CH_NAME[ch]}</span>`;
 const ciOf = c => CUSTOMERS.indexOf(c);
-const emailOf = i => CUSTOMERS[i][0].split(" ")[0].toLowerCase() + "@gmail.com";
-const tgOf = i => i % 4 === 3 ? null : "@" + CUSTOMERS[i][0].toLowerCase().replace(/[^a-z ]/g, "").split(" ").filter(Boolean).map((w, k, a) => k === 0 ? w : k === a.length - 1 ? w[0] : "").join("_").replace(/_+/g, "_");
+const emailOf = i => CUSTOMERS[i].email != null ? CUSTOMERS[i].email : CUSTOMERS[i][0].split(" ")[0].toLowerCase() + "@gmail.com";
+const tgOf = i => CUSTOMERS[i].tg !== undefined ? CUSTOMERS[i].tg : i % 4 === 3 ? null : "@" + CUSTOMERS[i][0].toLowerCase().replace(/[^a-z ]/g, "").split(" ").filter(Boolean).map((w, k, a) => k === 0 ? w : k === a.length - 1 ? w[0] : "").join("_").replace(/_+/g, "_");
 const amsHM = ms => { const n = amsParts(ms); return n.hour + ":" + n.minute; };
+CUSTOMERS.forEach((c, i) => { if (c.tg === undefined) c.tg = tgOf(i); if (c.email == null) c.email = emailOf(i); if (!c.phone) c.phone = phoneOf(c); });
 const ordersOf = i => ORDERS.filter(o => o.c === CUSTOMERS[i]);
 function chatData(){
   if (CHATS) return CHATS;
@@ -2177,6 +2209,7 @@ $("cvTpl").onclick = e => { const b = e.target.closest("[data-t]"); if (!b) retu
 $("cvChs").onclick = e => { const b = e.target.closest("[data-ch]"); if (!b || b.disabled) return; CV.ch = b.dataset.ch; const v = $("cvT").value; drawChat(); $("cvT").value = v; fitT(); };
 $("cvSend").onclick = () => {
   const t = $("cvT").value.trim(), i = CV.i; if (!t) return;
+  if (CV.ch === "email" && !emailOf(i)) return toast(`No email for ${CUSTOMERS[i][0].split(" ")[0]} yet`);
   const by = chatData().by; by[i] = by[i] || [];
   by[i].push({ id: "m" + Date.now().toString(36), dir: "out", ch: CV.ch, at: Date.now(), t, ...(CV.ch === "email" ? { sj: $("cvSj").value.trim() || "Drop 01" } : {}) });
   chatSave(); $("cvT").value = ""; fitT(); drawChat(); toast(CV.ch === "tg" ? "Sent on Telegram ✓" : "Email sent ✓");
