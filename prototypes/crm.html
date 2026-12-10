@@ -3123,6 +3123,7 @@ async function readSheet(file){
   return rows;
 }
 const IMP_COLS = { name: ["name", "product", "productname", "title", "название", "товар", "naam"], variant: ["variant", "size", "option", "option1", "вариант", "размер", "maat"],
+  brand: ["brand", "make", "manufacturer", "бренд", "марка", "merk"], flavour: ["flavour", "flavor", "taste", "вкус", "smaak"], mg: ["mg", "strength", "nicotine", "крепость", "мг", "sterkte"],
   variant2: ["option2", "variant2", "colour", "color", "цвет", "kleur"], low: ["lowstockalert", "lowstock", "малоостаток", "минимум"], show: ["showinshop", "visible", "active", "показывать", "вмагазине", "zichtbaar"],
   stock: ["stock", "qty", "quantity", "остаток", "количество", "voorraad"], price: ["price", "цена", "prijs"], cost: ["cost", "yourcost", "purchaseprice", "себестоимость", "закупка", "inkoop"],
   section: ["section", "category", "раздел", "категория"], description: ["description", "описание"], photos: ["photos", "photo", "photolinks", "images", "image", "фото", "foto"] };
@@ -3148,13 +3149,15 @@ function importPlan(rows){
     const sh = get("show").toLowerCase(); if (sh) { const yes = ["yes", "y", "ja", "да", "1", "true", "x"].includes(sh), no = ["no", "n", "nee", "нет", "0", "false", "-"].includes(sh);
       if (!yes && !no) g.errors.push(`Row ${line}: show in shop must be Yes or No, not “${get("show")}”.`); else if (g.hide === null) g.hide = no; }
     get("photos").split(/[\s,;]+/).filter(Boolean).forEach(u => /^https?:\/\//i.test(u) ? (g.photos.includes(u) || g.photos.push(u)) : g.errors.push(`Row ${line}: “${u.slice(0, 60)}” is not a link (it must start with https://).`));
-    const label = [get("variant"), get("variant2")].filter(Boolean).join(" / "), sv = get("stock"); let stock = null;
+    if (!g.brand && get("brand")) g.brand = get("brand");
+    const mg = /^\d+([.,]\d+)?$/.test(get("mg")) ? get("mg") + " mg" : get("mg");
+    const label = [get("variant"), get("variant2"), get("flavour"), mg].filter(Boolean).join(" / "), sv = get("stock"); let stock = null;
     if (sv) { if (!/^\d+([.,]0+)?$/.test(sv)) g.errors.push(`Row ${line}: stock must be a whole number, not “${sv}”.`); else stock = parseInt(sv, 10); }
     if (g.variants.some(v => v.n.toLowerCase() === label.toLowerCase())) return g.errors.push(`Row ${line}: “${label || "no variant"}” appears twice for ${name}.`);
     g.variants.push({ n: label, s: stock }); });
   const list = [...groups.values()].map(g => { const old = PRODUCTS.find(p => p.name.toLowerCase() === g.name.toLowerCase());
     if (!old && g.price === null) g.errors.push(`Row ${g.row}: ${g.name} is new and needs a price.`);
-    if (g.variants.length > 1 && g.variants.some(v => !v.n)) g.errors.push(`Row ${g.row}: ${g.name} has several rows, so every row needs an Option (S, M, L, 250 g…).`);
+    if (g.variants.length > 1 && g.variants.some(v => !v.n)) g.errors.push(`Row ${g.row}: ${g.name} has several rows, so every row needs an Option, Flavour or Mg (S, M, Mint, 6 mg…).`);
     return { ...g, old, ok: !g.errors.length }; });
   return { list, errors };
 }
@@ -3163,7 +3166,7 @@ function importSheet(){
     <div class="sub">Works for any kind of shop. One row per option (size, colour, flavour…). Rows with the same name become one product. A product whose name is already in the shop gets the new price and stock; new products go straight into the shop.</div>
     <a class="btn ghost" style="display:block;text-align:center;text-decoration:none;margin-top:14px;padding:13px" href="products-template.xlsx" download>Download the template</a>
     <label class="btn go" style="display:block;text-align:center;margin-top:10px;cursor:pointer">Choose Excel or CSV file<input type="file" id="impFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
-    <p class="sub" style="margin:12px 0 0">Columns: <b>Name</b>, Option 1, Option 2 (e.g. size and colour), Stock, <b>Price</b>, Cost, Section, BTW %, SKU / barcode, Shelf, Low stock alert, Show in shop, Description, Photo links. Only Name and Price are needed. Photos: links to pictures (Google Drive, Dropbox or any web link), separated by a space.</p>`);
+    <p class="sub" style="margin:12px 0 0">Columns: <b>Name</b>, Brand, Option 1, Option 2 (e.g. size and colour), Flavour, Mg, Stock, <b>Price</b>, Cost, Section, BTW %, SKU / barcode, Shelf, Low stock alert, Show in shop, Description, Photo links. Only Name and Price are needed. Photos: links to pictures (Google Drive, Dropbox or any web link), separated by a space.</p>`);
   $("impFile").onchange = async () => { const file = $("impFile").files[0]; if (!file) return;
     let plan; try { plan = importPlan(await readSheet(file)); } catch (e) { return toast(e.message || "This file could not be read"); }
     importPreview(file, plan); };
@@ -3195,7 +3198,7 @@ function importPreview(file, plan){
         if (!p.imgs.length) p.imgs = g.photos.map(photoUrl);
         p.stock = p.vars.reduce((t, v) => t + v.s, 0); }
       else { const vars = g.variants.map(v => ({ n: v.n || "One size", s: v.s || 0 }));
-        PRODUCTS.push({ id: "P" + (PRODUCTS.length + 1), name: g.name, cat: cat || CATS[0].k, price: g.price, cost: g.cost || 0, low: g.low ?? 5, sold: 0, vars, imgs: g.photos.map(photoUrl), stock: vars.reduce((t, v) => t + v.s, 0) }); } });
+        PRODUCTS.push({ id: "P" + (PRODUCTS.length + 1), name: g.name, cat: cat || CATS[0].k, price: g.price, cost: g.cost || 0, low: g.low ?? 5, brand: g.brand || "", sold: 0, vars, imgs: g.photos.map(photoUrl), stock: vars.reduce((t, v) => t + v.s, 0) }); } });
     if (!saveCatalog()) return;
     refresh(); closeSheet(); toast(`${nNew ? nNew + " added" : ""}${nNew && nUpd ? " · " : ""}${nUpd ? nUpd + " updated" : ""} ✓ · in the shop now`);
   };
