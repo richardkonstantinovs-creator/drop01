@@ -2383,7 +2383,7 @@ function drawSlots(){
     return `<button role="tab" class="${cls}" data-slot="${k}" aria-selected="${DV_SLOT === k}"><b>${title}</b><small><i></i>${all ? "done ✓" : d + "/" + list.length}</small></button>`; };
   $("dvSlots").innerHTML = btn("all", "All", STOPS) + wins.map(w => btn(w, w.replace(/:00/g, ""), STOPS.filter(([id]) => stopWin(id) === w))).join("");
 }
-$("dvSlots").onclick = e => { const b = e.target.closest("[data-slot]"); if (!b || DV_SLOT === b.dataset.slot) return; DV_SLOT = b.dataset.slot; SHOW_DONE = false; MAP_HL = null; renderRoute(); };
+$("dvSlots").onclick = e => { const b = e.target.closest("[data-slot]"); if (!b || DV_SLOT === b.dataset.slot) return; DV_SLOT = b.dataset.slot; SHOW_DONE = false; MAP_HL = null; if (LMAP) { LMAP.closePopup(); LMAP._fitted = false; } renderRoute(); };
 function renderRoute(){
   drawSlots();
   const vis = STOPS.map((s, i) => [s, i]).filter(([s]) => inSlot(s[0]));
@@ -2404,7 +2404,7 @@ function renderRoute(){
         <button data-ride>${QI.nav}Map</button><button class="bad" data-fail="${nx}">${QI.home}Not home</button></div></section>`;
     $("upNext").outerHTML = html; }
   $("stops").innerHTML = (nd ? `<button class="st-done" id="stDone"><i>✓</i><span>${nd} delivered</span><small>${SHOW_DONE ? "Hide ▴" : "Show ▾"}</small></button>` : "") + STOPS.map(([id, eta, d], i) => { if (!inSlot(id)) return ""; const o = ORDERS.find(x => x.id === id), open = !d && i !== nx && OPEN_STOPS.has(id);
-    return `<div class="stop ${d ? "done" + (SHOW_DONE ? "" : " fold") : ""}${i === nx ? " next" : ""}${open ? " open" : ""}${MAP_HL === id ? " hl" : ""}" data-stop="${id}"><div class="n">${d ? "✓" : i + 1}</div><div><div class="addr">${o.c[1]}</div>
+    return `<div class="stop ${d ? "done" + (SHOW_DONE ? "" : " fold") : ""}${i === nx ? " next" : ""}${open ? " open" : ""}${MAP_HL === id ? " hl" : ""}" data-stop="${id}"><div class="n">${d ? "✓" : pos(i)}</div><div><div class="addr">${o.c[1]}</div>
       <div class="meta">${o.c[0]} · ${o.c[3]} · ${d ? "delivered " + eta : "ETA " + eta}${o.paid ? "" : " · <span style='color:var(--warn)'>collect " + eur(o.total) + "</span>"}</div>
       ${d || i === nx ? "" : `<div class="acts"><button class="btn big" data-done="${i}">Delivered</button><div class="ic4">
         <a target="_blank" rel="noopener" href="${mapsLink(o.c)}">${QI.nav}Navigate</a><a href="tel:${phoneOf(o.c).replace(/\s/g, "")}">${QI.call}Call</a>
@@ -2484,6 +2484,20 @@ async function bikeRoute(){
   renderRoute();
 }
 const MARKERS = {};
+/* the stops the map shows: the whole day, or only the window picked above the route card; each window gets its own bike line from the depot */
+const viewStops = () => STOPS.map((s, i) => [s, i]).filter(([s]) => inSlot(s[0]));
+const SLOT_LINES = {}; let MAP_VIEW = { line: null, geo: [] };
+function viewLine(vis){
+  if (DV_SLOT === "all") return BIKE && BIKE.line;
+  const key = DV_SLOT + "|" + vis.map(([s]) => s[0]).join(",");
+  if (key in SLOT_LINES) return SLOT_LINES[key];
+  SLOT_LINES[key] = null;   // straight lines until the bike route is in
+  const pts = [DEPOT, ...vis.map(([s]) => stopGeo(s))];
+  fetch(`${OSRM}/route/v1/driving/${pts.map(ll).join(";")}?overview=full&geometries=geojson`).then(r => r.json()).then(rt => {
+    if (rt.code !== "Ok") return; SLOT_LINES[key] = rt.routes[0].geometry.coordinates.map(([x, y]) => [y, x]);
+    if (LMAP && key.startsWith(DV_SLOT + "|")) { LMAP._fitted = false; renderRoute(); } }).catch(() => {});
+  return null;
+}
 function drawMap(nx){
   if (!window.L) { $("lmap").innerHTML = '<p class="sub" style="padding:16px">The map could not load. Check your connection.</p>'; return; }
   if (!LMAP) {
@@ -2506,13 +2520,15 @@ function drawMap(nx){
   if (LLAYER) LLAYER.remove();
   LLAYER = L.layerGroup().addTo(LMAP);
   const pin = (html, cls, size = 28) => L.divIcon({ className: "pin " + cls, html, iconSize: [size, size], iconAnchor: [size / 2, size / 2], popupAnchor: [0, -16] });
-  const geo = STOPS.map(stopGeo), line = BIKE && BIKE.line;
+  const gnx = nx, vis = viewStops(), geo = vis.map(([st]) => stopGeo(st)), line = viewLine(vis);
+  nx = vis.findIndex(([, i]) => i === gnx);   // from here on: the position within the stops shown
+  MAP_VIEW = { line, geo }; for (const k in MARKERS) delete MARKERS[k];
   // where each stop sits on the bike line (searched in order), so the line splits into ridden / next leg / still to ride
-  const at = BIKE && BIKE.at && BIKE.at.length === geo.length + 1 ? BIKE.at : []; if (line && !at.length) { let from = 0; [DEPOT, ...geo].forEach(g => { let bi = from, bd = Infinity; for (let k = from; k < line.length; k++) { const d = (line[k][0] - g[0]) ** 2 + (line[k][1] - g[1]) ** 2; if (d < bd) { bd = d; bi = k; } } at.push(bi); from = bi; }); }
+  const at = DV_SLOT === "all" && BIKE && BIKE.at && BIKE.at.length === geo.length + 1 ? [...BIKE.at] : []; if (line && !at.length) { let from = 0; [DEPOT, ...geo].forEach(g => { let bi = from, bd = Infinity; for (let k = from; k < line.length; k++) { const d = (line[k][0] - g[0]) ** 2 + (line[k][1] - g[1]) ** 2; if (d < bd) { bd = d; bi = k; } } at.push(bi); from = bi; }); }
   const path = line || [DEPOT, ...geo], cutA = nx < 0 ? path.length - 1 : line ? at[nx] : nx, cutB = nx < 0 ? path.length - 1 : line ? at[nx + 1] : nx + 1;
   const seg = (a, b) => path.slice(a, b + 1);
   const draw = (pts, color, w, op, extra = {}) => pts.length > 1 && L.polyline(pts, { color, weight: w, opacity: op, lineCap: "round", lineJoin: "round", interactive: false, ...extra }).addTo(LLAYER);
-  const fails = STOPS.some(([id]) => ORDERS.find(o => o.id === id).st === "fail");
+  const fails = vis.some(([[id]]) => ORDERS.find(o => o.id === id).st === "fail");
   // ridden: a quiet mint trail · still to ride: a cream road with arrows showing the way · next leg: holo foil, flowing
   draw(seg(0, cutA), "#B8FFD9", 3, .35, line ? {} : { dashArray: "4 8" });
   const rest = seg(cutB, path.length - 1);
@@ -2521,7 +2537,7 @@ function drawMap(nx){
   if (nl.length > 1) { draw(nl, "#E7A8FF", 18, .25, { className: "rt-glow" }); draw(nl, "#0C0C10", 9, .8); draw(nl, "#FFE7A3", 6, 1, { className: "rt-holo" }); draw(nl, "#fff", 2, .85, { className: "rt-flow" }); }
   MAP_ARR = { rest, nl };
   L.marker(DEPOT, { icon: pin('<b><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8H4zM10 19v-5h4v5"/></svg></b>', "depot"), zIndexOffset: -200 }).bindPopup("<b>Depot</b><br>Where the route starts").addTo(LLAYER);
-  STOPS.forEach(([id, eta, d], i) => { const o = ORDERS.find(x => x.id === id), g = geo[i]; if (!g) return;
+  vis.forEach(([[id, eta, d]], i) => { const o = ORDERS.find(x => x.id === id), g = geo[i]; if (!g) return;
     const st = o.st === "fail" ? "fail" : d ? "done" : i === nx ? "next" : "todo", hl = MAP_HL === id;
     // the next stop (and a tapped one) carries its street and time, so the map reads without the list
     const tag = st === "next" || (hl && st !== "done") ? `<span class="pl"><em>${st === "next" ? "Next" : st === "fail" ? "Nobody home" : "Stop " + (i + 1)} · ${eta}</em>${esc(o.c[1])}</span>` : "";
@@ -2530,11 +2546,11 @@ function drawMap(nx){
         <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-mapord="${o.id}">Open order</button><a class="btn sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="${mapsLink(o.c)}">Navigate</a></div>`, { autoPanPaddingTopLeft: L.point(16, 86) }).addTo(LLAYER);
     MARKERS[id].on("click", () => { MAP_HL = id; document.querySelectorAll(".stop.hl").forEach(x => x.classList.remove("hl")); const r = document.querySelector(`.stop[data-stop="${id}"]`); if (r) r.classList.add("hl"); }); });
   // you: at the last delivered stop (the courier's live position in the real app)
-  if (nx > 0 || (nx < 0 && STOPS.length)) { const me = geo[(nx < 0 ? STOPS.length : nx) - 1];
+  if (nx > 0 || (nx < 0 && vis.length)) { const me = geo[(nx < 0 ? vis.length : nx) - 1];
     if (me) L.marker(me, { icon: pin('<b><svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8M13 5h3"/></svg></b>', "me", 30), zIndexOffset: 900, interactive: false }).addTo(LLAYER); }
   // the next leg in words: where, how far, how long (from the line itself, so it stays right after every "Delivered")
   const km = pts => { let s = 0; for (let k = 1; k < pts.length; k++) s += L.latLng(pts[k - 1]).distanceTo(pts[k]); return s / 1000 * (line ? 1 : 1.3); };
-  if (nx >= 0) { const [id, eta] = STOPS[nx], o = ORDERS.find(x => x.id === id), k = km(nl), m = Math.max(1, Math.round(k / 15 * 60));
+  if (nx >= 0) { const [id, eta] = vis[nx][0], o = ORDERS.find(x => x.id === id), k = km(nl), m = Math.max(1, Math.round(k / 15 * 60));
     MAP_LEG = k < .05 ? "same address" : k.toFixed(1).replace(".", ",") + " km · " + m + " min";
     $("mapNext").hidden = false; $("mapNext").dataset.id = id;
     $("mapNext").innerHTML = `<i>${nx + 1}</i><span><small>Next stop · ETA ${eta}</small><b>${esc(o.c[1])}</b></span><em>${k < .05 ? "same<br>address" : k.toFixed(1).replace(".", ",") + " km<br>" + m + " min"}</em>`; }
@@ -2548,7 +2564,7 @@ let MAP_ARR = null, ARR_LAYER = null;
 function mapDecor(){
   if (!LMAP || !MAP_ARR || !LMAP._loaded) return;
   if (ARR_LAYER) ARR_LAYER.remove(); ARR_LAYER = L.layerGroup().addTo(LMAP);
-  const P = q => LMAP.latLngToLayerPoint(q), vis = LMAP.getBounds().pad(.3), pins = STOPS.map(st => P(stopGeo(st))).concat([P(DEPOT)]);
+  const P = q => LMAP.latLngToLayerPoint(q), vis = LMAP.getBounds().pad(.3), pins = MAP_VIEW.geo.map(g => P(g)).concat([P(DEPOT)]);
   const arrows = (pts, cls, gap) => { if (pts.length < 2) return; let acc = gap * .6;
     for (let k = 1; k < pts.length; k++) { const a = P(pts[k - 1]), b = P(pts[k]), d = a.distanceTo(b); if (!d) continue;
       while (acc <= d) { const t = acc / d, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, pt = L.point(x, y);
@@ -2565,7 +2581,7 @@ function mapDecor(){
     const a = P(nl[0]), b = P(nl[nl.length - 1]); g.setAttribute("x1", a.x); g.setAttribute("y1", a.y); g.setAttribute("x2", b.x); g.setAttribute("y2", b.y === a.y && b.x === a.x ? a.y + 1 : b.y); }
 }
 /* the whole route in view (with room for the buttons and the legend) */
-function mapFit(anim){ if (!LMAP) return; const pts = BIKE && BIKE.line ? BIKE.line : [DEPOT, ...STOPS.map(stopGeo)];
+function mapFit(anim){ if (!LMAP) return; const pts = MAP_VIEW.line || [DEPOT, ...MAP_VIEW.geo];
   LMAP.fitBounds(pts, { paddingTopLeft: [40, 84], paddingBottomRight: [64, 60], animate: anim }); }
 /* one stop: fly there, open its card on the map, light up its row */
 function mapShow(id){ if (!LMAP || !MARKERS[id]) return; MAP_HL = id;
@@ -2577,19 +2593,19 @@ function mapShow(id){ if (!LMAP || !MARKERS[id]) return; MAP_HL = id;
 /* ---------- ride mode: the map full screen, the next stop docked at the bottom with the buttons a courier needs; "Delivered" moves on by itself ---------- */
 let RIDE = false, MAP_LEG = "";
 function rideDock(nx, n){
-  const nf = STOPS.filter(([id]) => ORDERS.find(o => o.id === id).st === "fail").length;
+  const vis = viewStops(), nf = vis.filter(([[id]]) => ORDERS.find(o => o.id === id).st === "fail").length, k = vis.findIndex(([, i]) => i === nx);
   if (nx < 0) return `<section class="un md alldone"><div class="pm-big">✓</div><div class="un-a" style="margin:0">${nf ? "Route done" : "All " + n + " delivered"}</div>${nf ? `<div class="un-w">${n - nf} delivered · ${nf} nobody home (in Orders)</div>` : ""}<button class="btn ghost" style="margin-top:14px;width:100%" data-rideoff>Close the map</button></section>`;
-  const [id, eta] = STOPS[nx], o = ORDERS.find(x => x.id === id), items = o.items.reduce((t, [, q]) => t + q, 0), nd = STOPS.filter(s => s[2]).length;
+  const [id, eta] = STOPS[nx], o = ORDERS.find(x => x.id === id), items = o.items.reduce((t, [, q]) => t + q, 0), nd = vis.filter(([s]) => s[2]).length;
   return `<section class="un md"><div class="md-bar"><i style="width:${Math.round(nd / n * 100)}%"></i></div>
-    <div class="un-k"><span class="mono kick">Stop ${nx + 1} of ${n}${MAP_LEG ? " · " + MAP_LEG : ""}</span><span class="un-eta">ETA ${eta}</span></div>
+    <div class="un-k"><span class="mono kick">Stop ${k + 1} of ${n}${MAP_LEG ? " · " + MAP_LEG : ""}</span><span class="un-eta">ETA ${eta}</span></div>
     <div class="un-a">${esc(o.c[1])}</div><div class="un-w">${esc(o.c[0])} · #${o.id} · ${items} item${items > 1 ? "s" : ""}</div>
     ${o.paid ? "" : `<div class="un-f"><span class="bad">Collect ${eur(o.total)} · ${esc(o.method)}</span></div>`}
     <div class="un-acts"><a class="btn go" target="_blank" rel="noopener" href="${mapsLink(o.c)}">${QI.nav}Navigate</a><button class="btn dn" data-done="${nx}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Delivered</button></div>
     <div class="ic4 md3"><a href="tel:${phoneOf(o.c).replace(/\s/g, "")}">${QI.call}Call</a><button data-cv="${ciOf(o.c)}" data-cvo="${o.id}" data-tpl="way">${QI.msg}On my way</button><button class="bad" data-fail="${nx}">${QI.home}Not home</button></div></section>`;
 }
 function rideFocus(){
-  if (!LMAP) return; const nx = STOPS.findIndex(st => !st[2]); if (nx < 0) return mapFit(true);
-  const pts = [stopGeo(STOPS[nx])]; if (nx > 0) pts.push(stopGeo(STOPS[nx - 1])); else pts.push(DEPOT);
+  if (!LMAP) return; const vis = viewStops(), nx = vis.findIndex(([st]) => !st[2]); if (nx < 0) return mapFit(true);
+  const pts = [stopGeo(vis[nx][0])]; if (nx > 0) pts.push(stopGeo(vis[nx - 1][0])); else pts.push(DEPOT);
   const dock = $("mapDock").offsetHeight || 280;
   LMAP.flyToBounds(pts, { paddingTopLeft: [50, 90], paddingBottomRight: [50, dock + 40], maxZoom: 16, duration: .7 });
 }
@@ -2851,7 +2867,7 @@ function openInbox(){
 }
 const mapsLink = c => "https://www.google.com/maps/dir/?api=1&travelmode=bicycling&destination=" + encodeURIComponent(`${c[1]}, ${c[2]} Groningen`);
 function openRouteMaps(){
-  const left = STOPS.filter(s => !s[2]).map(s => ORDERS.find(o => o.id === s[0]).c);
+  const left = viewStops().map(([s]) => s).filter(s => !s[2]).map(s => ORDERS.find(o => o.id === s[0]).c);
   if (!left.length) return toast("All stops are delivered");
   const a = c => encodeURIComponent(`${c[1]}, ${c[2]} Groningen`);
   window.open(`https://www.google.com/maps/dir/?api=1&destination=${a(left[left.length - 1])}&waypoints=${left.slice(0, -1).slice(0, 9).map(a).join("|")}&travelmode=bicycling`, "_blank", "noopener");
