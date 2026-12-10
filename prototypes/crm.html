@@ -2273,15 +2273,15 @@ function pickShelf(p, vi, after){
 }
 
 const SITE_DEF = { brand: "Drop 01", city: "Groningen", h1: "Order now.", h2: "Have it tonight.",
-  ann: ["Free delivery in Groningen from €35", "Order before 16:00 → at your door tonight", "Bundle & save 15%", "Pay with iDEAL or Tikkie", "14-day free returns"],
-  steps: [{ t: "Order before 16:00", s: "Pick a delivery window that suits you." }, { t: "Pay with iDEAL", s: "Or card, Apple Pay, or a Tikkie link." }, { t: "We bring it over", s: "A heads-up when we’re 10 minutes away." }],
+  ann: ["Free delivery in Groningen from €35", "Order before 16:00 → at your door tonight", "Bundle & save 15%", "Pay cash at the door", "14-day free returns"],
+  steps: [{ t: "Order before 16:00", s: "Pick a delivery window that suits you." }, { t: "Pay at the door", s: "Cash to the courier when it arrives." }, { t: "We bring it over", s: "A heads-up when we’re 10 minutes away." }],
   faq: [{ q: "How fast is delivery?", a: "Order before 16:00 and pick tonight’s 18:00–21:00 window. Otherwise choose any window in the next 3 days." },
     { q: "How much is delivery?", a: "Free from €35 inside the city. €3.95 below that. Haren and nearby villages: €5.95." },
     { q: "Can I return something?", a: "Yes — 14 days, no questions asked. Message us and we pick it up on our next route, for free." },
     { q: "Will a sold-out item come back?", a: "Often, yes. Tap Notify on a sold-out product and we tell you the moment it’s back." }] };
-SITE_DEF.trust = [{ ic: "truck", t: "Same-evening delivery" }, { ic: "return", t: "14-day free returns" }, { ic: "lock", t: "Secure iDEAL" }];
+SITE_DEF.trust = [{ ic: "truck", t: "Same-evening delivery" }, { ic: "return", t: "14-day free returns" }, { ic: "cash", t: "Pay cash at the door" }];
 /* icons for the three promises under the header (tap one in the dashboard to go to the next) */
-const TRUST_IC = { truck: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>', return: '<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/>',
+const TRUST_IC = { cash: '<rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/>', truck: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>', return: '<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/>',
   lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', gift: '<path d="M4 9h16v11H4zM3 9h18M12 9v11M12 9C10 5 6.5 5 6.5 7.2S12 9 12 9c2-4 5.5-4 5.5-1.8S12 9 12 9"/>',
   star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>', heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
   leaf: '<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19l7-7"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>' };
