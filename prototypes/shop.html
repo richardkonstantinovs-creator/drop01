@@ -790,8 +790,39 @@ html.introlock,html.introlock body{overflow:hidden;overscroll-behavior:none}
 .wd-say b{color:var(--ink)}
 .cashpay{cursor:default}
 .cashpay .lg svg{width:22px;height:22px;fill:none;stroke:#121216;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* checkout: a small map above the address. It opens once the postcode is ours, the streets light up around the pin, then it glides to the door */
+.cm{display:grid;grid-template-rows:0fr;opacity:0;margin:0;transition:grid-template-rows .65s cubic-bezier(.2,.8,.2,1),opacity .45s ease,margin .65s cubic-bezier(.2,.8,.2,1)}
+.cm.show{grid-template-rows:1fr;opacity:1;margin:2px 0 14px}
+.cm>div{min-height:0;overflow:hidden}
+.cm-in{position:relative;height:104px;border-radius:14px;overflow:hidden;background:radial-gradient(120% 140% at 50% 50%,#121219,#09090d);border:1px solid rgba(255,255,255,.07)}
+.cm svg{position:absolute;inset:0;width:100%;height:100%;clip-path:circle(0% at 50% 50%);transform:scale(1.25);filter:blur(3px);
+  transition:clip-path 1.1s .2s cubic-bezier(.2,.8,.2,1),transform 1.3s .2s cubic-bezier(.2,.8,.2,1),filter .9s .2s ease}
+.cm.show svg{clip-path:circle(80% at 50% 50%);transform:none;filter:none}
+.cm path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.cm .wa{fill:var(--kwa,rgba(168,200,255,.07));stroke:none}
+.cm .w{stroke:var(--kw,rgba(178,214,255,.3));stroke-width:var(--kww,1.2)}
+.cm .r5{stroke:var(--k5,rgba(243,236,220,.07));stroke-width:var(--kw5,.6)}
+.cm .r4{stroke:var(--k4,rgba(243,236,220,.13));stroke-width:var(--kw4,.7)}
+.cm .r3{stroke:var(--k3,rgba(243,236,220,.2));stroke-width:var(--kw3,.9)}
+.cm .r2,.cm .r1{stroke:var(--k2,rgba(243,236,220,.3));stroke-width:var(--kw2,1.2)}
+.cm .lit{--k5:rgba(255,246,232,.4);--kw5:.8;--k4:rgba(255,248,236,.6);--kw4:.9;--k3:rgba(255,250,242,.85);--kw3:1.15;--k2:rgba(255,252,246,.95);--kw2:1.4;--kw:rgba(196,226,255,.95);--kww:1.8;--kwa:rgba(190,215,255,.16)}
+.cm-in::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(70% 95% at 50% 50%,transparent 40%,rgba(9,9,13,.92) 100%)}
+.cm-pin{position:absolute;left:50%;top:50%;z-index:2;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#FFFDF8;box-shadow:0 0 0 3px rgba(255,253,248,.18),0 0 16px rgba(255,248,236,.7)}
+.cm-pin::before,.cm-pin::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(255,252,244,.55);animation:cmPing 2.6s cubic-bezier(.2,.8,.2,1) infinite}
+.cm-pin::after{animation-delay:1.3s}
+@keyframes cmPing{from{transform:scale(.4);opacity:1}to{transform:scale(2.6);opacity:0}}
+.cm.show .cm-pin{animation:cmDrop .7s .6s cubic-bezier(.3,1.5,.5,1) backwards}
+.cm.hop .cm-pin{animation:cmHop .55s .55s cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes cmDrop{from{transform:translateY(-26px) scale(.4);opacity:0}}
+@keyframes cmHop{40%{transform:translateY(-9px) scale(.85)}}
+.cm-tag{position:absolute;left:12px;bottom:9px;z-index:2;font:600 10px/1.2 var(--f-m);letter-spacing:.12em;text-transform:uppercase;color:rgba(243,236,220,.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 24px);
+  transition:opacity .3s}
+.cm-tag span{color:rgba(243,236,220,.42)}
+.cm.show .cm-tag{animation:cmTag .6s .9s ease backwards}
+@keyframes cmTag{from{opacity:0;transform:translateY(4px)}}
 </style>
-<link rel="stylesheet" href="../src/assets/intro/intro.css?v=12101101">
+<link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612101130">
 </head>
 <body>
 <div class="app">
@@ -893,7 +924,7 @@ html.introlock,html.introlock body{overflow:hidden;overscroll-behavior:none}
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 
-<script src="../src/assets/intro/intro.js?v=12101101"></script>
+<script src="../src/assets/intro/intro.js?v=202612101130"></script>
 <script>
 const $ = id => document.getElementById(id);
 const eur = n => "€" + n.toFixed(2).replace(".", ",");
@@ -1374,7 +1405,9 @@ function openCheckout(){
     <div class="box card" id="b1"><h3><em>1</em>Your details<span class="chk">✓</span></h3><div class="fgrid">
       <div><label class="f">Email — for your receipt</label><input class="field" type="email" id="em" placeholder="you@example.com" autocomplete="email"></div>
       <div><label class="f">Phone — so the courier can reach you</label><input class="field" type="tel" id="ph" placeholder="+31 6 …" autocomplete="tel"></div></div></div>
-    <div class="box card" id="b2"><h3><em>2</em>Where to?<span class="chk">✓</span></h3><div class="fgrid two">
+    <div class="box card" id="b2"><h3><em>2</em>Where to?<span class="chk">✓</span></h3>
+      <div class="cm" id="cm"><div><div class="cm-in"><svg viewBox="0 0 600 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="cmLight"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="cmMask" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000"><circle id="cmLit" cx="300" cy="240" r="0" fill="url(#cmLight)"/></mask></defs></svg><span class="cm-pin"></span><span class="cm-tag" id="cmTag"></span></div></div></div>
+      <div class="fgrid two">
       <div><label class="f">Postcode</label><input class="field" id="coPc" value="${savedPc}" autocomplete="postal-code"></div><div><label class="f">House no.</label><input class="field" id="coNo" placeholder="22" inputmode="numeric" value="${esc((() => { try { return localStorage.getItem("d01-no") || ""; } catch { return ""; } })())}"></div></div>
       <div class="addr" id="coAddr"></div></div>
     <div class="box card valid" id="b3"><h3><em>3</em>When?<span class="chk">✓</span></h3><div id="slots"></div></div>
@@ -1393,17 +1426,39 @@ function openCheckout(){
     $("b1").classList.toggle("valid", /\S+@\S+\.\S+/.test($("em").value) && $("ph").value.replace(/\D/g, "").length >= 9);
     $("b2").classList.toggle("valid", !!co.zone && !!co.addr && co.addr.street.length > 1);
   };
+  /* the small map above the address: the city's streets (cloned from the postcode map), a pin in the middle, the map glides under it */
+  const cm = $("cm"), cmSvg = cm.querySelector("svg"), roads = document.getElementById("gmRoads");
+  if (roads) [0, 1].forEach(i => { const g = roads.cloneNode(true); g.removeAttribute("id");   // the streets, then a bright copy that only shows around the pin
+    if (i) { g.setAttribute("class", "lit"); g.setAttribute("mask", "url(#cmMask)"); } cmSvg.appendChild(g); });
+  let cmVb = null, cmRaf = 0, cmSeq = 0, cmPc = "";
+  const cmSet = vb => { cmVb = vb; cmSvg.setAttribute("viewBox", vb.map(v => v.toFixed(2)).join(" "));
+    const l = $("cmLit"); l.setAttribute("cx", (vb[0] + vb[2] / 2).toFixed(2)); l.setAttribute("cy", (vb[1] + vb[3] / 2).toFixed(2)); };
+  const cmGo = (at, ms) => { const p = GM.proj(at[0], at[1]), S = 170, to = [p[0] - S / 2, p[1] - S / 2, S, S]; cancelAnimationFrame(cmRaf);
+    const lit = $("cmLit"); if (!cmVb || !ms || matchMedia("(prefers-reduced-motion: reduce)").matches) { cmSet(to); lit.setAttribute("r", 70); return; }
+    const from = cmVb.slice(), t0 = performance.now();
+    const step = now => { const u = Math.min(1, (now - t0) / ms), e = gmEase(u); cmSet(from.map((v, i) => v + (to[i] - v) * e));
+      lit.setAttribute("r", (70 * (u < .5 ? 1 - gmOut(u * 2) * .6 : .4 + .6 * gmOut((u - .5) * 2))).toFixed(1)); if (u < 1) cmRaf = requestAnimationFrame(step); };
+    cmRaf = requestAnimationFrame(step); };
+  const cmPoint = (at, label) => { const open = cm.classList.contains("show"); cmGo(at, open ? 950 : 0); $("cmTag").innerHTML = label;
+    if (open) { cm.classList.remove("hop"); void cm.offsetWidth; cm.classList.add("hop"); }
+    else { cm.classList.remove("hop"); requestAnimationFrame(() => requestAnimationFrame(() => cm.classList.add("show"))); } };
+  const cmArea = (z, pc) => { if (!z || pc.length < 6) { ++cmSeq; cmPc = ""; cm.classList.remove("show"); return; }
+    if (pc === cmPc) return; cmPc = pc; const seq = ++cmSeq;
+    gmLocate(pc).then(at => { if (seq === cmSeq && at) cmPoint(at, `<b>${esc(z.name)}</b>`); }); };
   /* address: the zone from the postcode at once, the street from PDOK (Dutch government address register); the customer can correct it */
   let addrT, addrSeq = 0;
   const addr = () => { const z = zoneFor($("coPc").value); co.zone = z; co.addr = null;
     const pc = $("coPc").value.replace(/\s/g, "").toUpperCase(), m = $("coNo").value.trim().match(/^(\d+)\s*[-\s]?\s*([A-Za-z0-9]{0,6})/), no = m ? m[1] : "", add = m ? m[2].toUpperCase() : "";
+    cmArea(z, pc);
     if (!z) $("coAddr").innerHTML = `<span style="color:var(--bad)">✕</span> We don’t deliver to this postcode yet`;
     else if (!no || pc.length < 6) $("coAddr").innerHTML = `<span style="color:var(--good)">✓</span> ${esc($("coPc").value)} · <b>${z.name}</b>`;
     else { $("coAddr").innerHTML = `<span class="sub">Looking up your address…</span>`; clearTimeout(addrT); const seq = ++addrSeq;
       addrT = setTimeout(async () => { let d = null;
-        try { const r = await fetch(`https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=*:*&fq=type:adres&fq=postcode:${pc}&fq=huisnummer:${no}&rows=20&fl=straatnaam,woonplaatsnaam,huisletter,huisnummertoevoeging`);
+        try { const r = await fetch(`https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=*:*&fq=type:adres&fq=postcode:${pc}&fq=huisnummer:${no}&rows=20&fl=straatnaam,woonplaatsnaam,huisletter,huisnummertoevoeging,centroide_ll`);
           const docs = (await r.json()).response.docs || []; d = docs.find(x => ((x.huisletter || "") + (x.huisnummertoevoeging || "")).toUpperCase() === add) || docs[0] || null; } catch {}
         if (seq !== addrSeq) return;
+        const ll = d && /POINT\(([\d.]+) ([\d.]+)\)/.exec(d.centroide_ll || "");
+        if (ll) { ++cmSeq; cmPoint([+ll[2], +ll[1]], `${esc(d.straatnaam)} ${esc(no)}${esc(add)} <span>· ${esc(z.name)}</span>`); }
         co.addr = { street: d ? d.straatnaam : "", city: d ? d.woonplaatsnaam : "Groningen", no, add, pc: $("coPc").value.trim().toUpperCase().replace(/^(\d{4})\s?/, "$1 ") };
         if (d) showAddr(); else editAddr(true); validate(); }, 350); }
     renderSum(); validate(); };
