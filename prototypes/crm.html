@@ -938,7 +938,24 @@ button.pm-shelf{border:0;cursor:pointer}
 button.pm-shelf.none{border:1.5px dashed var(--line2)}
 
 /* ===================== delivery: progress, the next stop, a proper map ===================== */
-.dv-prog{margin-top:14px;padding:16px;border-radius:22px;border:1px solid var(--line2);background:rgba(16,16,21,.72)}
+.dvd{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px;padding:5px;border-radius:20px;background:rgba(16,16,21,.72);border:1px solid var(--line2)}
+.dvd button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px 10px;border:0;border-radius:15px;background:none;color:var(--ink2);transition:background .2s,color .2s}
+.dvd button small{font-family:var(--f-m);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.dvd button b{font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;font-size:26px;line-height:.9;text-transform:uppercase}
+.dvd button span{font-size:11px;font-weight:600;color:var(--ink3)}
+.dvd button[aria-selected="true"]{background:#F3EEE4;color:#121216;box-shadow:0 0 18px rgba(255,240,214,.16)}
+.dvd button[aria-selected="true"] small,.dvd button[aria-selected="true"] span{color:rgba(18,18,22,.6)}
+.dvd button:active{transform:scale(.97)}
+.dvs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:8px}
+.dvs button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:9px 4px;border-radius:14px;border:1px solid var(--line2);background:rgba(16,16,21,.72);color:var(--ink2);text-align:left}
+.dvs button b{font-size:14px;white-space:nowrap;font-weight:700;color:var(--ink)}
+.dvs button small{display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink3)}
+.dvs button small i{width:6px;height:6px;border-radius:50%;background:var(--ink3)}
+.dvs button.live small i{background:#FFE7A3;box-shadow:0 0 8px rgba(255,231,163,.7)}
+.dvs button.done small i{background:#B8FFD9}
+.dvs button[aria-selected="true"]{border-color:transparent;background:linear-gradient(rgba(20,20,26,.94),rgba(20,20,26,.94)) padding-box,var(--holo) border-box}
+.dvs button:active{transform:scale(.97)}
+.dv-prog{margin-top:12px;padding:16px;border-radius:22px;border:1px solid var(--line2);background:rgba(16,16,21,.72)}
 .dv-ph{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .dv-ph b{display:block;margin-top:6px;font-family:var(--f-d);font-variation-settings:"wdth" 76;font-weight:800;text-transform:uppercase;font-size:30px;line-height:.9}
 .dv-ph b small{font-size:18px;color:var(--ink3)}
@@ -1247,9 +1264,10 @@ html.ride .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px))}
 
   <!-- ============ DELIVERY ============ -->
   <div class="screen" id="s-delivery">
-    <div class="chips" id="dvDays" style="margin-top:14px"></div>
+    <div class="dvd" id="dvDays" role="tablist" aria-label="Day"></div>
+    <div class="dvs" id="dvSlots" role="tablist" aria-label="Delivery window"></div>
     <section class="dv-prog">
-      <div class="dv-ph"><div><span class="mono">Today’s route</span><b id="routeProg"></b></div><button class="btn sm ghost" onclick="openRouteMaps()">Open in Maps ↗</button></div>
+      <div class="dv-ph"><div><span class="mono" id="routeKick">Today’s route</span><b id="routeProg"></b></div><button class="btn sm ghost" onclick="openRouteMaps()">Open in Maps ↗</button></div>
       <div class="dv-seg" id="routeSeg"></div>
       <div class="dv-stats" id="routeStats">Working out the bike route…</div>
     </section>
@@ -2354,23 +2372,38 @@ const STOPS = [
   [1058, "18:15", false], [1057, "18:40", false], [1056, "19:05", false], [1061, "19:30", false], [1060, "20:05", false], [1053, "20:30", false],
 ];
 const PTS = [[40, 110], [70, 70], [110, 92], [150, 54], [175, 98], [205, 70], [235, 112], [262, 80], [290, 46], [312, 92], [322, 128]];
-const OPEN_STOPS = new Set(); let SHOW_DONE = false, MAP_HL = null;
+const OPEN_STOPS = new Set(); let SHOW_DONE = false, MAP_HL = null, DV_SLOT = "all";
+const stopWin = id => winOf(ORDERS.find(o => o.id === id));
+const inSlot = id => DV_SLOT === "all" || stopWin(id) === DV_SLOT;
+/* the day's windows as buttons: "All day" plus one per window, each with how far it is */
+function drawSlots(){
+  const wins = [...new Set(STOPS.map(([id]) => stopWin(id)))];
+  const next = STOPS.find(s => !s[2]);
+  const btn = (k, title, list) => { const d = list.filter(s => s[2]).length, all = d === list.length, cls = all ? "done" : list.includes(next) ? "live" : "";
+    return `<button role="tab" class="${cls}" data-slot="${k}" aria-selected="${DV_SLOT === k}"><b>${title}</b><small><i></i>${all ? "done ✓" : d + "/" + list.length}</small></button>`; };
+  $("dvSlots").innerHTML = btn("all", "All", STOPS) + wins.map(w => btn(w, w.replace(/:00/g, ""), STOPS.filter(([id]) => stopWin(id) === w))).join("");
+}
+$("dvSlots").onclick = e => { const b = e.target.closest("[data-slot]"); if (!b || DV_SLOT === b.dataset.slot) return; DV_SLOT = b.dataset.slot; SHOW_DONE = false; MAP_HL = null; renderRoute(); };
 function renderRoute(){
-  const nd = STOPS.filter(s => s[2]).length, nx = STOPS.findIndex(st => !st[2]), n = STOPS.length;
+  drawSlots();
+  const vis = STOPS.map((s, i) => [s, i]).filter(([s]) => inSlot(s[0]));
+  const nd = vis.filter(([s]) => s[2]).length, n = vis.length, nxv = vis.find(([s]) => !s[2]), nx = nxv ? nxv[1] : -1, pos = i => vis.findIndex(([, j]) => j === i) + 1;
+  $("routeKick").textContent = DV_SLOT === "all" ? "Today’s route" : "Window " + DV_SLOT;
+  $("routeStats").style.display = DV_SLOT === "all" ? "" : "none";
   $("routeProg").innerHTML = `${nd}<small> of ${n} delivered</small>`;
-  $("routeSeg").innerHTML = STOPS.map(([id, , d], i) => `<i class="${d ? "d" : ORDERS.find(o => o.id === id).st === "fail" ? "f" : i === nx ? "n" : ""}"></i>`).join("");
+  $("routeSeg").innerHTML = vis.map(([[id, , d], i]) => `<i class="${d ? "d" : ORDERS.find(o => o.id === id).st === "fail" ? "f" : i === nx ? "n" : ""}"></i>`).join("");
   drawMap(nx);
   // up next: the one stop that matters now, with everything needed at the door
-  if (nx < 0) $("upNext").outerHTML = `<section class="un alldone" id="upNext"><div class="pm-big">✓</div><div class="un-a" style="margin:0">${STOPS.some(([id]) => ORDERS.find(o => o.id === id).st === "fail") ? "Route done" : "All " + n + " delivered"}</div><div class="un-w">Nice ride. The cash and the bags are all accounted for in Orders.</div></section>`;
+  if (nx < 0) $("upNext").outerHTML = `<section class="un alldone" id="upNext"><div class="pm-big">✓</div><div class="un-a" style="margin:0">${vis.some(([[id]]) => ORDERS.find(o => o.id === id).st === "fail") ? (DV_SLOT === "all" ? "Route done" : "Window done") : "All " + n + " delivered"}</div><div class="un-w">Nice ride. The cash and the bags are all accounted for in Orders.</div></section>`;
   else { const [id, eta] = STOPS[nx], o = ORDERS.find(x => x.id === id), items = o.items.reduce((t, [, q]) => t + q, 0);
-    const html = `<section class="un" id="upNext"><div class="un-k"><span class="mono kick">Up next · stop ${nx + 1} of ${n}</span><span class="un-eta">ETA ${eta}</span></div>
+    const html = `<section class="un" id="upNext"><div class="un-k"><span class="mono kick">Up next · stop ${pos(nx)} of ${n}</span><span class="un-eta">ETA ${eta}</span></div>
       <div class="un-a">${esc(o.c[1])}</div><div class="un-w">${esc(o.c[0])} · ${esc(o.c[3])} · ${esc(o.c[2])}</div>
       <div class="un-f"><span>#${o.id} · ${items} item${items > 1 ? "s" : ""}</span>${o.paid ? "" : `<span class="bad">Collect ${eur(o.total)} · ${esc(o.method)}</span>`}</div>
       <div class="un-acts"><a class="btn go" target="_blank" rel="noopener" href="${mapsLink(o.c)}">${QI.nav}Navigate</a><button class="btn dn" data-done="${nx}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Delivered</button></div>
       <div class="ic4"><a href="tel:${phoneOf(o.c).replace(/\s/g, "")}">${QI.call}Call</a><button data-cv="${ciOf(o.c)}" data-cvo="${o.id}" data-tpl="way">${QI.msg}On my way</button>
         <button data-ride>${QI.nav}Map</button><button class="bad" data-fail="${nx}">${QI.home}Not home</button></div></section>`;
     $("upNext").outerHTML = html; }
-  $("stops").innerHTML = (nd ? `<button class="st-done" id="stDone"><i>✓</i><span>${nd} delivered</span><small>${SHOW_DONE ? "Hide ▴" : "Show ▾"}</small></button>` : "") + STOPS.map(([id, eta, d], i) => { const o = ORDERS.find(x => x.id === id), open = !d && i !== nx && OPEN_STOPS.has(id);
+  $("stops").innerHTML = (nd ? `<button class="st-done" id="stDone"><i>✓</i><span>${nd} delivered</span><small>${SHOW_DONE ? "Hide ▴" : "Show ▾"}</small></button>` : "") + STOPS.map(([id, eta, d], i) => { if (!inSlot(id)) return ""; const o = ORDERS.find(x => x.id === id), open = !d && i !== nx && OPEN_STOPS.has(id);
     return `<div class="stop ${d ? "done" + (SHOW_DONE ? "" : " fold") : ""}${i === nx ? " next" : ""}${open ? " open" : ""}${MAP_HL === id ? " hl" : ""}" data-stop="${id}"><div class="n">${d ? "✓" : i + 1}</div><div><div class="addr">${o.c[1]}</div>
       <div class="meta">${o.c[0]} · ${o.c[3]} · ${d ? "delivered " + eta : "ETA " + eta}${o.paid ? "" : " · <span style='color:var(--warn)'>collect " + eur(o.total) + "</span>"}</div>
       ${d || i === nx ? "" : `<div class="acts"><button class="btn big" data-done="${i}">Delivered</button><div class="ic4">
@@ -2392,9 +2425,10 @@ function renderRoute(){
       if (RIDE) { o.st = "fail"; STOPS[b.dataset.fail][2] = true; toast("Nobody home · customer gets a link to pick a new time"); MAP_HL = null; renderRoute(); renderOrders(); setTimeout(rideFocus, 60); return; }
       o.st = "fail"; toast("Marked: nobody home · customer gets a reschedule link"); renderOrders(); openOrder(o.id); }); });
 }
-$("dvDays").innerHTML = [0, 1, 2].map(k => { const d = amsDate(k), w = d.toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short" }) + " " + d.getUTCDate();
-  return `<button class="chip" aria-pressed="${!k}">${k === 0 ? "Today · " + w : k === 1 ? "Tomorrow · " + w : w}</button>`; }).join("");
-$("dvDays").onclick = e => { const b = e.target.closest(".chip"); if (b && b.getAttribute("aria-pressed") !== "true") toast("In the demo only today has a route"); };
+$("dvDays").innerHTML = [0, 1, 2].map(k => { const d = amsDate(k), wd = d.toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short" });
+  const cnt = k === 0 ? STOPS.length : ORDERS.filter(o => k === 1 ? /^tomorrow/i.test(o.win) : false).length;
+  return `<button role="tab" aria-selected="${!k}"><small>${k === 0 ? "Today" : k === 1 ? "Tomorrow" : "In 2 days"}</small><b>${wd + " " + d.getUTCDate()}</b><span>${cnt ? cnt + " stop" + (cnt > 1 ? "s" : "") : "no stops yet"}</span></button>`; }).join("");
+$("dvDays").onclick = e => { const b = e.target.closest("button"); if (b && b.getAttribute("aria-selected") !== "true") toast("In the demo only today has a route"); };
 $("zones").innerHTML = [["Centrum", 14], ["Helpman", 9], ["Paddepoel", 8], ["De Hoogte", 6], ["Oosterpoort", 5], ["Selwerd", 5], ["Vinkhuizen", 4], ["Corpus den Hoorn", 4], ["Beijum", 3], ["Haren", 3]]
   .map(([z, n]) => `<span class="zone">${z}<b class="num">${n}</b></span>`).join("");
 
