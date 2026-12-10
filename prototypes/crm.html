@@ -1440,7 +1440,7 @@ const CUSTOMERS = [
 const GEO = { "Sanne de Vries": [53.21695, 6.56729], "Daan Bakker": [53.20398, 6.55737], "Lotte Mulder": [53.22999, 6.54185], "Ruben Visser": [53.22868, 6.56480],
   "Emma Smit": [53.21763, 6.56898], "Jesse Meijer": [53.22886, 6.57689], "Noor Hendriks": [53.17850, 6.60660], "Milan de Boer": [53.22545, 6.59250],
   "Yara Kok": [53.22514, 6.52724], "Thijs Jansen": [53.23980, 6.60200], "Fleur Peters": [53.19264, 6.55666] };
-const DEPOT = [53.21890, 6.58290];
+const DEPOT = [53.21838, 6.56765];   // Grote Markt: every route starts and ends here
 const STATUS = { new: "New", paid: "Paid", packing: "Packed", out: "Out for delivery", done: "Delivered", fail: "Not home", cancelled: "Cancelled" };
 const FLOW = ["new", "paid", "packing", "out", "done"];
 const pickItems = (i) => [[PRODUCTS[i % 6], 1 + (i % 3 === 0)], ...(i % 2 ? [[PRODUCTS[(i + 2) % 6], 1]] : [])];
@@ -2389,7 +2389,7 @@ function renderRoute(){
   const vis = STOPS.map((s, i) => [s, i]).filter(([s]) => inSlot(s[0]));
   const nd = vis.filter(([s]) => s[2]).length, n = vis.length, nxv = vis.find(([s]) => !s[2]), nx = nxv ? nxv[1] : -1, pos = i => vis.findIndex(([, j]) => j === i) + 1;
   $("routeKick").textContent = DV_SLOT === "all" ? "Today’s route" : "Window " + DV_SLOT;
-  $("routeStats").style.display = DV_SLOT === "all" ? "" : "none";
+  if (BIKE !== null || $("routeStats").dataset.tried) $("routeStats").innerHTML = routeStatsHtml();
   $("routeProg").innerHTML = `${nd}<small> of ${n} delivered</small>`;
   $("routeSeg").innerHTML = vis.map(([[id, , d], i]) => `<i class="${d ? "d" : ORDERS.find(o => o.id === id).st === "fail" ? "f" : i === nx ? "n" : ""}"></i>`).join("");
   drawMap(nx);
@@ -2432,56 +2432,66 @@ $("dvDays").onclick = e => { const b = e.target.closest("button"); if (b && b.ge
 $("zones").innerHTML = [["Centrum", 14], ["Helpman", 9], ["Paddepoel", 8], ["De Hoogte", 6], ["Oosterpoort", 5], ["Selwerd", 5], ["Vinkhuizen", 4], ["Corpus den Hoorn", 4], ["Beijum", 3], ["Haren", 3]]
   .map(([z, n]) => `<span class="zone">${z}<b class="num">${n}</b></span>`).join("");
 
-/* stops in a sensible driving order: nearest neighbour from the depot (the real app adds a 2-opt pass) */
-(() => { const geo = st => GEO[ORDERS.find(o => o.id === st[0]).c[0]], d2 = (a, b) => (a[0] - b[0]) ** 2 + ((a[1] - b[1]) * .6) ** 2;
-  const etas = STOPS.map(st => st[1]); let at = DEPOT; const out = [];
-  [STOPS.filter(st => st[2]), STOPS.filter(st => !st[2])].forEach(group => { const left = [...group];
-    while (left.length) { left.sort((x, y) => d2(at, geo(x)) - d2(at, geo(y))); const n = left.shift(); out.push(n); at = geo(n); } });
-  out.forEach((st, i) => st[1] = etas[i]); STOPS.splice(0, STOPS.length, ...out); })();
+/* a first order before the bike times are in: window by window, nearest neighbour from the Grote Markt inside each */
+(() => { const geo = st => GEO[ORDERS.find(o => o.id === st[0]).c[0]], d2 = (a, b) => (a[0] - b[0]) ** 2 + ((a[1] - b[1]) * .6) ** 2, out = [];
+  [...new Set(STOPS.map(([id]) => stopWin(id)))].sort().forEach(w => { const ws = STOPS.filter(([id]) => stopWin(id) === w); let at = DEPOT;
+    [ws.filter(st => st[2]), ws.filter(st => !st[2])].forEach(group => { const left = [...group];
+      while (left.length) { left.sort((x, y) => d2(at, geo(x)) - d2(at, geo(y))); const n = left.shift(); out.push(n); at = geo(n); } }); });
+  STOPS.splice(0, STOPS.length, ...out); })();
 let LMAP = null, LLAYER = null;
 /* ---------- real bike routes (OpenStreetMap bike router): stop order, ETAs, km and the line along real bike paths ---------- */
 const OSRM = "https://routing.openstreetmap.de/routed-bike", STOP_MIN = 4;
 let BIKE = null;
 const ll = p => p[1].toFixed(5) + "," + p[0].toFixed(5);
 const stopGeo = st => GEO[ORDERS.find(o => o.id === st[0]).c[0]];
+/* the best order for one window, exactly: every possible order is weighed (Held–Karp, fine up to ~12 stops) on real riding times D,
+   from point `from` through `list` and back to `end` */
+function bestOrder(from, list, end, D){
+  const n = list.length; if (n < 2) return [...list];
+  if (n > 12) { const left = [...list], o = []; let cur = from; while (left.length) { left.sort((a, b) => D[cur][a] - D[cur][b]); o.push(cur = left.shift()); } return o; }
+  const N = 1 << n, best = new Float64Array(N * n).fill(Infinity), prev = new Int8Array(N * n).fill(-1);
+  for (let j = 0; j < n; j++) best[(1 << j) * n + j] = D[from][list[j]];
+  for (let m = 1; m < N; m++) for (let j = 0; j < n; j++) { const d = best[m * n + j]; if (d === Infinity) continue;
+    for (let k = 0; k < n; k++) { if (m & (1 << k)) continue; const nm = m | (1 << k), nd = d + D[list[j]][list[k]]; if (nd < best[nm * n + k]) { best[nm * n + k] = nd; prev[nm * n + k] = j; } } }
+  let bj = 0, bd = Infinity; for (let j = 0; j < n; j++) { const t = best[(N - 1) * n + j] + D[list[j]][end]; if (t < bd) { bd = t; bj = j; } }
+  const o = []; let m = N - 1, j = bj; while (j >= 0) { o.push(list[j]); const pj = prev[m * n + j]; m &= ~(1 << j); j = pj; }
+  return o.reverse();
+}
+const fmtT = x => String(Math.floor(x / 3600) % 24).padStart(2, "0") + ":" + String(Math.round(x / 60) % 60).padStart(2, "0");
+/* one route per window, each a round trip Grote Markt → its stops → Grote Markt, in the fastest order; ETAs from the window's start */
 async function bikeRoute(){
-  const done = STOPS.filter(st => st[2]), todo = STOPS.filter(st => !st[2]);
-  const from = done.length ? stopGeo(done[done.length - 1]) : DEPOT, pts = [from, ...todo.map(stopGeo)];
+  const S0 = [...STOPS], wins = [...new Set(S0.map(([id]) => stopWin(id)))].sort(), pts = [DEPOT, ...S0.map(stopGeo)], idx = new Map(S0.map((st, i) => [st, i + 1]));
   try {
     const tb = await (await fetch(`${OSRM}/table/v1/driving/${pts.map(ll).join(";")}?annotations=duration,distance`)).json();
     if (tb.code !== "Ok") throw new Error(tb.code);
-    const D = tb.durations, n = todo.length, len = o => { let s = 0, p = 0; for (const i of o) { s += D[p][i]; p = i; } return s; };
-    // nearest neighbour on real riding times, then 2-opt (the times can be one-way, so whole paths are compared)
-    let left = todo.map((_, i) => i + 1), order = [], cur = 0;
-    while (left.length) { left.sort((a, b) => D[cur][a] - D[cur][b]); order.push(cur = left.shift()); }
-    let best = len(order), better = true;
-    for (let pass = 0; better && pass < 50; pass++) { better = false;
-      for (let i = 0; i < n - 1; i++) for (let k = i + 1; k < n; k++) { const t = [...order.slice(0, i), ...order.slice(i, k + 1).reverse(), ...order.slice(k + 1)], l = len(t); if (l < best - 1e-6) { order = t; best = l; better = true; } } }
-    // ETAs from the window start: each real leg + 4 minutes at every door
-    let t = 18 * 3600, p = 0, m = 0, sec = 0;
-    const etas = order.map(i => { t += D[p][i]; sec += D[p][i]; m += tb.distances[p][i]; p = i; const e = t; t += STOP_MIN * 60; return e; });
-    const fmt = x => String(Math.floor(x / 3600)).padStart(2, "0") + ":" + String(Math.round(x / 60) % 60).padStart(2, "0");
-    const ordered = order.map((i, k) => { const st = todo[i - 1]; st[1] = fmt(etas[k]); return st; });
-    STOPS.splice(0, STOPS.length, ...done, ...ordered);
-    // the line along the bike paths: depot → delivered stops → the rest
-    const all = [DEPOT, ...STOPS.map(stopGeo)];
-    const rt = await (await fetch(`${OSRM}/route/v1/driving/${all.map(ll).join(";")}?overview=full&geometries=geojson`)).json();
+    const D = tb.durations, Mm = tb.distances, out = [], per = {};
+    for (const w of wins) {
+      const ws = S0.filter(([id]) => stopWin(id) === w), done = ws.filter(s => s[2]), todo = ws.filter(s => !s[2]);
+      const from = done.length ? idx.get(done[done.length - 1]) : 0;
+      const route = [...done, ...bestOrder(from, todo.map(st => idx.get(st)), 0, D).map(i => S0[i - 1])];
+      let t = +w.slice(0, 2) * 3600 + +w.slice(3, 5) * 60, p = 0, sec = 0, m = 0;
+      route.forEach(st => { const i = idx.get(st); t += D[p][i]; sec += D[p][i]; m += Mm[p][i]; p = i; if (!st[2]) st[1] = fmtT(t); t += STOP_MIN * 60; });
+      t += D[p][0]; sec += D[p][0]; m += Mm[p][0];   // back to the Grote Markt
+      per[w] = { km: m / 1000, min: Math.round(sec / 60 + route.length * STOP_MIN), back: fmtT(t) };
+      out.push(...route);
+    }
+    STOPS.splice(0, STOPS.length, ...out);
+    // the day's line along the bike paths: Grote Markt → window 1 → Grote Markt → window 2 → … → Grote Markt
+    const way = [DEPOT]; wins.forEach(w => { STOPS.filter(([id]) => stopWin(id) === w).forEach(st => way.push(stopGeo(st))); way.push(DEPOT); });
+    const rt = await (await fetch(`${OSRM}/route/v1/driving/${way.map(ll).join(";")}?overview=full&geometries=geojson`)).json();
     const line = rt.code === "Ok" ? rt.routes[0].geometry.coordinates.map(([x, y]) => [y, x]) : null;
-    // where each stop sits on the line: walk the line until the riding distance of the legs so far is covered
-    const hv = (p, q) => { const r = Math.PI / 180, x = Math.sin((q[0] - p[0]) * r / 2) ** 2 + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.sin((q[1] - p[1]) * r / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(x)); };
-    let lat = null; if (line) { const legs = rt.routes[0].legs.map(l => l.distance), cum = [0]; for (let k = 1; k < line.length; k++) cum.push(cum[k - 1] + hv(line[k - 1], line[k]));
-      const sc = cum[cum.length - 1] / (legs.reduce((x, y) => x + y, 0) || 1); lat = [0]; let want = 0, k = 0;
-      legs.forEach(d => { want += d * sc; while (k < line.length - 1 && cum[k] < want - 1) k++; lat.push(k); }); }
-    // where the delivered part ends on the line: the point closest to the last delivered stop
-    let cut = 0; if (line && done.length) { const g = stopGeo(done[done.length - 1]); let bd = Infinity; line.forEach((q, i) => { const d = (q[0] - g[0]) ** 2 + (q[1] - g[1]) ** 2; if (d < bd) { bd = d; cut = i; } }); }
-    const total = Math.round(sec / 60 + n * STOP_MIN);
-    BIKE = { line, at: lat, cut, km: m / 1000, min: total, back: fmt(t) };
-    $("routeStats").innerHTML = `<span>🚲 <b>${(m / 1000).toFixed(1).replace(".", ",")} km</b> to go</span><span>⏱ <b>${Math.floor(total / 60) ? Math.floor(total / 60) + " h " : ""}${total % 60} min</b></span><span>🏁 done by <b>~${fmt(t)}</b></span>`;
-  } catch (e) {
-    BIKE = null; $("routeStats").innerHTML = "<span>Bike routes unavailable right now · straight lines shown</span>";
-  }
+    const vals = Object.values(per);
+    BIKE = { line, at: null, per, all: { km: vals.reduce((a, v) => a + v.km, 0), min: vals.reduce((a, v) => a + v.min, 0), back: per[wins[wins.length - 1]].back } };
+  } catch (e) { BIKE = null; }
+  $("routeStats").dataset.tried = 1;
   if (LMAP) LMAP._fitted = false;
   renderRoute();
+}
+/* distance, riding time and when you're back at the Grote Markt, for the day or the window shown */
+function routeStatsHtml(){
+  if (!BIKE) return "<span>Bike routes unavailable right now · straight lines shown</span>";
+  const r = DV_SLOT === "all" ? BIKE.all : BIKE.per[DV_SLOT]; if (!r) return "";
+  return `<span>🚲 <b>${r.km.toFixed(1).replace(".", ",")} km</b> round trip</span><span>⏱ <b>${Math.floor(r.min / 60) ? Math.floor(r.min / 60) + " h " : ""}${r.min % 60} min</b></span><span>🏁 back at Grote Markt <b>~${r.back}</b></span>`;
 }
 const MARKERS = {};
 /* the stops the map shows: the whole day, or only the window picked above the route card; each window gets its own bike line from the depot */
@@ -2492,7 +2502,7 @@ function viewLine(vis){
   const key = DV_SLOT + "|" + vis.map(([s]) => s[0]).join(",");
   if (key in SLOT_LINES) return SLOT_LINES[key];
   SLOT_LINES[key] = null;   // straight lines until the bike route is in
-  const pts = [DEPOT, ...vis.map(([s]) => stopGeo(s))];
+  const pts = [DEPOT, ...vis.map(([s]) => stopGeo(s)), DEPOT];   // a round trip from the Grote Markt
   fetch(`${OSRM}/route/v1/driving/${pts.map(ll).join(";")}?overview=full&geometries=geojson`).then(r => r.json()).then(rt => {
     if (rt.code !== "Ok") return; SLOT_LINES[key] = rt.routes[0].geometry.coordinates.map(([x, y]) => [y, x]);
     if (LMAP && key.startsWith(DV_SLOT + "|")) { LMAP._fitted = false; renderRoute(); } }).catch(() => {});
@@ -2524,8 +2534,11 @@ function drawMap(nx){
   nx = vis.findIndex(([, i]) => i === gnx);   // from here on: the position within the stops shown
   MAP_VIEW = { line, geo }; for (const k in MARKERS) delete MARKERS[k];
   // where each stop sits on the bike line (searched in order), so the line splits into ridden / next leg / still to ride
-  const at = DV_SLOT === "all" && BIKE && BIKE.at && BIKE.at.length === geo.length + 1 ? [...BIKE.at] : []; if (line && !at.length) { let from = 0; [DEPOT, ...geo].forEach(g => { let bi = from, bd = Infinity; for (let k = from; k < line.length; k++) { const d = (line[k][0] - g[0]) ** 2 + (line[k][1] - g[1]) ** 2; if (d < bd) { bd = d; bi = k; } } at.push(bi); from = bi; }); }
-  const path = line || [DEPOT, ...geo], cutA = nx < 0 ? path.length - 1 : line ? at[nx] : nx, cutB = nx < 0 ? path.length - 1 : line ? at[nx + 1] : nx + 1;
+  const at = DV_SLOT === "all" && BIKE && BIKE.at && BIKE.at.length === geo.length + 1 ? [...BIKE.at] : []; if (line && !at.length) {
+    // walk the line forward: each stop sits at the first pass within ~40 m (the route also comes back to the Grote Markt, so "nearest anywhere" would pick the end)
+    const m2 = (p, q) => ((p[0] - q[0]) * 111320) ** 2 + ((p[1] - q[1]) * 66800) ** 2; let from = 0; at.push(0);
+    geo.forEach(g => { let bi = from, bd = Infinity; for (let k = from; k < line.length; k++) { const d = m2(line[k], g); if (d < bd) { bd = d; bi = k; } if (d < 1600) break; } at.push(bi); from = bi; }); }
+  const path = line || [DEPOT, ...geo, DEPOT], cutA = nx < 0 ? path.length - 1 : line ? at[nx] : nx, cutB = nx < 0 ? path.length - 1 : line ? at[nx + 1] : nx + 1;
   const seg = (a, b) => path.slice(a, b + 1);
   const draw = (pts, color, w, op, extra = {}) => pts.length > 1 && L.polyline(pts, { color, weight: w, opacity: op, lineCap: "round", lineJoin: "round", interactive: false, ...extra }).addTo(LLAYER);
   const fails = vis.some(([[id]]) => ORDERS.find(o => o.id === id).st === "fail");
@@ -2536,7 +2549,7 @@ function drawMap(nx){
   const nl = nx >= 0 ? seg(cutA, cutB) : [];
   if (nl.length > 1) { draw(nl, "#E7A8FF", 18, .25, { className: "rt-glow" }); draw(nl, "#0C0C10", 9, .8); draw(nl, "#FFE7A3", 6, 1, { className: "rt-holo" }); draw(nl, "#fff", 2, .85, { className: "rt-flow" }); }
   MAP_ARR = { rest, nl };
-  L.marker(DEPOT, { icon: pin('<b><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8H4zM10 19v-5h4v5"/></svg></b>', "depot"), zIndexOffset: -200 }).bindPopup("<b>Depot</b><br>Where the route starts").addTo(LLAYER);
+  L.marker(DEPOT, { icon: pin('<b><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8H4zM10 19v-5h4v5"/></svg></b>', "depot"), zIndexOffset: -200 }).bindPopup("<b>Grote Markt</b><br>Every route starts and ends here").addTo(LLAYER);
   vis.forEach(([[id, eta, d]], i) => { const o = ORDERS.find(x => x.id === id), g = geo[i]; if (!g) return;
     const st = o.st === "fail" ? "fail" : d ? "done" : i === nx ? "next" : "todo", hl = MAP_HL === id;
     // the next stop (and a tapped one) carries its street and time, so the map reads without the list
