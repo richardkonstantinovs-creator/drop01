@@ -1205,6 +1205,9 @@ html.ride .nav,html.ride .fab{display:none!important}
 .md-bar i{display:block;height:100%;background:linear-gradient(90deg,#B8FFD9,#A8DCFF,#E7A8FF,#FFE7A3);border-radius:2px;transition:width .4s}
 .un .ic4.md3{grid-template-columns:repeat(3,1fr)}
 html.ride .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px))}
+/* product editor: delete (two taps) */
+.ep-del{display:block;width:100%;margin-top:10px;padding:13px;color:#FF9AA2!important;border-color:rgba(255,154,162,.25)!important;background:none!important}
+.ep-del.sure{background:#E5606A!important;color:#fff!important;border-color:#E5606A!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1407,9 +1410,12 @@ const saveCats = () => { try { localStorage.setItem(CATS_KEY, JSON.stringify(CAT
 const catLabel = k => (CATS.find(c => c.k === k) || {}).l || k;
 const catKey = l => { const base = String(l).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cat"; let k = base, i = 2; while (CATS.some(c => c.k === k)) k = base + "-" + i++; return k; };
 /* the shop preview reads the same catalogue (names, prices, variants, photos, description, specs) from this browser's storage */
+const DEMO_SOLD = PRODUCTS.slice();   // what the demo orders sold: kept for their history even when a product is deleted later
 const CAT_KEY = "d01.catalog";
 try { const saved = JSON.parse(localStorage.getItem(CAT_KEY) || "null");
-  if (Array.isArray(saved)) saved.forEach(c => { const p = PRODUCTS.find(x => x.id === c.id); if (p) Object.assign(p, c); else if (/^P\d+$/.test(c.id)) PRODUCTS.push(c); });
+  if (Array.isArray(saved)) { saved.forEach(c => { const p = PRODUCTS.find(x => x.id === c.id); if (p) Object.assign(p, c); else if (/^P\d+$/.test(c.id)) PRODUCTS.push(c); });
+    // the saved catalogue is the whole list: a demo product missing from it was deleted
+    const keep = new Set(saved.map(c => c.id)); for (let k = PRODUCTS.length - 1; k >= 0; k--) if (!keep.has(PRODUCTS[k].id)) PRODUCTS.splice(k, 1); }
 } catch {}
 PRODUCTS.forEach(p => { p.imgs = p.imgs || []; p.cat = p.cat || CATS[0].k; p.desc = p.desc || ""; p.spec = p.spec || []; p.stock = p.vars.reduce((t, v) => t + v.s, 0); });
 const varText = p => p.vars.map(v => v.n).join(" · ");
@@ -1419,6 +1425,8 @@ function fitVars(p){
   for (const v of p.vars) { if (d >= 0) break; const k = Math.min(v.s, -d); v.s -= k; d += k; }
   if (d > 0) p.vars[0].s += d;
 }
+/* a product id nobody has used yet (products can be deleted, so the count is not enough) */
+const newPid = () => "P" + (Math.max(0, ...PRODUCTS.map(p => parseInt(String(p.id).replace(/\D/g, "")) || 0)) + 1);
 function saveCatalog(){
   PRODUCTS.forEach(fitVars);
   try { localStorage.setItem(CAT_KEY, JSON.stringify(PRODUCTS.map(({ id, name, cat, price, cost, low, sold, vars, imgs, desc, spec, vid, vposter, vdur }) => ({ id, name, cat, price, cost, low, sold, vars, imgs, desc, spec, vid, vposter, vdur })))); return true; }
@@ -1443,7 +1451,7 @@ const GEO = { "Sanne de Vries": [53.21695, 6.56729], "Daan Bakker": [53.20398, 6
 const DEPOT = [53.21838, 6.56765];   // Grote Markt: every route starts and ends here
 const STATUS = { new: "New", paid: "Paid", packing: "Packed", out: "Out for delivery", done: "Delivered", fail: "Not home", cancelled: "Cancelled" };
 const FLOW = ["new", "paid", "packing", "out", "done"];
-const pickItems = (i) => [[PRODUCTS[i % 6], 1 + (i % 3 === 0)], ...(i % 2 ? [[PRODUCTS[(i + 2) % 6], 1]] : [])];
+const pickItems = (i) => [[DEMO_SOLD[i % 6], 1 + (i % 3 === 0)], ...(i % 2 ? [[DEMO_SOLD[(i + 2) % 6], 1]] : [])];
 const ORDERS = [
   [1061, 2, "new", "unpaid", "18:00–21:00", "Tikkie"], [1060, 5, "new", "unpaid", "18:00–21:00", "Tikkie"], [1059, 8, "new", "iDEAL", "Tomorrow 12–15", "iDEAL"],
   [1058, 1, "paid", "iDEAL", "18:00–21:00", "iDEAL"], [1057, 6, "paid", "iDEAL", "18:00–21:00", "iDEAL"], [1056, 10, "packing", "iDEAL", "18:00–21:00", "Card"],
@@ -3001,7 +3009,8 @@ function editProduct(i){
     <div class="sub" id="epM" style="margin-top:6px"></div>
     <div class="fl"><span>Variants and stock <small class="sub" style="font-weight:500" id="epT"></small></span><div id="epVars"></div>
       <button class="btn ghost" id="epAddV" style="margin-top:8px">+ Add variant</button></div>
-    <button class="btn go" id="epGo" style="margin-top:16px">${p ? "Save" : "Add product"}</button>`);
+    <button class="btn go" id="epGo" style="margin-top:16px">${p ? "Save" : "Add product"}</button>
+    ${p ? `<button class="btn ghost ep-del" id="epDel">Delete product</button>` : ""}`);
   const num = id => parseFloat($(id).value.replace(",", ".")) || 0;
   const upd = () => { const pr = num("epP"), co = num("epC");
     $("epM").textContent = pr ? `Margin ${Math.round((pr - co) / pr * 100)}% · €${(pr - co).toFixed(2).replace(".", ",")} per sale` : "Type a price to see your margin";
@@ -3092,6 +3101,13 @@ function editProduct(i){
   $("epAddS").onclick = () => { ed.spec.push(["", ""]); drawSpec(); $("epSpec").lastElementChild.querySelector("input").focus(); };
   drawSpec();
   $("epP").oninput = upd; $("epC").oninput = upd; drawPh(); drawV(); drawVars();
+  // delete: two taps (the first turns the button red and asks again; it turns back after 3 s); gone from the stock and the shop
+  if ($("epDel")) $("epDel").onclick = () => { const b = $("epDel");
+    if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = `Tap again to delete ${p.name}`; clearTimeout(b._t);
+      b._t = setTimeout(() => { b.classList.remove("sure"); b.textContent = "Delete product"; }, 3000); return; }
+    const k = PRODUCTS.indexOf(p); if (k < 0) return closeSheet();
+    PRODUCTS.splice(k, 1); if (!saveCatalog()) { PRODUCTS.splice(k, 0, p); return; }
+    refresh(); closeSheet(); toast(`${p.name} deleted · gone from the shop`); };
   $("epGo").onclick = async () => {
     const n = $("epN").value.trim(), pr = num("epP");
     if (!n) return toast("Give the product a name"); if (!pr) return toast("Type a price");
@@ -3106,7 +3122,7 @@ function editProduct(i){
     if (ed.vblob) { const key = "vid:" + Date.now().toString(36); try { await MEDIA.put(key, ed.vblob); ed.vid = key; } catch { return toast("This phone has no room for the video. Try a shorter one."); } }
     Object.assign(data, { vid: ed.vid, vposter: ed.vposter, vdur: ed.vdur });
     if (oldVid && oldVid !== ed.vid) MEDIA.del(oldVid).catch(() => {});
-    if (p) Object.assign(p, data); else PRODUCTS.push({ id: "P" + (PRODUCTS.length + 1), low: 5, sold: 0, ...data });
+    if (p) Object.assign(p, data); else PRODUCTS.push({ id: newPid(), low: 5, sold: 0, ...data });
     if (!saveCatalog()) { if (p) Object.assign(p, before); else PRODUCTS.pop(); return; }
     refresh(); closeSheet(); toast(p ? "Saved ✓ · the shop shows it now" : n + " added ✓ · the shop shows it now");
   };
@@ -3227,7 +3243,7 @@ function importPreview(file, plan){
         if (!p.imgs.length) p.imgs = g.photos.map(photoUrl);
         p.stock = p.vars.reduce((t, v) => t + v.s, 0); }
       else { const vars = g.variants.map(v => ({ n: v.n || "One size", s: v.s || 0 }));
-        PRODUCTS.push({ id: "P" + (PRODUCTS.length + 1), name: g.name, cat: cat || CATS[0].k, price: g.price, cost: g.cost || 0, low: g.low ?? 5, brand: g.brand || "", sold: 0, vars, imgs: g.photos.map(photoUrl), stock: vars.reduce((t, v) => t + v.s, 0) }); } });
+        PRODUCTS.push({ id: newPid(), name: g.name, cat: cat || CATS[0].k, price: g.price, cost: g.cost || 0, low: g.low ?? 5, brand: g.brand || "", sold: 0, vars, imgs: g.photos.map(photoUrl), stock: vars.reduce((t, v) => t + v.s, 0) }); } });
     if (!saveCatalog()) return;
     refresh(); closeSheet(); toast(`${nNew ? nNew + " added" : ""}${nNew && nUpd ? " · " : ""}${nUpd ? nUpd + " updated" : ""} ✓ · in the shop now`);
   };

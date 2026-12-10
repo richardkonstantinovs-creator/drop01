@@ -791,7 +791,7 @@ html.introlock,html.introlock body{overflow:hidden;overscroll-behavior:none}
 .cashpay{cursor:default}
 .cashpay .lg svg{width:22px;height:22px;fill:none;stroke:#121216;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 </style>
-<link rel="stylesheet" href="../src/assets/intro/intro.css?v=12100929">
+<link rel="stylesheet" href="../src/assets/intro/intro.css?v=12101101">
 </head>
 <body>
 <div class="app">
@@ -893,7 +893,7 @@ html.introlock,html.introlock body{overflow:hidden;overscroll-behavior:none}
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 
-<script src="../src/assets/intro/intro.js?v=12100929"></script>
+<script src="../src/assets/intro/intro.js?v=12101101"></script>
 <script>
 const $ = id => document.getElementById(id);
 const eur = n => "€" + n.toFixed(2).replace(".", ",");
@@ -925,6 +925,8 @@ try { const C = JSON.parse(catRaw || "null");
       sizes: vars.length ? vars.map(v => v.n) : ["One size"], out: vars.filter(v => !v.s).map(v => v.n), stock: vars.reduce((t, v) => t + v.s, 0) });
     p.run = Math.max(p.run, p.stock + (c.sold || 0), 1);
     if (p.imgs.length) p.colors = [null]; });
+  // products deleted in the CRM are no longer in its catalogue: hide them here too
+  if (Array.isArray(C)) { const ids = new Set(C.map(c => +String(c.id).replace(/\D/g, ""))); P.forEach(p => { if (p && !ids.has(p.id)) p.cat = "hidden"; }); }
 } catch {}
 for (let k = 0; k < P.length; k++) if (!P[k]) P[k] = { id: k + 1, name: "", price: 0, stock: 0, run: 1, likes: 0, sizes: ["One size"], out: [], colors: [null], sh: "50%", rot: 0, cat: "hidden" };
 const SHOWN = () => P.filter(p => p.cat !== "hidden");
@@ -934,6 +936,7 @@ const catCheck = () => { try { if (((localStorage.getItem(CAT_KEY) || "") !== ca
 addEventListener("pageshow", e => { if (e.persisted) catCheck(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) catCheck(); });
 const BUNDLE = { ids: [1, 3, 6], off: .15 };
+BUNDLE.ids = BUNDLE.ids.filter(id => P[id - 1] && P[id - 1].cat !== "hidden");   // without deleted products
 /* each product has its own foil (the holo dipped in a colour) and ink, like the gift cards in the intro */
 const LOOKS = [{ tint: "#F06BAA", deep: "#7A1E4E", ink: "#3A0722" }, { tint: "#5C8FF2", deep: "#1C3A8C", ink: "#061536" }, { tint: "#2FC7A4", deep: "#0E5A4C", ink: "#04261F" },
   { tint: "#9B6BFF", deep: "#1A1030", ink: "#F3EAFF", dark: true }, { tint: "#E8A93A", deep: "#7A4A0E", ink: "#2E1A02" }, null];
@@ -1068,6 +1071,7 @@ function renderGrid(){
   $("grid").querySelectorAll(".pcard").forEach((c, i) => { c.style.transitionDelay = (i % 2) * 70 + "ms"; io.observe(c); });
 }
 function renderBundle(){
+  if (BUNDLE.ids.length < 2) { $("bundle").hidden = true; return; }
   const ps = BUNDLE.ids.map(id => P[id - 1]), was = ps.reduce((s, p) => s + p.price, 0);
   if ($("bNames")) $("bNames").textContent = ps.map(p => p.name).join(" + ");
   $("bArts").innerHTML = ps.map((p, i) => art(p, true).replace('style="', `style="--r:${(i - 1) * 7}deg;`)).join("");
@@ -1504,7 +1508,8 @@ const ACT = [["Paddepoel", 3], ["Centrum", 1], ["Helpman", 2], ["De Hoogte", 1],
 let actI = 0;
 function proof(){
   if (view !== "home" || $("drawer").classList.contains("on")) return;
-  const [z, id] = ACT[actI++ % ACT.length], p = P[id - 1], m = 2 + (actI * 3) % 9;
+  const [z, id] = ACT[actI++ % ACT.length], p = P[id - 1] && P[id - 1].cat !== "hidden" ? P[id - 1] : SHOWN()[0], m = 2 + (actI * 3) % 9;
+  if (!p) return;
   $("proof").innerHTML = `<i style="--a:${ARTS[id - 1]}"></i><span>Someone in <b>${z}</b> got <b>${p.name}</b> · ${m} min ago</span>`;
   $("proof").classList.add("on"); setTimeout(() => $("proof").classList.remove("on"), 3800);
 }
