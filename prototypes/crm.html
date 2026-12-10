@@ -657,6 +657,8 @@ section{margin-top:12px}
 .mr-l{display:grid;gap:8px;margin-top:10px}
 .mr-r{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:600;text-align:left;width:100%}
 .mr-r .ic{color:var(--ink2)}
+.mr-r.mr-s{padding:8px 14px;font-size:13px;color:var(--ink3);border-style:dashed;background:none}
+.mr-r.mr-s .ic{width:16px;height:16px}
 .mr-back{border:0;background:none;color:var(--ink3);font-size:13px;font-weight:600;padding:0 0 6px;cursor:pointer}
 .mr-r span{flex:1}
 .mr-r small{color:var(--ink3);font-weight:500;font-size:12px}
@@ -1462,10 +1464,10 @@ function openMore(){
     ${tile("customers", "Customers", `${CUSTOMERS.length} people · ${regs} regulars`, "", "#A8DCFF", '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/>')}
     ${tile("settings", "Settings", st.paused ? "Shop paused" : "Taking orders", st.paused ? "bad" : "ok", "#E7A8FF", '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')}
     </div><div class="mr-l">
-    <button class="mr-r" data-mr="setup"><svg class="ic" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7V20h3.3l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.5 2.5-2.3-.4-.4-2.3z"/></svg><span>Setup</span>${mlGet() && alGet() ? `<small>Shop page · shelves · email</small>` : `<em>Set up</em>`}</button>
     <button class="mr-r" data-mr="inbox"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Messages</span>${unreadAll() ? `<em>${unreadAll()} new</em>` : `<small>Email · Telegram</small>`}</button>
     <a class="mr-r" href="shop.html" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></svg><span>Open your shop</span><small>↗</small></a>
     <button class="mr-r" data-mr="add"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add an expense</span><small>Money</small></button>
+    <button class="mr-r${mlGet() && alGet() && srGet().codes.length ? " mr-s" : ""}" data-mr="setup"><svg class="ic" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7V20h3.3l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.5 2.5-2.3-.4-.4-2.3z"/></svg><span>Setup</span>${mlGet() && alGet() ? `<small>Shop page · shelves · email</small>` : `<em>Set up</em>`}</button>
     </div></div>`);
   $("sheetBody").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const k = b.dataset.mr;
     if (k === "settings") return openQuick();
