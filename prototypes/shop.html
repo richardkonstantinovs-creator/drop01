@@ -821,8 +821,23 @@ html.introlock,html.introlock body{overflow:hidden;overscroll-behavior:none}
 .cm-tag span{color:rgba(243,236,220,.42)}
 .cm.show .cm-tag{animation:cmTag .6s .9s ease backwards}
 @keyframes cmTag{from{opacity:0;transform:translateY(4px)}}
+
+/* checkout: under the email, a foil-edged note to look in Spam too; opens once the address looks right, names the folder for Gmail, Outlook and iCloud */
+.spamtip{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .55s cubic-bezier(.2,.8,.2,1),opacity .4s ease,margin .55s cubic-bezier(.2,.8,.2,1)}
+.spamtip.on{grid-template-rows:1fr;opacity:1;margin-top:10px}
+.spamtip>div{min-height:0;overflow:hidden}
+.st-in{display:flex;gap:12px;align-items:center;padding:11px 13px;border-radius:14px;border:1px solid transparent;
+  background:linear-gradient(rgba(22,22,28,.96),rgba(22,22,28,.96)) padding-box,linear-gradient(100deg,rgba(255,179,217,.55),rgba(255,231,163,.4) 30%,rgba(184,255,217,.4) 55%,rgba(168,220,255,.55) 78%,rgba(212,184,255,.6)) border-box}
+.st-ic{flex:none;position:relative;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--holo);background-size:200% 100%;color:#121216;animation:holoT 6s ease-in-out infinite alternate}
+.st-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.st-ic i{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#FFFDF8;box-shadow:0 0 0 2px rgba(22,22,28,1),0 0 10px rgba(255,248,236,.8)}
+.spamtip.on .st-ic{animation:stIn .7s .2s cubic-bezier(.3,1.5,.5,1) backwards,holoT 6s ease-in-out infinite alternate}
+@keyframes stIn{from{transform:rotate(-14deg) scale(.6);opacity:0}}
+.st-t{font-size:13.5px;font-weight:700;line-height:1.25}
+.st-s{font-size:12px;color:var(--ink2);line-height:1.4;margin-top:2px}
+.st-s b{color:var(--ink);font-weight:700}
 </style>
-<link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612101130">
+<link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612110900">
 </head>
 <body>
 <div class="app">
@@ -924,7 +939,7 @@ html.introlock,html.introlock body{overflow:hidden;overscroll-behavior:none}
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 
-<script src="../src/assets/intro/intro.js?v=202612101130"></script>
+<script src="../src/assets/intro/intro.js?v=202612110900"></script>
 <script>
 const $ = id => document.getElementById(id);
 const eur = n => "€" + n.toFixed(2).replace(".", ",");
@@ -1403,7 +1418,8 @@ function openCheckout(){
     <button class="sumtoggle" id="sumT"><span>Show order · ${(n => n + (n === 1 ? " item" : " items"))(cart.reduce((s, l) => s + l.qty, 0))}</span><span class="num" id="sumTop"></span></button>
     <div class="card summary" id="sum" hidden style="margin-top:8px"></div>
     <div class="box card" id="b1"><h3><em>1</em>Your details<span class="chk">✓</span></h3><div class="fgrid">
-      <div><label class="f">Email — for your receipt</label><input class="field" type="email" id="em" placeholder="you@example.com" autocomplete="email"></div>
+      <div><label class="f">Email — for your receipt</label><input class="field" type="email" id="em" placeholder="you@example.com" autocomplete="email">
+        <div class="spamtip" id="spamTip" aria-live="polite"><div><div class="st-in"><span class="st-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><i></i></span><div><div class="st-t">Don’t see our email? Check Spam.</div><div class="st-s" id="spamTxt"></div></div></span></div></div></div></div>
       <div><label class="f">Phone — so the courier can reach you</label><input class="field" type="tel" id="ph" placeholder="+31 6 …" autocomplete="tel"></div></div></div>
     <div class="box card" id="b2"><h3><em>2</em>Where to?<span class="chk">✓</span></h3>
       <div class="cm" id="cm"><div><div class="cm-in"><svg viewBox="0 0 600 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="cmLight"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="cmMask" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000"><circle id="cmLit" cx="300" cy="240" r="0" fill="url(#cmLight)"/></mask></defs></svg><span class="cm-pin"></span><span class="cm-tag" id="cmTag"></span></div></div></div>
@@ -1473,7 +1489,14 @@ function openCheckout(){
     const sync = () => { a.street = $("coStreet").value.trim(); a.city = $("coCity").value.trim(); validate(); };
     $("coStreet").oninput = $("coCity").oninput = sync;
     if (!missing) { $("coStreet").focus(); $("coFixOk").onclick = () => { sync(); if (a.street.length > 1) showAddr(); else $("coStreet").focus(); }; } };
-  ["em", "ph"].forEach(id => $(id).oninput = validate);
+  /* the Spam note: shows once the email looks complete, with the folder name for the customer's mail app */
+  const spamTip = () => { const v = $("em").value.trim().toLowerCase(), ok = /^\S+@\S+\.[a-z]{2,}$/.test(v), dom = v.split("@")[1] || "";
+    const where = /^(gmail|googlemail)\./.test(dom) ? "Gmail sometimes files it under <b>Promotions</b> or <b>Spam</b>."
+      : /^(outlook|hotmail|live|msn)\./.test(dom) ? "Outlook sometimes puts it in <b>Junk</b>."
+      : /^(icloud|me|mac)\./.test(dom) ? "iCloud Mail sometimes puts it in <b>Junk</b>."
+      : "It sometimes lands in <b>Spam</b> or <b>Junk</b>.";
+    $("spamTxt").innerHTML = `${where} Tap <b>Not spam</b> so your delivery updates arrive.`; $("spamTip").classList.toggle("on", ok); };
+  $("em").oninput = () => { validate(); spamTip(); }; $("ph").oninput = validate; spamTip();
   $("coPc").oninput = $("coNo").oninput = addr;
   /* delivery window: pick a day ticket, then a window coloured like the sky at that hour; a little bike rides the day's time rail to it */
   const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
