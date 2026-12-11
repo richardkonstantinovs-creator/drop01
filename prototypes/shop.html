@@ -836,8 +836,18 @@ html.introlock,html.introlock body{overflow:hidden;overscroll-behavior:none}
 .st-t{font-size:13.5px;font-weight:700;line-height:1.25}
 .st-s{font-size:12px;color:var(--ink2);line-height:1.4;margin-top:2px}
 .st-s b{color:var(--ink);font-weight:700}
+
+/* checkout: Customer support, a quiet card after the pay button, the same two ways to reach us as the support sheet */
+.co-sup{margin-top:22px;padding:18px 16px 8px;border-radius:20px;border:1px solid transparent;
+  background:linear-gradient(rgba(16,16,21,.94),rgba(16,16,21,.94)) padding-box,linear-gradient(100deg,rgba(255,179,217,.35),rgba(255,231,163,.25) 30%,rgba(184,255,217,.25) 55%,rgba(168,220,255,.35) 78%,rgba(212,184,255,.4)) border-box}
+.co-sup .mono{display:block;margin-bottom:6px}
+.co-sup h3{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.co-sup p{margin:6px 0 12px;font-size:13px;line-height:1.45;color:var(--ink2)}
+.co-sup .sup-on{margin:0 0 14px}
+.co-sup .sup-row{padding:12px;margin-bottom:10px}
+.co-sup .sup-row .si{width:40px;height:40px;border-radius:13px}
 </style>
-<link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612110900">
+<link rel="stylesheet" href="../src/assets/intro/intro.css?v=202612110930">
 </head>
 <body>
 <div class="app">
@@ -939,7 +949,7 @@ html.introlock,html.introlock body{overflow:hidden;overscroll-behavior:none}
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 
-<script src="../src/assets/intro/intro.js?v=202612110900"></script>
+<script src="../src/assets/intro/intro.js?v=202612110930"></script>
 <script>
 const $ = id => document.getElementById(id);
 const eur = n => "€" + n.toFixed(2).replace(".", ",");
@@ -1431,6 +1441,12 @@ function openCheckout(){
       <div class="pay cashpay" aria-pressed="true"><span class="lg"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg></span><span><b style="display:block;font-size:14px">Cash at the door</b><span class="sub" style="font-size:12px">Pay the courier when your order arrives. Exact change helps.</span></span><span class="rd"></span></div></div></div>
     <button class="cta" style="margin-top:16px" id="payBtn"></button>
     <div class="secure"><span>SSL secured</span><span>14-day returns</span><span>Local delivery</span></div>
+    <section class="co-sup" aria-label="Customer support"><span class="mono">Customer support</span><h3>Questions? Ask us.</h3>
+      <p>Not sure about a size, the delivery time or anything else? Write to us. A real person answers.</p>
+      <p class="sup-on"><i></i>Online now · we reply within minutes, 10:00–21:00</p>
+      <a class="sup-row" href="https://t.me/drop01" target="_blank" rel="noopener"><span class="si tg"><svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/></svg></span><span class="st"><b>Telegram</b><small>Fastest — chat with us right away</small></span><svg class="go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="sup-row" href="mailto:hello@drop01.nl"><span class="si em"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><span class="st"><b>Email</b><small>hello@drop01.nl · within a few hours</small></span><svg class="go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+    </section>
     <footer class="foot foot-co">
       <div class="foot-mark" aria-hidden="true">DROP/01</div>
       <p class="foot-line"><i></i>Groningen · Same-evening delivery</p>
